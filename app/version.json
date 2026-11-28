@@ -1,7 +1,7 @@
 {
-  "build": 13,
-  "version": "1.13",
-  "size": 4225588,
-  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.13/Familien-Multiversum.apk",
-  "notes": "Gemeinsamer Speicher über euren eigenen Server"
+  "build": 14,
+  "version": "1.14",
+  "size": 4233670,
+  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.14/Familien-Multiversum.apk",
+  "notes": "Qualität & Design: Test vor jedem Update, Fehler-Melder, Wochenstreifen, eigene Symbole, Einstellungen in Bereichen, Sync-Anzeige"
 }

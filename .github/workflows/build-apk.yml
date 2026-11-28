@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - familie.html
+      - web/**
+      - tests/**
       - assets/icon.svg
       - .github/workflows/build-apk.yml
   workflow_dispatch:
@@ -21,6 +22,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Automatischer Test (ohne Erfolg kein Update)
+        run: |
+          pip install --quiet playwright
+          python -m playwright install --with-deps chromium > /dev/null
+          python tests/smoke.py
 
       - uses: actions/setup-node@v5
         with:
@@ -48,11 +59,11 @@ jobs:
           mkdir -p build/www
           cd build
           npm init -y > /dev/null
-          npm i --no-audit --no-fund @capacitor/core@7 @capacitor/android@7 @capacitor/browser@7 @capacitor/app@7 @capacitor/local-notifications@7 @capacitor/filesystem@7
+          npm i --no-audit --no-fund @capacitor/core@7 @capacitor/android@7 @capacitor/browser@7 @capacitor/app@7 @capacitor/local-notifications@7 @capacitor/filesystem@7 @capacitor/haptics@7
           npm i --no-audit --no-fund -D @capacitor/cli@7
-          cp ../familie.html www/index.html
-          sed -i 's/const APP_BUILD = 0;/const APP_BUILD = ${{ github.run_number }};/' www/index.html
-          grep -q 'const APP_BUILD = ${{ github.run_number }};' www/index.html
+          cp -r ../web/. www/
+          sed -i 's/const APP_BUILD = 0;/const APP_BUILD = ${{ github.run_number }};/' www/app.js
+          grep -q 'const APP_BUILD = ${{ github.run_number }};' www/app.js
           cp node_modules/@capacitor/core/dist/capacitor.js www/capacitor.js
           cp ../assets/icon.svg www/icon.svg
           # Schrift in die App packen (kein Nachladen von Google)

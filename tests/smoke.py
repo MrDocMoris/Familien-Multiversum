@@ -1,0 +1,118 @@
+"""Automatischer Test: klickt die App einmal durch, bevor ein Update veröffentlicht wird.
+
+Aufruf:  python tests/smoke.py            (nutzt das Chromium von Playwright)
+         CHROME=/usr/bin/google-chrome python tests/smoke.py
+Schlägt irgendein Schritt fehl oder wirft die App einen JavaScript-Fehler, endet das Skript mit Fehler.
+"""
+import asyncio, os, sys, pathlib
+from playwright.async_api import async_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+URL = (ROOT / "web" / "index.html").as_uri()
+ok_count = 0
+
+
+def check(cond, msg):
+    global ok_count
+    if not cond:
+        raise AssertionError(msg)
+    ok_count += 1
+    print("  ✔", msg)
+
+
+async def main():
+    async with async_playwright() as p:
+        kw = {"args": ["--no-sandbox"]}
+        if os.environ.get("CHROME"):
+            kw["executable_path"] = os.environ["CHROME"]
+        browser = await p.chromium.launch(**kw)
+        ctx = await browser.new_context(viewport={"width": 390, "height": 844}, accept_downloads=True)
+        pg = await ctx.new_page()
+        errors = []
+        pg.on("pageerror", lambda e: errors.append(str(e)))
+        # Netzwerk nach außen sperren (Test soll offline laufen)
+        await pg.route("http*://**", lambda r: r.abort())
+
+        await pg.goto(URL); await pg.wait_for_timeout(400)
+        await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(600)
+        check(not errors, "App startet ohne Fehler" + (f": {errors}" if errors else ""))
+        check(await pg.locator("#grid .day").count() == 7, "Kalender startet als Wochenstreifen")
+        await pg.click("#mmode"); await pg.wait_for_timeout(200)
+        check(await pg.locator("#grid .day").count() >= 28, "Umschalten auf Monatsansicht")
+        await pg.click("#next"); await pg.click("#prev"); await pg.click("#mmode"); await pg.wait_for_timeout(200)
+        check(await pg.locator("#grid .day").count() == 7, "Zurück zum Wochenstreifen")
+
+        # Termin anlegen
+        await pg.click("#fab"); await pg.wait_for_timeout(300)
+        await pg.fill("#e-title", "Testtermin")
+        await pg.click("#e-save"); await pg.wait_for_timeout(300)
+        check(await pg.evaluate("S.events.some(e => e.title === 'Testtermin')"), "Termin anlegen")
+        check(await pg.locator("#dlist .ev").count() >= 1, "Termin erscheint in der Tagesliste")
+
+        # Mehrtägig + Geburtstag mit Countdown
+        await pg.click("#fab"); await pg.wait_for_timeout(300)
+        await pg.click("#e-type button[data-k=bday]"); await pg.fill("#e-title", "Oma Test")
+        await pg.evaluate("document.querySelector('#e-date').value = '1950-' + todayStr().slice(5, 7) + '-' + todayStr().slice(8)")
+        await pg.click("#e-star"); await pg.click("#e-save"); await pg.wait_for_timeout(300)
+        check(await pg.evaluate("S.events.some(e => e.type === 'bday' && e.star)"), "Geburtstag mit Countdown anlegen")
+        check(await pg.locator("#cdowns .cd").count() >= 1, "Countdown auf der Startseite")
+
+        # Liste
+        await pg.click("nav button[data-v=lists]"); await pg.wait_for_timeout(300)
+        await pg.click("#ltiles .tile[data-id]"); await pg.wait_for_timeout(300)
+        await pg.fill("#l-input", "Milch"); await pg.press("#l-input", "Enter"); await pg.wait_for_timeout(200)
+        await pg.locator(".li .ck").first.click(); await pg.wait_for_timeout(200)
+        check(await pg.evaluate("curList().items.some(i => i.text === 'Milch' && i.done)"), "Listeneintrag anlegen und abhaken")
+
+        # Essen -> Einkaufsliste
+        await pg.click("nav button[data-v=meals]"); await pg.wait_for_timeout(300)
+        await pg.locator("#meals .meal").first.click(); await pg.wait_for_timeout(300)
+        await pg.fill("#m-name", "Lasagne"); await pg.fill("#m-ing", "Hackfleisch, Tomaten")
+        await pg.click("#m-shop"); await pg.wait_for_timeout(300)
+        check(await pg.evaluate("shoppingList().items.some(i => i.text === 'Tomaten')"), "Essensplan: Zutaten auf die Einkaufsliste")
+
+        # Mehr: Pinnwand, Hund, Müll
+        await pg.click("nav button[data-v=more]"); await pg.wait_for_timeout(300)
+        await pg.click("#mtiles .tile[data-k=notes]"); await pg.wait_for_timeout(300)
+        await pg.click("#n-new"); await pg.wait_for_timeout(300)
+        await pg.fill("#o-title", "WLAN"); await pg.fill("#o-text", "Test"); await pg.click("#o-save"); await pg.wait_for_timeout(200)
+        check(await pg.evaluate("S.notes.length === 1"), "Pinnwand: Notiz anlegen")
+        await pg.click("#sub-back"); await pg.click("#mtiles .tile[data-k=dog]"); await pg.wait_for_timeout(300)
+        await pg.locator(".care .ok").first.click(); await pg.wait_for_timeout(200)
+        check(await pg.evaluate("dogItems().some(i => i.last === todayStr())"), "Hunde-Ecke: erledigt eintragen")
+        await pg.click("#sub-back"); await pg.click("#mtiles .tile[data-k=waste]"); await pg.wait_for_timeout(300)
+        await pg.click("#w-add"); await pg.wait_for_timeout(300); await pg.click("#b-save"); await pg.wait_for_timeout(200)
+        check(await pg.evaluate("S.waste.bins.length === 1 && wasteOn(todayStr()).length === 1"), "Müllabfuhr: Tonne anlegen")
+
+        # Einstellungen
+        await pg.click("nav button[data-v=cal]"); await pg.wait_for_timeout(200)
+        await pg.click("#gear"); await pg.wait_for_timeout(400)
+        check(await pg.locator("#sheet.on").count() == 1, "Einstellungen öffnen")
+        check(await pg.locator("#sheet details.grp").count() == 5, "Einstellungen in 5 Bereichen")
+        await pg.locator("#sheet details.grp summary").nth(2).click(); await pg.wait_for_timeout(200)
+        check(await pg.locator("#sheet details.grp[open]").count() == 1, "Immer nur ein Bereich offen")
+        await pg.evaluate("closeSheet()")
+
+        # Sicherung: exportieren, alles löschen, wieder einlesen
+        data = await pg.evaluate("backupJSON()")
+        await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(500)
+        await pg.evaluate("t => importBackup(t)", data); await pg.wait_for_timeout(400)
+        check(await pg.evaluate("S.events.length === 2 && S.notes.length === 1 && S.waste.bins.length === 1"), "Sicherung exportieren und wieder einlesen")
+
+        # Alle Bereiche einmal öffnen
+        for v in ["lists", "meals", "more", "cal"]:
+            await pg.click(f"nav button[data-v={v}]"); await pg.wait_for_timeout(200)
+        await pg.evaluate("select(addDays(todayStr(), 40))"); await pg.wait_for_timeout(200)
+
+        await pg.evaluate("reportError('Testfehler', 'stack')"); await pg.wait_for_timeout(400)
+        check(await pg.locator("#errbar.on").count() == 1 and await pg.evaluate("errList().length") == 1, "Fehler-Melder zeigt Hinweis und merkt den Fehler")
+        await pg.evaluate("localStorage.removeItem('fm_errors')")
+        check(not errors, "keine JavaScript-Fehler während des Tests" + (f": {errors}" if errors else ""))
+        await browser.close()
+    print(f"\nAlle {ok_count} Prüfungen bestanden ✅")
+
+
+try:
+    asyncio.run(main())
+except AssertionError as e:
+    print("\n❌ TEST FEHLGESCHLAGEN:", e); sys.exit(1)

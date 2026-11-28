@@ -3,7 +3,8 @@
 Euer gemeinsamer Familienkalender – im gleichen Stil und mit dem gleichen Update-Weg wie TCG Multiversum.
 
 ## Aufbau
-- `familie.html` – die komplette App (HTML/CSS/JS), läuft auch einfach im Browser zum Testen
+- `web/` – die App: `index.html` (Aufbau), `app.css` (Design), `app.js` (Logik). Läuft auch im Browser zum Testen
+- `tests/smoke.py` – automatischer Test, läuft vor jedem Update; ohne Erfolg wird nichts veröffentlicht
 - `assets/icon.svg` – App-Icon
 - `.github/workflows/build-apk.yml` – baut bei jeder Änderung die Android-App (Capacitor),
   signiert sie immer mit dem geheimen Schlüssel aus dem GitHub-Secret `FAMILIE_KEYSTORE_B64`,

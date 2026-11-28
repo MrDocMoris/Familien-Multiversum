@@ -287,8 +287,12 @@ const S = {
   cfg: Object.assign({nameA:'Ich', nameB:'Meine Frau', colorA:'#7fe3ff', colorB:'#e59bff', showHol:true, showFer:true, me:'a', notify:true}, store('fm_cfg') || {}),
   month: null, sel: null, update: null,
 };
-const saveEvents = () => { store('fm_events', S.events); scheduleReminders(); autoBackup(); };
+const saveEvents = () => { store('fm_events', S.events); store('fm_evdel', S.evDel); scheduleReminders(); autoBackup(); };
 const saveCfg = () => { store('fm_cfg', S.cfg); applyColors(); scheduleReminders(); autoBackup(); };
+// Löschmarker (ID → Zeitpunkt), damit gelöschte Einträge beim Abgleich nicht vom anderen Handy zurückkommen
+S.evDel = store('fm_evdel') || {};
+const markDel = (map, id) => { map[id] = Date.now(); const k = Object.keys(map); if(k.length > 3000) k.sort((a, b) => map[a] - map[b]).slice(0, k.length - 3000).forEach(x => delete map[x]); };
+const isShared = x => !x.vis || x.vis === 'both';
 function applyColors(){ document.documentElement.style.setProperty('--pa', S.cfg.colorA); document.documentElement.style.setProperty('--pb', S.cfg.colorB); }
 
 /* Datum-Helfer (immer lokale Zeit, Format JJJJ-MM-TT) */
@@ -603,7 +607,7 @@ function editEvent(id){
     if(!f.allDay && !f.endDate && f.end && f.end < f.start){ toast('Das Ende liegt vor dem Beginn'); return; }
     if(f.allDay){ f.start = ''; f.end = ''; }
     f.remind = normRemind(f);
-    if(ex){ Object.assign(ex, f, {changed:Date.now()}); }
+    if(ex){ if(isShared(ex) && !isShared(f)) markDel(S.evDel, ex.id); Object.assign(ex, f, {changed:Date.now() + 1}); }
     else S.events.push({...f, id:Date.now().toString(36) + Math.random().toString(36).slice(2, 7), created:Date.now()});
     saveEvents(); closeSheet(); if(YEARLY(f.type)) renderAll(); else select(f.date); renderStats();
     const em = f.type === 'bday' ? '🎂 ' : f.type === 'anniv' ? '💍 ' : '';
@@ -612,7 +616,7 @@ function editEvent(id){
   if(ex) $('#e-del').onclick = () => {
     const b = $('#e-del');
     if(!b.dataset.sure){ b.dataset.sure = '1'; b.textContent = 'Wirklich löschen?'; return; }
-    S.events = S.events.filter(e => e.id !== ex.id); saveEvents(); closeSheet(); renderAll(); toast('Termin gelöscht');
+    markDel(S.evDel, ex.id); S.events = S.events.filter(e => e.id !== ex.id); saveEvents(); closeSheet(); renderAll(); toast('Termin gelöscht');
   };
 }
 
@@ -635,6 +639,8 @@ function openSettings(){
     <div class="set-row"><span id="upd-info">Version</span><button class="btn" id="upd-check" style="flex:none;min-width:0;padding:7px 12px">Nach Updates suchen</button></div>
     <div class="set-row"><span>Termine gespeichert</span><b>${S.events.length}</b></div>
     <div class="set-row"><span>Listen / Einträge</span><b>${S.lists.length} / ${S.lists.reduce((n, l) => n + l.items.length, 0)}</b></div>
+    <h3>🔄 Gemeinsamer Speicher</h3>
+    <div id="sync-box"></div>
     <h3>Sicherung</h3>
     <div class="set-row" style="border:0;padding-top:0"><span class="muted" id="bk-info"></span></div>
     <div class="btns" style="margin-top:0"><button class="btn" id="s-bk">💾 Jetzt sichern</button><button class="btn" id="s-load">📂 Aus Datei laden</button></div>
@@ -643,11 +649,11 @@ function openSettings(){
     <div class="btns" style="margin-top:8px"><button class="btn" id="s-exp">Komplette Sicherung</button><button class="btn" id="s-imp">Einfügen</button></div>
     <p class="muted" style="font-size:12px;margin-top:10px">Die App sichert sich jeden Tag selbst in <b>Dokumente/Familien-Multiversum</b> (die letzten 7 Tage). Nach einer Neuinstallation: „Aus Datei laden“. „Teilen“ kopiert alles <b>ohne</b> deine privaten 🔒-Einträge – per WhatsApp schicken, auf dem anderen Handy „Einfügen“. Beim Einfügen wird zusammengeführt, nichts geht verloren.</p>
     <div class="btns"><button class="btn pri" id="s-ok">Fertig</button></div>`);
-  renderUpdateInfo(); renderBackupInfo(); renderNotifyInfo();
+  renderUpdateInfo(); renderBackupInfo(); renderNotifyInfo(); renderSyncInfo();
   $('#s-not').onclick = async () => { S.cfg.notify = !S.cfg.notify; $('#s-not').classList.toggle('on', S.cfg.notify); if(S.cfg.notify) await askNotify(true); saveCfg(); renderNotifyInfo(); };
   $('#s-bk').onclick = () => writeBackup(true);
   $('#s-load').onclick = () => $('#bk-file').click();
-  const upd = () => { S.cfg.nameA = $('#s-na').value.trim() || 'Ich'; S.cfg.nameB = $('#s-nb').value.trim() || 'Partner'; S.cfg.colorA = $('#s-ca').value; S.cfg.colorB = $('#s-cb').value; saveCfg(); renderAll(); };
+  const upd = () => { const old = [S.cfg.nameA, S.cfg.nameB, S.cfg.colorA, S.cfg.colorB].join('|'); S.cfg.nameA = $('#s-na').value.trim() || 'Ich'; S.cfg.nameB = $('#s-nb').value.trim() || 'Partner'; S.cfg.colorA = $('#s-ca').value; S.cfg.colorB = $('#s-cb').value; if(old !== [S.cfg.nameA, S.cfg.nameB, S.cfg.colorA, S.cfg.colorB].join('|')) S.cfg.changed = Date.now(); saveCfg(); renderAll(); };
   ['#s-na', '#s-nb', '#s-ca', '#s-cb'].forEach(s => $(s).onchange = upd);
   $$('#s-me button').forEach(b => b.onclick = () => { S.cfg.me = b.dataset.k; $$('#s-me button').forEach(x => x.classList.toggle('on', x === b)); saveCfg(); renderAll(); });
   $('#s-hol').onclick = () => { S.cfg.showHol = !S.cfg.showHol; $('#s-hol').classList.toggle('on', S.cfg.showHol); saveCfg(); renderAll(); };
@@ -658,7 +664,7 @@ function openSettings(){
     const evs = share ? S.events.filter(e => !e.vis || e.vis === 'both') : S.events;
     const cfg = share ? {nameA:S.cfg.nameA, nameB:S.cfg.nameB, colorA:S.cfg.colorA, colorB:S.cfg.colorB} : S.cfg;
     const notes = share ? S.notes.filter(n => !n.vis || n.vis === 'both') : S.notes;
-    const data = JSON.stringify({app:'familien-multiversum', v:2, date:new Date().toISOString(), cfg, events:evs, lists:S.lists, listsDel:S.listsDel, meals:S.meals, favs:S.favs, notes, dog:S.dog, waste:S.waste});
+    const data = JSON.stringify({app:'familien-multiversum', v:3, date:new Date().toISOString(), cfg, events:evs, evDel:S.evDel, lists:S.lists, listsDel:S.listsDel, meals:S.meals, favs:S.favs, favsDel:S.favsDel, notes, notesDel:S.notesDel, dog:S.dog, waste:S.waste});
     try{ await navigator.clipboard.writeText(data); toast(share ? 'Kopiert – jetzt per WhatsApp schicken' : 'Sicherung kopiert'); }
     catch(e){ openSheet(`<h2>Sicherung</h2><p class="muted">Text markieren und kopieren:</p><textarea style="min-height:200px" readonly>${esc(data)}</textarea><div class="btns"><button class="btn" onclick="closeSheet()">Schließen</button></div>`); }
   };
@@ -930,7 +936,9 @@ function renderHints(){
 /* ================= Essensplan ================= */
 S.meals = store('fm_meals') || {};
 S.favs = store('fm_favmeals') || [];
-const saveMeals = () => { store('fm_meals', S.meals); store('fm_favmeals', S.favs); autoBackup(); };
+S.favsDel = store('fm_favsdel') || {};
+const favKey = n => String(n || '').trim().toLowerCase();
+const saveMeals = () => { store('fm_meals', S.meals); store('fm_favmeals', S.favs); store('fm_favsdel', S.favsDel); autoBackup(); };
 const mondayOf = ds => { const d = parse(ds); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ymd(d); };
 S.week = mondayOf(todayStr());
 const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
@@ -977,14 +985,14 @@ function editMeal(ds){
     const v = collect(); if(!v.name){ toast('Bitte ein Gericht eingeben'); return false; }
     S.meals[ds] = {...v, changed:Date.now()};
     const i = S.favs.findIndex(f => f.name.toLowerCase() === v.name.toLowerCase());
-    if(fav){ if(i >= 0) S.favs[i] = v; else S.favs.push(v); S.favs.sort((a, b) => a.name.localeCompare(b.name)); }
-    else if(i >= 0) S.favs.splice(i, 1);
+    if(fav){ if(i >= 0) S.favs[i] = {...v, t:Date.now()}; else S.favs.push({...v, t:Date.now()}); S.favs.sort((a, b) => a.name.localeCompare(b.name)); }
+    else if(i >= 0){ markDel(S.favsDel, favKey(S.favs[i].name)); S.favs.splice(i, 1); }
     saveMeals(); return true;
   };
   $('#m-save').onclick = () => { if(persist()){ closeSheet(); renderMeals(); } };
   $('#m-shop').onclick = () => { if(!persist()) return; const ing = splitIng(collect().ing); if(!ing.length){ toast('Keine Zutaten eingetragen'); return; }
     const n = addToShopping(ing); closeSheet(); renderMeals(); toast(n ? `🛒 ${n} Zutat${n === 1 ? '' : 'en'} auf die Einkaufsliste gesetzt` : 'Steht schon alles auf der Einkaufsliste'); };
-  if($('#m-del')) $('#m-del').onclick = () => { delete S.meals[ds]; saveMeals(); closeSheet(); renderMeals(); };
+  if($('#m-del')) $('#m-del').onclick = () => { S.meals[ds] = {name:'', ing:'', changed:Date.now()}; saveMeals(); closeSheet(); renderMeals(); };
 }
 function editFav(i){
   const f = S.favs[i];
@@ -993,9 +1001,9 @@ function editFav(i){
     <label class="f">Zutaten</label><textarea id="f-ing">${esc(f.ing || '')}</textarea>
     <div class="btns"><button class="btn pri" id="f-save">Speichern</button><button class="btn" id="f-shop">🛒 Zutaten einkaufen</button></div>
     <div class="btns" style="margin-top:8px"><button class="btn del" id="f-del">Aus Lieblingsgerichten entfernen</button></div>`);
-  $('#f-save').onclick = () => { const n = $('#f-name').value.trim(); if(!n) return; S.favs[i] = {name:n, ing:$('#f-ing').value.trim()}; saveMeals(); closeSheet(); renderMeals(); };
+  $('#f-save').onclick = () => { const n = $('#f-name').value.trim(); if(!n) return; if(favKey(n) !== favKey(f.name)) markDel(S.favsDel, favKey(f.name)); S.favs[i] = {name:n, ing:$('#f-ing').value.trim(), t:Date.now()}; saveMeals(); closeSheet(); renderMeals(); };
   $('#f-shop').onclick = () => { const n = addToShopping(splitIng($('#f-ing').value)); closeSheet(); toast(n ? `🛒 ${n} Zutat${n === 1 ? '' : 'en'} auf die Einkaufsliste gesetzt` : 'Steht schon alles auf der Einkaufsliste'); };
-  $('#f-del').onclick = () => { S.favs.splice(i, 1); saveMeals(); closeSheet(); renderMeals(); };
+  $('#f-del').onclick = () => { markDel(S.favsDel, favKey(f.name)); S.favs.splice(i, 1); saveMeals(); closeSheet(); renderMeals(); };
 }
 
 /* ================= Mehr ================= */
@@ -1023,7 +1031,8 @@ const bindBack = () => { $('#sub-back').onclick = () => showView('more'); };
 
 /* ================= Pinnwand ================= */
 S.notes = store('fm_notes') || [];
-const saveNotes = () => { store('fm_notes', S.notes); autoBackup(); };
+S.notesDel = store('fm_notesdel') || {};
+const saveNotes = () => { store('fm_notes', S.notes); store('fm_notesdel', S.notesDel); autoBackup(); };
 function renderNotes(){
   const list = S.notes.filter(visible).sort((a, b) => (b.changed || b.created || 0) - (a.changed || a.created || 0));
   $('#sub').innerHTML = subHead('📌 Pinnwand') + `
@@ -1052,12 +1061,12 @@ function editNote(n){
   $('#o-save').onclick = () => {
     f.title = $('#o-title').value.trim(); f.text = $('#o-text').value.trim();
     if(!f.title && !f.text){ toast('Die Notiz ist leer'); return; }
-    if(n) Object.assign(n, f, {changed:Date.now()}); else S.notes.push({...f, id:uid(), created:Date.now()});
+    if(n){ if(isShared(n) && !isShared(f)) markDel(S.notesDel, n.id); Object.assign(n, f, {changed:Date.now() + 1}); } else S.notes.push({...f, id:uid(), created:Date.now()});
     saveNotes(); closeSheet(); renderNotes();
   };
   if(n) $('#o-copy').onclick = async () => { try{ await navigator.clipboard.writeText(n.text); toast('Kopiert'); }catch(e){ toast('Kopieren nicht möglich'); } };
   if(n) $('#o-del').onclick = () => { const b = $('#o-del'); if(!b.dataset.sure){ b.dataset.sure = '1'; b.textContent = 'Wirklich löschen?'; return; }
-    S.notes = S.notes.filter(x => x.id !== n.id); saveNotes(); closeSheet(); renderNotes(); };
+    markDel(S.notesDel, n.id); S.notes = S.notes.filter(x => x.id !== n.id); saveNotes(); closeSheet(); renderNotes(); };
 }
 
 /* ================= Hunde-Ecke ================= */
@@ -1068,7 +1077,7 @@ const DOG_DEFAULT = () => ({name:'', vet:'', food:'Hundefutter, Leckerlis, Kotbe
   {id:uid(), icon:'🕷️', name:'Floh- & Zeckenschutz', n:1, unit:'m', last:''},
 ]});
 S.dog = store('fm_dog') || DOG_DEFAULT();
-const saveDog = () => { store('fm_dog', S.dog); scheduleReminders(); autoBackup(); };
+const saveDog = () => { S.dog.changed = Date.now(); store('fm_dog', S.dog); scheduleReminders(); autoBackup(); };
 const dogItems = () => (S.dog && S.dog.items) || [];
 const UNIT = {w:['Woche', 'Wochen'], m:['Monat', 'Monate'], y:['Jahr', 'Jahre']};
 const everyTxt = it => it.n === 1 ? ({w:'jede Woche', m:'jeden Monat', y:'jedes Jahr'}[it.unit]) : `alle ${it.n} ${UNIT[it.unit][1]}`;
@@ -1134,7 +1143,7 @@ function editCare(it){
 /* ================= Müllabfuhr ================= */
 const WASTE_KINDS = {rest:{n:'Restmüll', c:'#8d93a3', e:'⚫'}, bio:{n:'Biotonne', c:'#a0703f', e:'🟤'}, papier:{n:'Papier', c:'#3d7bff', e:'🔵'}, gelb:{n:'Gelbe Tonne', c:'#ffd23f', e:'🟡'}, other:{n:'Sonstiges', c:'#a78bff', e:'🟣'}};
 S.waste = Object.assign({bins:[], dates:[], remind:true}, store('fm_waste') || {});
-const saveWaste = () => { store('fm_waste', S.waste); scheduleReminders(); autoBackup(); };
+const saveWaste = () => { S.waste.changed = Date.now(); store('fm_waste', S.waste); scheduleReminders(); autoBackup(); };
 /* Automatische Abfuhrtermine (RegioEntsorgung, wöchentlich von GitHub geholt) */
 const MUELL_URL = 'https://raw.githubusercontent.com/MrDocMoris/Familien-Multiversum/main/daten/muell-irresheim.json';
 S.muellSrc = store('fm_muellsrc');
@@ -1250,38 +1259,87 @@ function importICS(text){
   inp.onchange = () => { const f = inp.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => importICS(String(r.result)); r.readAsText(f); inp.value = ''; };
   document.body.appendChild(inp); })();
 
-/* ================= Sicherung importieren (zusammenführen) ================= */
+/* ================= Zusammenführen (Sicherung einfügen + Server-Abgleich) ================= */
+// Fremde Daten in die eigenen einarbeiten. Neueres gewinnt, Gelöschtes bleibt gelöscht, private 🔒-Einträge bleiben unberührt.
+function mergeData(d, manual){
+  const stamp = x => x.changed || x.created || 0;
+  // Wer gewinnt? Neuerer Zeitstempel – bei Gleichstand entscheidet der Inhalt, damit beide Handys dasselbe wählen
+  const wins = (t, m, st, sm) => st > sm || (st === sm && (manual || stableStr(t) < stableStr(m)));
+  const mergeDel = (mine, theirs) => { Object.entries(theirs || {}).forEach(([k, t]) => { if(!(mine[k] >= t)) mine[k] = t; }); return mine; };
+  const mergeById = (mine, theirs, del) => { const m = new Map(mine.map(x => [x.id, x])); let n = 0;
+    (theirs || []).forEach(x => { if(!x || !x.id) return; const o = m.get(x.id); if(!o || wins(x, o, stamp(x), stamp(o))){ if(!o) n++; m.set(x.id, x); } });
+    // Gelöscht ist, was nach seiner letzten Änderung gelöscht wurde – private Einträge dieses Handys bleiben
+    return [[...m.values()].filter(x => !isShared(x) && mine.includes(x) || !(del[x.id] >= stamp(x))), n]; };
+  const me = S.cfg.me, notify = S.cfg.notify; let nE = 0, nL = 0;
+  // Termine
+  S.evDel = mergeDel(S.evDel || {}, d.evDel);
+  [S.events, nE] = mergeById(S.events, d.events, S.evDel);
+  // Listen Eintrag für Eintrag
+  if(Array.isArray(d.lists)){
+    const istamp = i => Math.max(i.changed || 0, i.doneAt || 0, i.created || 0);
+    const delL = new Set([...(S.listsDel || []), ...(d.listsDel || [])]); S.listsDel = [...delL];
+    const byId = new Map(S.lists.map(l => [l.id, l]));
+    // Gleichnamige Listen, die auf beiden Handys getrennt angelegt wurden (z. B. „Einkaufsliste“), zu einer zusammenlegen.
+    // Die kleinere ID gewinnt – so kommen beide Handys zum selben Ergebnis.
+    const theirIds = new Set(d.lists.map(l => l && l.id)), lname = l => String(l.name || '').trim().toLowerCase();
+    d.lists.forEach(tl => {
+      if(!tl || byId.has(tl.id) || delL.has(tl.id)) return;
+      const twin = [...byId.values()].find(ml => !theirIds.has(ml.id) && lname(ml) === lname(tl));
+      if(!twin) return;
+      if(tl.id < twin.id){ byId.delete(twin.id); delL.add(twin.id); if(S.listId === twin.id) S.listId = tl.id; twin.id = tl.id; byId.set(tl.id, twin); }
+      else { const del = new Set(twin.del || []), have = new Set(twin.items.map(i => i.id));
+        (tl.items || []).forEach(i => { if(!have.has(i.id) && !del.has(i.id)) twin.items.push({...i}); }); delL.add(tl.id); }
+    });
+    S.listsDel = [...delL];
+    d.lists.forEach(tl => {
+      if(!tl || delL.has(tl.id)) return; const ml = byId.get(tl.id);
+      if(!ml){ byId.set(tl.id, JSON.parse(JSON.stringify(tl))); nL++; return; }
+      const del = new Set([...(ml.del || []), ...(tl.del || [])]), items = new Map(ml.items.map(i => [i.id, i]));
+      (tl.items || []).forEach(ti => { const mi = items.get(ti.id); if(!mi || wins(ti, mi, istamp(ti), istamp(mi))) items.set(ti.id, {...ti}); });
+      ml.items = [...items.values()].filter(i => !del.has(i.id)).sort((a, b) => (b.created || 0) - (a.created || 0));
+      ml.del = [...del].slice(-500);
+      const meta = l => ({name:l.name, icon:l.icon, color:l.color, changed:l.changed || 0});
+      if(wins(meta(tl), meta(ml), tl.changed || 0, ml.changed || 0)) Object.assign(ml, meta(tl));
+    });
+    S.lists = [...byId.values()].filter(l => !delL.has(l.id));
+  }
+  // Notizen
+  S.notesDel = mergeDel(S.notesDel || {}, d.notesDel);
+  if(Array.isArray(d.notes)) [S.notes] = mergeById(S.notes, d.notes, S.notesDel);
+  // Essensplan & Lieblingsgerichte
+  if(d.meals) Object.entries(d.meals).forEach(([k, v]) => { if(v && (!S.meals[k] || wins(v, S.meals[k], v.changed || 0, S.meals[k].changed || 0))) S.meals[k] = {...v}; });
+  S.favsDel = mergeDel(S.favsDel || {}, d.favsDel);
+  if(Array.isArray(d.favs)){
+    const fm = new Map(S.favs.map(f => [favKey(f.name), f]));
+    d.favs.forEach(f => { if(!f || !f.name) return; const k = favKey(f.name), o = fm.get(k); if(!o || wins(f, o, f.t || 0, o.t || 0)) fm.set(k, {...f}); });
+    S.favs = [...fm.values()].filter(f => !(S.favsDel[favKey(f.name)] >= (f.t || 0))).sort((a, b) => a.name.localeCompare(b.name));
+  }
+  // Hund & Müll: neuerer Stand gewinnt (alte Sicherungen ohne Zeitstempel wie bisher)
+  const newer = (t, m) => (manual && !t.changed && !m.changed) || wins(t, m, t.changed || 0, m.changed || 0);
+  if(d.dog && d.dog.items && newer(d.dog, S.dog)){ const mine = S.dog; S.dog = JSON.parse(JSON.stringify(d.dog)); let kept = false; S.dog.items.forEach(it => { const o = (mine.items || []).find(x => x.id === it.id); if(o && (o.last || '') > (it.last || '')){ it.last = o.last; kept = true; } }); if(kept) S.dog.changed = Date.now(); if(!S.dog.name) S.dog.name = mine.name; if(!S.dog.vet) S.dog.vet = mine.vet; }
+  if(d.waste && ((d.waste.bins || []).length || (d.waste.dates || []).length || d.waste.auto || d.waste.changed) && newer(d.waste, S.waste)) S.waste = Object.assign({bins:[], dates:[], remind:true}, JSON.parse(JSON.stringify(d.waste)));
+  // Namen & Farben
+  if(d.cfg){
+    if(manual && !d.cfg.changed) S.cfg = Object.assign(S.cfg, d.cfg, {me, notify});
+    else if(wins(d.cfg, {nameA:S.cfg.nameA, nameB:S.cfg.nameB, colorA:S.cfg.colorA, colorB:S.cfg.colorB, changed:S.cfg.changed || 0}, d.cfg.changed || 0, S.cfg.changed || 0)) ['nameA', 'nameB', 'colorA', 'colorB', 'changed'].forEach(k => { if(d.cfg[k] !== undefined) S.cfg[k] = d.cfg[k]; });
+  }
+  return {nE, nL};
+}
+// Alles speichern, ohne Zeitstempel zu verändern (sonst würden sich die Handys gegenseitig endlos aktualisieren)
+function persistAll(){
+  store('fm_events', S.events); store('fm_evdel', S.evDel); store('fm_lists', S.lists); store('fm_listsdel', S.listsDel);
+  store('fm_notes', S.notes); store('fm_notesdel', S.notesDel); store('fm_meals', S.meals); store('fm_favmeals', S.favs); store('fm_favsdel', S.favsDel);
+  store('fm_dog', S.dog); store('fm_waste', S.waste); store('fm_cfg', S.cfg);
+}
+function refreshAfterMerge(){
+  applyColors(); scheduleReminders(); backupSoon(); renderBadges();
+  if(S.view === 'cal') renderAll(); else if(S.view === 'lists') renderLists(); else if(S.view === 'list'){ if(curList()) renderList(); else showView('lists'); }
+  else if(S.view === 'meals') renderMeals(); else if(S.view === 'sub') renderSub();
+}
 function importBackup(text){
-  try{ const d = JSON.parse(text); if(!Array.isArray(d.events)) throw 0;
-    const stamp = x => x.changed || x.created || 0;
-    const merge = (mine, theirs) => { const m = new Map(mine.map(x => [x.id, x])); let n = 0;
-      theirs.forEach(x => { const o = m.get(x.id); if(!o || stamp(x) >= stamp(o)){ if(!o) n++; m.set(x.id, x); } }); return [[...m.values()], n]; };
-    const me = S.cfg.me, notify = S.cfg.notify; let nE, nL;
-    [S.events, nE] = merge(S.events, d.events);
-    if(Array.isArray(d.lists)){ // Listen Eintrag für Eintrag zusammenführen
-      const istamp = i => Math.max(i.changed || 0, i.doneAt || 0, i.created || 0);
-      const delL = new Set([...(S.listsDel || []), ...(d.listsDel || [])]); S.listsDel = [...delL]; store('fm_listsdel', S.listsDel);
-      const byId = new Map(S.lists.map(l => [l.id, l])); nL = 0;
-      d.lists.forEach(tl => {
-        if(delL.has(tl.id)) return; const ml = byId.get(tl.id);
-        if(!ml){ byId.set(tl.id, tl); nL++; return; }
-        const del = new Set([...(ml.del || []), ...(tl.del || [])]), items = new Map(ml.items.map(i => [i.id, i]));
-        (tl.items || []).forEach(ti => { const mi = items.get(ti.id); if(!mi || istamp(ti) > istamp(mi)) items.set(ti.id, ti); });
-        ml.items = [...items.values()].filter(i => !del.has(i.id)).sort((a, b) => (b.created || 0) - (a.created || 0));
-        ml.del = [...del].slice(-500);
-        if((tl.changed || 0) > (ml.changed || 0)) Object.assign(ml, {name:tl.name, icon:tl.icon, color:tl.color, changed:tl.changed});
-      });
-      S.lists = [...byId.values()].filter(l => !delL.has(l.id));
-    }
-    if(Array.isArray(d.notes)) [S.notes] = merge(S.notes, d.notes);
-    if(d.meals) Object.entries(d.meals).forEach(([k, v]) => { if(!S.meals[k] || (v.changed || 0) >= (S.meals[k].changed || 0)) S.meals[k] = v; });
-    if(Array.isArray(d.favs)) d.favs.forEach(f => { if(!S.favs.some(x => x.name.toLowerCase() === f.name.toLowerCase())) S.favs.push(f); });
-    if(d.dog && d.dog.items){ const mine = S.dog; S.dog = d.dog; S.dog.items.forEach(it => { const o = (mine.items || []).find(x => x.id === it.id); if(o && (o.last || '') > (it.last || '')) it.last = o.last; }); if(!S.dog.name) S.dog.name = mine.name; if(!S.dog.vet) S.dog.vet = mine.vet; }
-    if(d.waste && ((d.waste.bins || []).length || (d.waste.dates || []).length)) S.waste = Object.assign({bins:[], dates:[], remind:true}, d.waste);
-    store('fm_notes', S.notes); store('fm_meals', S.meals); store('fm_favmeals', S.favs); store('fm_dog', S.dog); store('fm_waste', S.waste);
-    if(d.cfg) S.cfg = Object.assign(S.cfg, d.cfg, {me, notify});
-    saveEvents(); saveLists(); saveCfg(); closeSheet(); renderAll(); toast(`Eingefügt: ${nE} neue Termine${nL ? `, ${nL} neue Listen` : ''}`);
-  }catch(e){ toast('Das ist keine gültige Sicherung'); }
+  let d; try{ d = JSON.parse(text); if(!Array.isArray(d.events)) throw 0; }catch(e){ toast('Das ist keine gültige Sicherung'); return; }
+  const {nE, nL} = mergeData(d, true);
+  saveEvents(); saveLists(); saveCfg(); persistAll(); closeSheet(); renderAll(); toast(`Eingefügt: ${nE} neue Termine${nL ? `, ${nL} neue Listen` : ''}`);
 }
 (() => { const inp = document.createElement('input'); inp.type = 'file'; inp.id = 'bk-file'; inp.style.display = 'none';
   inp.onchange = () => { const f = inp.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => importBackup(String(r.result)); r.readAsText(f); inp.value = ''; };
@@ -1289,9 +1347,10 @@ function importBackup(text){
 
 /* ================= Automatische Sicherung (Dokumente/Familien-Multiversum) ================= */
 const BK_DIR = 'Familien-Multiversum';
-const backupJSON = () => JSON.stringify({app:'familien-multiversum', v:2, date:new Date().toISOString(), cfg:S.cfg, events:S.events, lists:S.lists || [], listsDel:S.listsDel || [], meals:S.meals, favs:S.favs, notes:S.notes, dog:S.dog, waste:S.waste});
+const backupJSON = () => JSON.stringify({app:'familien-multiversum', v:3, date:new Date().toISOString(), cfg:S.cfg, events:S.events, evDel:S.evDel, lists:S.lists || [], listsDel:S.listsDel || [], meals:S.meals, favs:S.favs, favsDel:S.favsDel, notes:S.notes, notesDel:S.notesDel, dog:S.dog, waste:S.waste});
 let _bkT;
-function autoBackup(){ if(!NATIVE) return; clearTimeout(_bkT); _bkT = setTimeout(() => writeBackup(false), 3000); }
+function backupSoon(){ if(!NATIVE) return; clearTimeout(_bkT); _bkT = setTimeout(() => writeBackup(false), 3000); }
+function autoBackup(){ backupSoon(); syncSoon(); } // nach jeder eigenen Änderung: sichern + mit dem Server abgleichen
 async function writeBackup(manual){
   const FS = plug('Filesystem');
   if(!FS){ // Browser: als Datei herunterladen
@@ -1397,6 +1456,122 @@ if(NATIVE){
   try{ plug('LocalNotifications').addListener('localNotificationActionPerformed', a => { const d = a && a.notification && a.notification.extra && a.notification.extra.date; if(d){ closeSheet(); showView('cal'); select(d); } }); }catch(e){}
 }
 
+/* ================= Gemeinsamer Speicher (eigener Server mit PocketBase) ================= */
+const SYNC_URL_DEFAULT = 'https://multiversum.mrdocmoris-multiversum.de';
+var SY = Object.assign({url:SYNC_URL_DEFAULT, token:'', email:'', name:'', recId:'', last:0, refreshed:0, err:''}, store('fm_sync') || {});
+const saveSY = () => store('fm_sync', SY);
+const SY_COLL = '/api/collections/familie_daten/records';
+async function pbReq(path, opt = {}){
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);
+  try{
+    const r = await fetch(SY.url.replace(/\/+$/, '') + path, {method:opt.method || 'GET', cache:'no-store', signal:ctl.signal,
+      headers:Object.assign({'Content-Type':'application/json'}, SY.token && !opt.noAuth ? {Authorization:SY.token} : {}),
+      body:opt.body ? JSON.stringify(opt.body) : undefined});
+    let j = null; try{ j = await r.json(); }catch(e){}
+    if(!r.ok){ const e = new Error((j && j.message) || 'HTTP ' + r.status); e.status = r.status; throw e; }
+    return j;
+  }finally{ clearTimeout(tm); }
+}
+// Gleiche Daten → gleicher Text (Reihenfolge von Schlüsseln/Einträgen egal)
+const stableStr = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(x => [x, v[x]])) : v);
+const byIdSort = (a, b) => String(a.id).localeCompare(String(b.id));
+// Was auf den Server kommt: alles Gemeinsame – private 🔒-Einträge bleiben auf dem Handy
+function syncDoc(){
+  return {v:3,
+    cfg:{nameA:S.cfg.nameA, nameB:S.cfg.nameB, colorA:S.cfg.colorA, colorB:S.cfg.colorB, changed:S.cfg.changed || 0},
+    events:S.events.filter(isShared).slice().sort(byIdSort), evDel:S.evDel || {},
+    lists:S.lists.map(l => ({...l, items:[...(l.items || [])].sort(byIdSort), del:[...(l.del || [])].sort()})).sort(byIdSort),
+    listsDel:[...new Set(S.listsDel || [])].sort(),
+    notes:S.notes.filter(isShared).slice().sort(byIdSort), notesDel:S.notesDel || {},
+    meals:S.meals, favs:[...S.favs].sort((a, b) => favKey(a.name).localeCompare(favKey(b.name))), favsDel:S.favsDel || {},
+    dog:S.dog, waste:S.waste};
+}
+var _syT = null, _syBusy = false, _syAgain = false; // var: syncSoon darf schon beim Start aufgerufen werden
+function syncSoon(ms = 2500){ if(!SY || !SY.token) return; clearTimeout(_syT); _syT = setTimeout(() => syncNow(false), ms); }
+async function syncNow(manual){
+  if(!SY.token){ if(manual) toast('Noch nicht mit dem Server verbunden'); return; }
+  if(_syBusy){ _syAgain = true; return; }
+  // Nicht mitten in eine offene Eingabe hinein aktualisieren
+  if(!manual && $('#sheet').classList.contains('on')){ syncSoon(4000); return; }
+  _syBusy = true;
+  try{
+    let rec = null;
+    if(SY.recId){ try{ rec = await pbReq(`${SY_COLL}/${SY.recId}`); }catch(e){ if(e.status !== 404) throw e; SY.recId = ''; } }
+    if(!rec){ const l = await pbReq(`${SY_COLL}?perPage=1&filter=${encodeURIComponent("schluessel='haushalt'")}`); rec = (l.items || [])[0] || null; }
+    const before = stableStr(syncDoc());
+    if(rec && rec.daten && typeof rec.daten === 'object') mergeData(rec.daten, false);
+    const doc = syncDoc(), after = stableStr(doc);
+    if(after !== before){ persistAll(); refreshAfterMerge(); }
+    const who = SY.name || SY.email;
+    if(!rec){
+      try{ rec = await pbReq(SY_COLL, {method:'POST', body:{schluessel:'haushalt', daten:doc, geaendert_von:who}}); }
+      catch(e){
+        if(e.status !== 400) throw e;
+        // Eintrag existiert schon, wir sehen ihn aber nicht → entweder war das andere Handy schneller oder die Anmeldung ist ungültig
+        try{ await pbReq('/api/collections/familie_mitglieder/auth-refresh', {method:'POST'}); }catch(e2){ if(e2.status === 401 || e2.status === 403 || e2.status === 404){ const x = new Error('auth'); x.status = 401; throw x; } }
+        if(!manual && !syncNow._retry){ syncNow._retry = true; _syAgain = true; } rec = null;
+      }
+    } else if(stableStr(rec.daten) !== after){
+      rec = await pbReq(`${SY_COLL}/${rec.id}`, {method:'PATCH', body:{daten:doc, geaendert_von:who}});
+    }
+    if(rec){ SY.recId = rec.id; syncNow._retry = false; }
+    SY.last = Date.now(); SY.err = ''; saveSY(); renderSyncInfo();
+    if(manual) toast('🔄 Abgeglichen');
+  }catch(e){
+    if(e.status === 401){ SY.token = ''; SY.err = 'Anmeldung abgelaufen – bitte neu verbinden'; }
+    else if(e.status === 403) SY.err = 'Keine Berechtigung – ist das Konto in „familie_mitglieder“?';
+    else if(e.status === 404) SY.err = 'Sammlung „familie_daten“ fehlt auf dem Server';
+    else SY.err = e.status ? `Server-Fehler ${e.status}` : 'Server nicht erreichbar – offline?';
+    saveSY(); renderSyncInfo(); if(manual) toast(SY.err);
+  }finally{
+    _syBusy = false; if(_syAgain){ _syAgain = false; syncSoon(800); }
+  }
+}
+async function syncRefreshToken(){
+  if(!SY.token || Date.now() - (SY.refreshed || 0) < 864e5) return;
+  try{ const j = await pbReq('/api/collections/familie_mitglieder/auth-refresh', {method:'POST'}); SY.token = j.token; SY.refreshed = Date.now(); saveSY(); }
+  catch(e){ if(e.status === 401){ SY.token = ''; SY.err = 'Anmeldung abgelaufen – bitte neu verbinden'; saveSY(); renderSyncInfo(); } }
+}
+async function syncLogin(url, email, pw){
+  SY.url = (url || SYNC_URL_DEFAULT).trim().replace(/\/+$/, ''); if(!/^https?:\/\//.test(SY.url)) SY.url = 'https://' + SY.url;
+  try{
+    const j = await pbReq('/api/collections/familie_mitglieder/auth-with-password', {method:'POST', noAuth:true, body:{identity:email.trim(), password:pw}});
+    Object.assign(SY, {token:j.token, email:email.trim(), name:(j.record && j.record.name) || '', recId:'', refreshed:Date.now(), err:''}); saveSY();
+    return true;
+  }catch(e){
+    toast(e.status === 400 ? 'E-Mail oder Passwort falsch' : e.status === 404 ? 'Sammlung „familie_mitglieder“ fehlt – Server-Import gemacht?' : e.status ? `Server-Fehler ${e.status}` : 'Server nicht erreichbar – Adresse richtig?');
+    return false;
+  }
+}
+const agoTxt = t => { const m = Math.round((Date.now() - t) / 6e4); return !t ? 'noch nie' : m < 1 ? 'gerade eben' : m < 60 ? `vor ${m} Min.` : m < 1440 ? `vor ${Math.round(m / 60)} Std.` : new Date(t).toLocaleDateString('de-DE'); };
+function renderSyncInfo(){
+  const el = $('#sync-box'); if(!el) return;
+  const other = esc(S.cfg.me === 'b' ? S.cfg.nameA : S.cfg.nameB);
+  if(SY.token){
+    el.innerHTML = `<div class="set-row"><span>✅ Verbunden als <b>${esc(SY.name || SY.email)}</b><br><small class="muted">Zuletzt abgeglichen: ${agoTxt(SY.last)}</small>${SY.err ? `<br><small style="color:#ff7a8a">${esc(SY.err)}</small>` : ''}</span></div>
+      <div class="btns" style="margin-top:6px"><button class="btn" id="sy-now">🔄 Jetzt abgleichen</button><button class="btn" id="sy-off">Trennen</button></div>`;
+    $('#sy-now').onclick = () => syncNow(true);
+    $('#sy-off').onclick = () => { const b = $('#sy-off'); if(!b.dataset.sure){ b.dataset.sure = '1'; b.textContent = 'Wirklich trennen?'; return; }
+      Object.assign(SY, {token:'', recId:'', err:''}); saveSY(); renderSyncInfo(); toast('Getrennt – deine Daten bleiben auf dem Handy'); };
+  } else {
+    el.innerHTML = `<p class="muted" style="font-size:12px;margin:0 0 8px">Gleicht Termine, Listen, Essensplan, Notizen, Hund und Müll automatisch mit dem Handy von ${other} ab – über euren eigenen Server. 🔒-Einträge bleiben nur auf diesem Handy.</p>
+      ${SY.err ? `<p style="color:#ff7a8a;font-size:12px;margin:0 0 8px">${esc(SY.err)}</p>` : ''}
+      <label class="f">Server</label><input type="text" id="sy-url" inputmode="url" autocapitalize="off" spellcheck="false" value="${esc(SY.url)}">
+      <label class="f">E-Mail</label><input type="text" id="sy-mail" inputmode="email" autocapitalize="off" spellcheck="false" value="${esc(SY.email)}">
+      <label class="f">Passwort</label><input type="password" id="sy-pw" autocomplete="current-password" style="width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 11px;outline:none">
+      <div class="btns"><button class="btn pri" id="sy-go">Verbinden</button></div>`;
+    $('#sy-go').onclick = async () => {
+      const b = $('#sy-go'), mail = $('#sy-mail').value, pw = $('#sy-pw').value;
+      if(!mail.trim() || !pw){ toast('Bitte E-Mail und Passwort eingeben'); return; }
+      b.disabled = true; b.textContent = 'Verbinde …';
+      if(await syncLogin($('#sy-url').value, mail, pw)){ renderSyncInfo(); toast('✅ Verbunden – gleiche ab …'); await syncNow(true); }
+      else { b.disabled = false; b.textContent = 'Verbinden'; }
+    };
+  }
+}
+document.addEventListener('visibilitychange', () => { if(!document.hidden && SY.token) syncRefreshToken().then(() => syncSoon(300)); });
+setInterval(() => { if(!document.hidden && SY.token) syncNow(false); }, 30000);
+
 /* ================= Start ================= */
 $('#logo').src = 'icon.svg';
 $('#logo').onerror = () => { $('#logo').style.display = 'none'; };
@@ -1406,6 +1581,7 @@ renderAll(); renderBadges();
 // Um Mitternacht / nach längerer Pause "Heute" aktualisieren
 document.addEventListener('visibilitychange', () => { if(!document.hidden) renderStats(); });
 setTimeout(() => checkUpdate(false), 2500);
+setTimeout(async () => { if(SY.token){ await syncRefreshToken(); syncNow(false); } }, 1500);
 setTimeout(() => { const t = store('fm_muellfetch'); if(S.waste.auto || !S.muellSrc) if(!t || Date.now() - t > 2 * 864e5) fetchMuell(false); }, 3500);
 if(NATIVE){
   setTimeout(async () => { if(S.cfg.notify) await askNotify(false); scheduleReminders(); }, 1200);

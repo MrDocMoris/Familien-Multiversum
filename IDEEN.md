@@ -4,9 +4,7 @@ Stand: 23.11.2026 (App-Version 1.10)
 
 ## Wichtigste
 - [ ] **Termine aus FamilyWall / Google übernehmen** – Import per .ics-Datei
-- [ ] **Gemeinsamer Speicher** – automatischer Abgleich zwischen beiden Handys, danach:
-  - Variante A: Firebase (schnell eingerichtet)
-  - Variante B: 🏠 eigener Server auf dem Server-PC oder Raspberry Pi – Daten bleiben zu Hause, später auch für TCG Multiversum nutzbar
+- [x] **Gemeinsamer Speicher** – automatischer Abgleich über den eigenen Server (PocketBase auf dem Raspberry Pi), umgesetzt in 1.13
   - [ ] **Ortung** – „Wo seid ihr?“ mit Karte, jeder kann sein Teilen an/aus schalten
 
 ## Neue Funktionen

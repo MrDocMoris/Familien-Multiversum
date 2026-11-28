@@ -26,10 +26,12 @@ Euer gemeinsamer Familienkalender – im gleichen Stil und mit dem gleichen Upda
 - Listen-Vorlagen (Umzug, Urlaub packen, Wocheneinkauf, Hund)
 - Pinnwand, Hunde-Ecke (Impfung, Wurmkur … mit Erinnerung), Müllabfuhr (Rhythmus oder .ics-Datei)
 
-Die Termine liegen aktuell **nur auf dem jeweiligen Handy** (offline). Gemeinsamer Abgleich
-zwischen beiden Handys kommt als nächster Schritt.
+- 🔄 Gemeinsamer Speicher über den eigenen Server (PocketBase auf dem Raspberry Pi) – Einrichtung: [`server/ANLEITUNG.md`](server/ANLEITUNG.md)
+
+Ohne Server-Verbindung liegen die Daten nur auf dem jeweiligen Handy. Mit Verbindung gleichen sich beide Handys
+automatisch ab; Einträge mit „🔒 Nur für mich“ bleiben immer nur auf dem eigenen Handy.
 
 ## Wichtig für Updates
 Die App liest `app/version.json` und lädt die APK aus den Releases. Das funktioniert ohne
 Anmeldung nur, wenn das Repo **öffentlich** ist (Settings → General → Danger Zone →
-Change visibility). Im Repo liegen keine persönlichen Daten – eure Termine bleiben auf den Handys.
+Change visibility). Im Repo liegen keine persönlichen Daten – eure Termine liegen auf den Handys und auf eurem eigenen Server.

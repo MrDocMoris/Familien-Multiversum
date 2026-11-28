@@ -1,7 +1,7 @@
 {
-  "build": 12,
-  "version": "1.12",
-  "size": 4220996,
-  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.12/Familien-Multiversum.apk",
-  "notes": ""
+  "build": 13,
+  "version": "1.13",
+  "size": 4225588,
+  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.13/Familien-Multiversum.apk",
+  "notes": "Gemeinsamer Speicher über euren eigenen Server"
 }

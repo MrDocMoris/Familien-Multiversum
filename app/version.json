@@ -1,7 +1,7 @@
 {
-  "build": 11,
-  "version": "1.11",
-  "size": 4220581,
-  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.11/Familien-Multiversum.apk",
-  "notes": "Optimierungen: Release-Build, Schrift in der App, Listen-Abgleich pro Eintrag, feste Straßenliste, neue Actions"
+  "build": 12,
+  "version": "1.12",
+  "size": 4220996,
+  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.12/Familien-Multiversum.apk",
+  "notes": ""
 }

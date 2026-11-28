@@ -153,6 +153,10 @@ const meName = () => S.cfg.me === 'b' ? S.cfg.nameB : S.cfg.nameA;
 const eventsOn = ds => S.events.filter(e => visible(e) && occursOn(e, ds)).sort(sortEv);
 const BDAY_COLOR = 'linear-gradient(180deg,#ffd23f,#ff8a3d)', ANNIV_COLOR = 'linear-gradient(180deg,#ff8ad8,#d6336c)';
 function ageOn(e, ds){ return (YEARLY(e.type) && !e.noYear) ? +ds.slice(0, 4) - +e.date.slice(0, 4) : null; }
+const hexA = (h, a) => { const m = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(h || ''); return m ? `rgba(${parseInt(m[1], 16)},${parseInt(m[2], 16)},${parseInt(m[3], 16)},${a})` : `rgba(127,227,255,${a})`; };
+const vacTint = (w, a = .22) => w === 'a' ? hexA(S.cfg.colorA, a) : w === 'b' ? hexA(S.cfg.colorB, a) : `linear-gradient(135deg,${hexA(S.cfg.colorA, a)},${hexA(S.cfg.colorB, a)})`;
+const vacWho = e => e.who === 'a' ? S.cfg.nameA : e.who === 'b' ? S.cfg.nameB : 'Beide';
+const vacsOn = ds => eventsOn(ds).filter(e => e.type === 'vac');
 const whoColor = w => w === 'a' ? 'var(--pa)' : w === 'b' ? 'var(--pb)' : 'linear-gradient(180deg,var(--pa),var(--pb))';
 const whoName = w => w === 'a' ? S.cfg.nameA : w === 'b' ? S.cfg.nameB : 'Beide';
 
@@ -275,12 +279,12 @@ function renderMonth(){
       const l = ds === st || dow === 0, r = ds === en || dow === 6;
       return `<i class="mb" style="bottom:${3 + bi * 6}px;background:${whoColor(e.who)};${l ? 'left:5px;border-top-left-radius:3px;border-bottom-left-radius:3px;' : ''}${r ? 'right:5px;border-top-right-radius:3px;border-bottom-right-radius:3px;' : ''}"></i>`;
     }).join('');
-    const hol = holidayOn(ds), fer = ferienOn(ds);
-    const cls = ['day', !wk && d.getMonth() !== m && 'other', ds === t && 'today', ds === S.sel && 'sel', hol && 'hol', fer && 'fer'].filter(Boolean).join(' ');
-    html += `<button class="${cls}" data-d="${ds}"><span>${d.getDate()}</span><span class="dots">${who.map(w => `<i style="background:${w === 'bday' ? '#ffb13d' : w === 'anniv' ? '#ff6fae' : whoColor(w)}"></i>`).join('')}${wasteOn(ds).slice(0, 2).map(x => `<i class="w" style="background:${x.c}"></i>`).join('')}</span>${bars}</button>`;
+    const hol = holidayOn(ds), fer = ferienOn(ds), vac = evs.find(e => e.type === 'vac');
+    const cls = ['day', vac && 'vac', !wk && d.getMonth() !== m && 'other', ds === t && 'today', ds === S.sel && 'sel', hol && 'hol', fer && 'fer'].filter(Boolean).join(' ');
+    html += `<button class="${cls}" data-d="${ds}"${vac && ds !== S.sel ? ` style="background:${vacTint(vac.who, .36)}"` : ''}><span>${d.getDate()}</span><span class="dots">${who.map(w => `<i style="background:${w === 'bday' ? '#ffb13d' : w === 'anniv' ? '#ff6fae' : whoColor(w)}"></i>`).join('')}${wasteOn(ds).slice(0, 2).map(x => `<i class="w" style="background:${x.c}"></i>`).join('')}</span>${bars}</button>`;
   }
   $('#grid').innerHTML = html;
-  $('#legend').innerHTML = (S.cfg.showHol ? '<span><i style="background:#ff9ab0"></i>Feiertag</span>' : '') + (S.cfg.showFer ? '<span><i style="background:rgba(125,255,181,.45)"></i>Schulferien</span>' : '') + (S.waste && (S.waste.bins.length || S.waste.dates.length) ? '<span><i style="background:#8d93a3;border-radius:2px"></i>Müll</span>' : '');
+  $('#legend').innerHTML = (S.cfg.showHol ? '<span><i style="background:#ff9ab0"></i>Feiertag</span>' : '') + (S.cfg.showFer ? '<span><i style="background:rgba(125,255,181,.45)"></i>Schulferien</span>' : '') + (S.waste && (S.waste.bins.length || S.waste.dates.length) ? '<span><i style="background:#8d93a3;border-radius:2px"></i>Müll</span>' : '') + (S.events.some(e => e.type === 'vac' && visible(e)) ? `<span><i style="background:${vacTint('both', .7)}"></i>Urlaub</span>` : '');
   $$('#grid .day').forEach(b => b.onclick = () => select(b.dataset.d));
 }
 
@@ -294,6 +298,13 @@ function evRow(e, ds, showDate){
     return `<button class="ev" data-id="${esc(e.id)}" data-d="${ds}"><span class="bar" style="background:${bd ? BDAY_COLOR : ANNIV_COLOR}"></span>
     <span class="tm tmi" style="color:${bd ? '#ffb13d' : '#ff6fae'}">${bd ? ICON.cake : ICON.heart}</span>
     <span class="mid">${showDate ? `<div class="dt">${esc(fmtShort(ds))}</div>` : ''}<div class="nm">${esc(name)}</div><div class="meta">${meta}</div>${e.note ? `<div class="note">${esc(e.note)}</div>` : ''}</span></button>`;
+  }
+  if(e.type === 'vac'){
+    const n = spanDays(e), st = occStart(e, ds) || ds, dno = Math.round((parse(ds) - parse(st)) / 864e5) + 1, en = addDays(st, n);
+    const meta = deEmoji([vacWho(e), n ? `Tag ${dno} von ${n + 1}` : 'ein Tag', n ? 'bis ' + fmtShort(en) : '', star].filter(Boolean).map(esc).join(' · '));
+    return `<button class="ev vacrow" data-id="${esc(e.id)}" data-d="${ds}" style="background:${vacTint(e.who, .16)}"><span class="bar" style="background:${whoColor(e.who)}"></span>
+    <span class="tm tmi" style="color:${e.who === 'b' ? S.cfg.colorB : S.cfg.colorA}">${ICON.sun}</span>
+    <span class="mid">${showDate ? `<div class="dt">${esc(fmtShort(ds))}</div>` : ''}<div class="nm">${esc(e.title === 'Urlaub' ? 'Urlaub' : 'Urlaub · ' + e.title)}</div><div class="meta">${meta}</div>${e.note ? `<div class="note">${esc(e.note)}</div>` : ''}</span></button>`;
   }
   const n = spanDays(e), st = n ? occStart(e, ds) : ds, dayNo = n ? Math.round((parse(ds) - parse(st)) / 864e5) + 1 : 0;
   const first = !n || dayNo === 1, last = !n || dayNo === n + 1;
@@ -361,43 +372,48 @@ function editEvent(id){
   const meKey = S.cfg.me === 'b' ? 'b' : 'a';
   openSheet(`
     <h2 id="e-h">${ex ? 'Bearbeiten' : 'Neu'}</h2>
-    <div class="seg" id="e-type"><button data-k="event" class="${!YEARLY(f.type) ? 'on' : ''}">${ICON.calendar} Termin</button><button data-k="bday" class="${f.type === 'bday' ? 'on' : ''}">${ICON.cake} Geburtstag</button><button data-k="anniv" class="${f.type === 'anniv' ? 'on' : ''}">${ICON.heart} Jahrestag</button></div>
+    <div class="seg seg4" id="e-type"><button data-k="event" class="${!YEARLY(f.type) && f.type !== 'vac' ? 'on' : ''}">${ICON.calendar} Termin</button><button data-k="vac" class="${f.type === 'vac' ? 'on' : ''}">${ICON.sun} Urlaub</button><button data-k="bday" class="${f.type === 'bday' ? 'on' : ''}">${ICON.cake} Geburtstag</button><button data-k="anniv" class="${f.type === 'anniv' ? 'on' : ''}">${ICON.heart} Jahrestag</button></div>
     <label class="f" id="e-tl">Titel</label><input type="text" id="e-title" maxlength="80" value="${esc(f.title)}">
     <div class="two"><div style="flex:1.2"><label class="f" id="e-dl">Datum</label><input type="date" id="e-date" value="${esc(f.date)}"></div>
-      <div class="ev-only"><label class="f">Bis (mehrtägig)</label><input type="date" id="e-enddate" value="${esc(f.endDate || '')}"></div></div>
+      <div class="ev-only"><label class="f" id="e-edl">Bis (mehrtägig)</label><input type="date" id="e-enddate" value="${esc(f.endDate || '')}"></div></div>
     <div class="sw bd-only"><span id="e-yl">Geburtsjahr bekannt<br><small class="muted">dann zeigt die App das Alter an</small></span><button class="tog${f.noYear ? '' : ' on'}" id="e-year" aria-label="Geburtsjahr bekannt"></button></div>
-    <div class="ev-only"><div class="sw"><span>Ganztägig</span><button class="tog${f.allDay ? ' on' : ''}" id="e-all" aria-label="Ganztägig"></button></div>
+    <div class="ev-only"><div class="nv"><div class="sw"><span>Ganztägig</span><button class="tog${f.allDay ? ' on' : ''}" id="e-all" aria-label="Ganztägig"></button></div>
     <div class="two" id="e-times" style="${f.allDay ? 'display:none' : ''}">
       <div><label class="f">Von</label><input type="time" id="e-start" value="${esc(f.start || '')}"></div>
       <div><label class="f">Bis</label><input type="time" id="e-end" value="${esc(f.end || '')}"></div>
-    </div>
-    <label class="f">Für wen?</label>
+    </div></div>
+    <label class="f" id="e-wl">Für wen?</label>
     <div class="seg" id="e-who">${[['a', S.cfg.nameA], ['b', S.cfg.nameB], ['both', 'Beide']].map(([k, n]) => `<button data-k="${k}" class="${f.who === k ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>
-    <label class="f">Wiederholen</label>
-    <div class="seg" id="e-rep">${Object.entries(REPEAT_SHORT).map(([k, n]) => `<button data-k="${k}" class="${(f.repeat || 'none') === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <div class="nv"><label class="f">Wiederholen</label>
+    <div class="seg" id="e-rep">${Object.entries(REPEAT_SHORT).map(([k, n]) => `<button data-k="${k}" class="${(f.repeat || 'none') === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>
     </div>
     <label class="f">Erinnerung</label>
     <div class="seg" id="e-rem"></div>
-    <label class="f">Wer sieht das?</label>
-    <div class="seg" id="e-vis"><button data-k="both" class="${f.vis === 'both' ? 'on' : ''}">${ICON.users} Wir beide</button><button data-k="${meKey}" class="${f.vis !== 'both' ? 'on' : ''}">${ICON.lock} Nur für mich</button></div>
+    <div class="nv"><label class="f">Wer sieht das?</label>
+    <div class="seg" id="e-vis"><button data-k="both" class="${f.vis === 'both' ? 'on' : ''}">${ICON.users} Wir beide</button><button data-k="${meKey}" class="${f.vis !== 'both' ? 'on' : ''}">${ICON.lock} Nur für mich</button></div></div>
+    <p class="muted vac-only" style="font-size:12px;margin:10px 0 0">${ICON.users} Urlaub sehen immer alle – im Kalender farbig hinterlegt.</p>
     <div class="sw"><span>⭐ Countdown auf der Startseite<br><small class="muted">„Noch 12 Tage bis …“</small></span><button class="tog${f.star ? ' on' : ''}" id="e-star" aria-label="Countdown"></button></div>
     <label class="f">Notiz</label><textarea id="e-note" maxlength="500" placeholder="optional">${esc(f.note || '')}</textarea>
     <div class="btns"><button class="btn pri" id="e-save">Speichern</button><button class="btn" id="e-cancel">Abbrechen</button></div>
     ${ex ? `<div class="btns" style="margin-top:8px"><button class="btn del" id="e-del">Löschen</button></div>` : ''}`);
   let applyType = () => {
-    const yr = YEARLY(f.type), an = f.type === 'anniv', bd = f.type === 'bday';
+    const yr = YEARLY(f.type), an = f.type === 'anniv', bd = f.type === 'bday', vac = f.type === 'vac';
     $$('#sheet .bd-only').forEach(x => x.style.display = yr ? '' : 'none');
     $$('#sheet .ev-only').forEach(x => x.style.display = yr ? 'none' : '');
-    const word = bd ? 'Geburtstag' : an ? 'Jahrestag' : 'Termin';
+    $$('#sheet .nv').forEach(x => x.style.display = vac ? 'none' : '');
+    $$('#sheet .vac-only').forEach(x => x.style.display = vac ? '' : 'none');
+    const word = bd ? 'Geburtstag' : an ? 'Jahrestag' : vac ? 'Urlaub' : 'Termin';
     $('#e-h').textContent = ex ? word + ' bearbeiten' : (an ? 'Neuer Jahrestag' : 'Neuer ' + word);
-    $('#e-tl').textContent = bd ? 'Wessen Geburtstag?' : an ? 'Was feiert ihr?' : 'Titel';
-    $('#e-title').placeholder = bd ? 'z. B. Oma Gisela, Kollege Thomas …' : an ? 'z. B. Hochzeitstag, Kennenlerntag …' : 'z. B. Zahnarzt, Elternabend …';
-    $('#e-dl').textContent = bd ? (f.noYear ? 'Geburtstag (Jahr egal)' : 'Geburtsdatum') : an ? (f.noYear ? 'Datum (Jahr egal)' : 'Datum (das erste Mal)') : 'Datum';
+    $('#e-tl').textContent = bd ? 'Wessen Geburtstag?' : an ? 'Was feiert ihr?' : vac ? 'Bezeichnung (optional)' : 'Titel';
+    $('#e-title').placeholder = bd ? 'z. B. Oma Gisela, Kollege Thomas …' : an ? 'z. B. Hochzeitstag, Kennenlerntag …' : vac ? 'z. B. Holland, Ostsee, Zuhause …' : 'z. B. Zahnarzt, Elternabend …';
+    $('#e-dl').textContent = bd ? (f.noYear ? 'Geburtstag (Jahr egal)' : 'Geburtsdatum') : an ? (f.noYear ? 'Datum (Jahr egal)' : 'Datum (das erste Mal)') : vac ? 'Erster Urlaubstag' : 'Datum';
+    $('#e-edl').textContent = vac ? 'Letzter Urlaubstag' : 'Bis (mehrtägig)';
+    $('#e-wl').textContent = vac ? 'Wer hat Urlaub?' : 'Für wen?';
     $('#e-yl').innerHTML = an ? 'Jahr bekannt<br><small class="muted">dann zählt die App mit, z. B. „5. Hochzeitstag“</small>' : 'Geburtsjahr bekannt<br><small class="muted">dann zeigt die App das Alter an</small>';
     if(ex) $('#e-del').textContent = yr ? word + ' löschen' : (f.repeat && f.repeat !== 'none' ? 'Ganze Serie löschen' : 'Termin löschen');
   };
   const drawRem = () => {
-    const opts = (YEARLY(f.type) || f.allDay) ? REM_DAY : REM_TIMED, cur = normRemind(f);
+    const opts = (YEARLY(f.type) || f.allDay || f.type === 'vac') ? REM_DAY : REM_TIMED, cur = normRemind(f);
     $('#e-rem').innerHTML = opts.map(([k, n]) => `<button data-k="${k}" class="${cur === k ? 'on' : ''}">${n}</button>`).join('') + (opts === REM_DAY ? '<small class="muted" style="width:100%;font-size:11px">Am Tag um 9 Uhr · Vortag und 3 Tage vorher um 18 Uhr</small>' : '');
     $$('#e-rem button').forEach(b => b.onclick = () => { f.remind = b.dataset.k; $$('#e-rem button').forEach(x => x.classList.toggle('on', x === b)); });
   };
@@ -429,6 +445,7 @@ function editEvent(id){
     if(f.endDate && f.endDate < f.date){ toast('Das Enddatum liegt vor dem Beginn'); return; }
     if(f.endDate === f.date) f.endDate = '';
     f.start = $('#e-start').value; f.end = $('#e-end').value;
+    if(f.type === 'vac'){ f.allDay = true; f.repeat = 'none'; f.vis = 'both'; if(!f.title) f.title = 'Urlaub'; }
     if(!f.title){ toast(f.type === 'bday' ? 'Bitte einen Namen eingeben' : 'Bitte einen Titel eingeben'); $('#e-title').focus(); return; }
     if(!f.date){ toast('Bitte ein Datum wählen'); return; }
     if(YEARLY(f.type)){
@@ -443,8 +460,8 @@ function editEvent(id){
     if(ex){ if(isShared(ex) && !isShared(f)) markDel(S.evDel, ex.id); Object.assign(ex, f, {changed:Date.now() + 1}); }
     else S.events.push({...f, id:Date.now().toString(36) + Math.random().toString(36).slice(2, 7), created:Date.now()});
     saveEvents(); closeSheet(); if(YEARLY(f.type)) renderAll(); else select(f.date); renderStats();
-    const em = f.type === 'bday' ? '🎂 ' : f.type === 'anniv' ? '💍 ' : '';
-    toast(em + (f.vis !== 'both' ? 'Gespeichert – nur für dich sichtbar' : ex ? 'Gespeichert' : f.type === 'event' ? 'Termin angelegt' : 'Gespeichert'));
+    const em = f.type === 'bday' ? '🎂 ' : f.type === 'anniv' ? '💍 ' : f.type === 'vac' ? '🌴 ' : '';
+    toast(em + (f.vis !== 'both' ? 'Gespeichert – nur für dich sichtbar' : ex ? 'Gespeichert' : f.type === 'event' ? 'Termin angelegt' : f.type === 'vac' ? 'Urlaub eingetragen – sehen alle' : 'Gespeichert'));
   };
   if(ex) $('#e-del').onclick = () => {
     const b = $('#e-del');
@@ -783,13 +800,19 @@ function renderCountdowns(){
 function renderHints(){
   const t = todayStr(), out = [];
   for(let i = 0; i <= 1; i++){ const w = wasteOn(addDays(t, i)); if(w.length){ out.push(`<button class="hint${i === 0 ? ' warn' : ''}" data-go="waste">${ICON.trash} <span><b>${i === 0 ? 'Heute' : 'Morgen'}:</b> ${w.map(x => `<i class="bin" style="background:${x.c}"></i>${esc(x.name)}`).join(' ')}</span></button>`); break; } }
+  // Urlaub: gerade im Urlaub oder bald
+  const vNow = vacsOn(t);
+  vNow.forEach(e => { const en = addDays(occStart(e, t), spanDays(e)); const left = Math.round((parse(en) - parse(t)) / 864e5);
+    out.push(`<button class="hint vac" data-vd="${t}" style="background:${vacTint(e.who, .16)}">${ICON.sun} <span><b>${esc(vacWho(e) === 'Beide' ? 'Ihr seid' : vacWho(e) + ' ist')} im Urlaub</b> · ${left === 0 ? 'letzter Tag' : 'noch bis ' + esc(fmtShort(en))}</span></button>`); });
+  if(!vNow.length) for(let i = 1; i <= 14; i++){ const ds = addDays(t, i), v = vacsOn(ds).find(e => occStart(e, ds) === ds);
+    if(v){ out.push(`<button class="hint vac" data-vd="${ds}">${ICON.sun} <span><b>Urlaub</b> ${i === 1 ? 'beginnt morgen' : `in ${i} Tagen`} · ${esc(vacWho(v))}</span></button>`); break; } }
   dogItems().forEach(it => {
     const d = dogDue(it); if(!d) return; const n = Math.round((parse(d) - parse(t)) / 864e5);
     if(n <= 7) out.push(`<button class="hint ${n < 0 ? 'bad' : 'warn'}" data-go="dog">${ICON.paw} <span><b>${esc(it.name)}</b> ${n < 0 ? `ist seit ${-n} Tag${n === -1 ? '' : 'en'} fällig` : n === 0 ? 'ist heute fällig' : `in ${n} Tag${n === 1 ? '' : 'en'} fällig`}</span></button>`);
   });
   $('#hints').innerHTML = out.join('');
   $('#hints').style.display = out.length ? '' : 'none';
-  $$('#hints .hint').forEach(b => b.onclick = () => openSub(b.dataset.go));
+  $$('#hints .hint').forEach(b => b.onclick = () => b.dataset.vd ? select(b.dataset.vd) : openSub(b.dataset.go));
   const nm = dogItems().filter(it => { const d = dogDue(it); return d && d <= t; }).length;
   $('#b-more').textContent = nm || '';
 }
@@ -1239,8 +1262,8 @@ function renderBackupInfo(){
 const REM_TIMED = [['none', 'Keine'], ['0', 'Beginn'], ['10', '10 Min'], ['30', '30 Min'], ['60', '1 Std'], ['1440', '1 Tag']];
 const REM_DAY = [['none', 'Keine'], ['d0', 'Am Tag'], ['d1', 'Vortag'], ['d3', '3 Tage vorher']];
 function normRemind(e){
-  const day = e.allDay || YEARLY(e.type), r = e.remind;
-  if(!r) return e.type === 'anniv' ? 'd3' : day ? 'd0' : '30';
+  const day = e.allDay || YEARLY(e.type) || e.type === 'vac', r = e.remind;
+  if(!r) return e.type === 'anniv' ? 'd3' : e.type === 'vac' ? 'd1' : day ? 'd0' : '30';
   if(r === 'none') return r;
   if(day && !r.startsWith('d')) return 'd0';
   if(!day && r.startsWith('d')) return '30';
@@ -1273,6 +1296,9 @@ async function doSchedule(){
           const age = ageOn(e, ds);
           title = `🎂 ${e.title}`;
           body = `hat ${whenDay} Geburtstag` + (age > 0 ? ` und wird ${age}` : '') + (r !== 'd0' ? ' – Geschenk? 🎁' : ' 🎉');
+        } else if(e.type === 'vac'){
+          title = `🌴 ${e.title === 'Urlaub' ? 'Urlaub' : 'Urlaub: ' + e.title}`;
+          body = `${r === 'd1' ? 'Morgen geht’s los' : r === 'd3' ? 'In 3 Tagen geht’s los' : 'Heute geht’s los'} – ${vacWho(e)}` + (spanDays(e) ? ` · bis ${fmtShort(addDays(ds, spanDays(e)))}` : '');
         } else if(e.type === 'anniv'){
           const n = ageOn(e, ds);
           title = `💍 ${n > 0 ? n + '. ' : ''}${e.title}`;

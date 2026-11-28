@@ -57,6 +57,14 @@ async def main():
         check(await pg.evaluate("S.events.some(e => e.type === 'bday' && e.star)"), "Geburtstag mit Countdown anlegen")
         check(await pg.locator("#cdowns .cd").count() >= 1, "Countdown auf der Startseite")
 
+        # Urlaub (für alle sichtbar, im Kalender hinterlegt)
+        await pg.click("#fab"); await pg.wait_for_timeout(300)
+        await pg.click("#e-type button[data-k=vac]"); await pg.wait_for_timeout(100)
+        await pg.evaluate("document.querySelector('#e-enddate').value = addDays(todayStr(), 3)")
+        await pg.click("#e-who button[data-k=a]"); await pg.click("#e-save"); await pg.wait_for_timeout(300)
+        check(await pg.evaluate("S.events.some(e => e.type === 'vac' && e.vis === 'both' && e.title === 'Urlaub' && spanDays(e) === 3)"), "Urlaub eintragen (für alle, mehrtägig)")
+        check(await pg.locator("#grid .day.vac").count() >= 1 and await pg.locator("#hints .hint.vac").count() == 1, "Urlaub im Kalender hinterlegt und oben als Hinweis")
+
         # Liste
         await pg.click("nav button[data-v=lists]"); await pg.wait_for_timeout(300)
         await pg.click("#ltiles .tile[data-id]"); await pg.wait_for_timeout(300)
@@ -97,7 +105,7 @@ async def main():
         data = await pg.evaluate("backupJSON()")
         await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(500)
         await pg.evaluate("t => importBackup(t)", data); await pg.wait_for_timeout(400)
-        check(await pg.evaluate("S.events.length === 2 && S.notes.length === 1 && S.waste.bins.length === 1"), "Sicherung exportieren und wieder einlesen")
+        check(await pg.evaluate("S.events.length === 3 && S.notes.length === 1 && S.waste.bins.length === 1"), "Sicherung exportieren und wieder einlesen")
 
         # Alle Bereiche einmal öffnen
         for v in ["lists", "meals", "more", "cal"]:

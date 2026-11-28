@@ -1,7 +1,7 @@
 {
-  "build": 16,
-  "version": "1.16",
-  "size": 4234822,
-  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.16/Familien-Multiversum.apk",
-  "notes": "Fix: nach dem Speichern Startseite komplett neu zeichnen (Hinweise, Countdowns)"
+  "build": 17,
+  "version": "1.17",
+  "size": 4239405,
+  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.17/Familien-Multiversum.apk",
+  "notes": "Neu: Daten aus FamilyWall übernehmen (iCal-Link oder .ics-Datei)"
 }

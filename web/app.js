@@ -32,6 +32,7 @@ const _P = {
   cloudok:'<path d="M7 18.5h10.5a4 4 0 0 0 .6-8 6 6 0 0 0-11.6-1A4.5 4.5 0 0 0 7 18.5z"/><path d="M9.5 13.5l2 2 3.5-3.5"/>',
   cloudoff:'<path d="M7 18.5h10.5a4 4 0 0 0 1.9-.5M20.8 15a4 4 0 0 0-2.7-4.5 6 6 0 0 0-8.8-4.9M6.4 9.6A4.5 4.5 0 0 0 7 18.5"/><path d="M3.5 3.5l17 17"/>',
   bug:'<rect x="7.5" y="8" width="9" height="12" rx="4.5"/><path d="M9.5 8a2.5 2.5 0 0 1 5 0M3.5 13h4M16.5 13h4M4.5 8.5l3 2M19.5 8.5l-3 2M4.5 18.5l3-2M19.5 18.5l-3-2M12 11v9"/>',
+  imp:'<path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5"/><path d="M4 15.5v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
   cart:'<path d="M3 4h2.5l2 11h10.5l2-8H6.5"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/>',
 };
 const ICON = new Proxy({}, {get:(_, k) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${_P[k] || _P.info}</svg>`});
@@ -137,12 +138,13 @@ const occursOn = (ev, ds) => occStart(ev, ds) !== null;
 function startsOn(ev, ds){
   if(ds < ev.date) return false;
   if(ev.until && ds > ev.until) return false;
+  if(ev.ex && ev.ex.includes(ds)) return false;
   if(ds === ev.date) return true;
-  const a = parse(ev.date), b = parse(ds);
+  const a = parse(ev.date), b = parse(ds), n = ev.every > 1 ? ev.every : 1;
   switch(ev.repeat){
-    case 'weekly': return Math.round((b - a) / 864e5) % 7 === 0;
-    case 'monthly': return a.getDate() === b.getDate();
-    case 'yearly': return a.getDate() === b.getDate() && a.getMonth() === b.getMonth();
+    case 'weekly': return Math.round((b - a) / 864e5) % (7 * n) === 0;
+    case 'monthly': return a.getDate() === b.getDate() && ((b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth()) % n === 0;
+    case 'yearly': return a.getDate() === b.getDate() && a.getMonth() === b.getMonth() && (b.getFullYear() - a.getFullYear()) % n === 0;
     default: return false;
   }
 }
@@ -502,6 +504,10 @@ function openSettings(){
     <div class="sw" style="padding:8px 0"><span>Schulferien NRW anzeigen</span><button class="tog${S.cfg.showFer ? ' on' : ''}" id="s-fer"></button></div>
 
     </div></details>
+    <details class="grp" data-g="imp"><summary><span class="gi">${ICON.imp}</span><span class="gt">Daten übernehmen</span><span class="gs">FamilyWall, Google</span></summary><div class="gb">
+    <p class="muted" style="font-size:13px;margin:0 0 8px">Termine aus FamilyWall (iCal-Link) oder einer .ics-Datei übernehmen – ohne doppelte Einträge.</p>
+    <div class="btns" style="margin-top:0"><button class="btn pri" id="s-import">${ICON.imp} Termine übernehmen</button></div>
+    </div></details>
     <details class="grp" data-g="bk"><summary><span class="gi">${ICON.save}</span><span class="gt">Sicherung &amp; Teilen</span><span class="gs" id="gs-bk"></span></summary><div class="gb">
     <div class="set-row" style="border:0;padding-top:0"><span class="muted" id="bk-info"></span></div>
     <div class="btns" style="margin-top:0"><button class="btn" id="s-bk">💾 Jetzt sichern</button><button class="btn" id="s-load">📂 Aus Datei laden</button></div>
@@ -527,6 +533,7 @@ function openSettings(){
     d.addEventListener('toggle', () => { if(d.open){ store('fm_setgrp', d.dataset.g); $$('#sheet details.grp').forEach(x => { if(x !== d) x.open = false; }); haptic(); } });
   });
   $('#s-err').onclick = openErrReport;
+  $('#s-import').onclick = openImport;
   $('#s-not').onclick = async () => { S.cfg.notify = !S.cfg.notify; $('#s-not').classList.toggle('on', S.cfg.notify); if(S.cfg.notify) await askNotify(true); saveCfg(); renderNotifyInfo(); };
   $('#s-bk').onclick = () => writeBackup(true);
   $('#s-load').onclick = () => $('#bk-file').click();
@@ -699,11 +706,13 @@ function listMenu(l){
     <h2>${esc(l.name)}</h2>
     <div class="btns" style="flex-direction:column;margin-top:4px">
       <button class="btn" id="m-edit">Name, Symbol &amp; Farbe ändern</button>
+      <button class="btn" id="m-paste">Einträge einfügen (z. B. aus FamilyWall)</button>
       <button class="btn" id="m-uncheck">Alle Haken entfernen</button>
       <button class="btn" id="m-share">Liste als Text kopieren</button>
       <button class="btn del" id="m-del">Liste löschen</button>
     </div>`);
   $('#m-edit').onclick = () => editListMeta(l);
+  $('#m-paste').onclick = () => pasteItems(l);
   $('#m-uncheck').onclick = () => { l.items.forEach(i => { i.done = false; i.doneAt = null; i.changed = Date.now(); }); saveLists(); closeSheet(); renderList(); toast('Alle Einträge wieder offen'); };
   $('#m-share').onclick = async () => {
     const txt = `${l.icon} ${l.name}\n` + l.items.filter(i => !i.done).map(i => `• ${i.text}${i.note ? ` (${i.note})` : ''}`).join('\n');
@@ -810,9 +819,10 @@ function renderHints(){
     const d = dogDue(it); if(!d) return; const n = Math.round((parse(d) - parse(t)) / 864e5);
     if(n <= 7) out.push(`<button class="hint ${n < 0 ? 'bad' : 'warn'}" data-go="dog">${ICON.paw} <span><b>${esc(it.name)}</b> ${n < 0 ? `ist seit ${-n} Tag${n === -1 ? '' : 'en'} fällig` : n === 0 ? 'ist heute fällig' : `in ${n} Tag${n === 1 ? '' : 'en'} fällig`}</span></button>`);
   });
+  if(!S.events.length) out.push(`<button class="hint" data-go="import">${ICON.imp} <span><b>Von FamilyWall umsteigen?</b> Termine mit einem Tipp übernehmen</span></button>`);
   $('#hints').innerHTML = out.join('');
   $('#hints').style.display = out.length ? '' : 'none';
-  $$('#hints .hint').forEach(b => b.onclick = () => b.dataset.vd ? select(b.dataset.vd) : openSub(b.dataset.go));
+  $$('#hints .hint').forEach(b => b.onclick = () => b.dataset.vd ? select(b.dataset.vd) : b.dataset.go === 'import' ? openImport() : openSub(b.dataset.go));
   const nm = dogItems().filter(it => { const d = dogDue(it); return d && d <= t; }).length;
   $('#b-more').textContent = nm || '';
 }
@@ -1459,6 +1469,175 @@ function renderSyncInfo(){
 document.addEventListener('visibilitychange', () => { if(!document.hidden && SY.token) syncRefreshToken().then(() => syncSoon(300)); });
 setInterval(() => { if(!document.hidden && SY.token) syncNow(false); }, 30000);
 
+
+
+/* ===== Import aus FamilyWall, Google & Co. (iCal-Link oder .ics-Datei) ===== */
+function icsUnfold(text){ return String(text).replace(/\r\n[ \t]/g, '').replace(/\n[ \t]/g, '').split(/\r?\n/); }
+function icsUnesc(v){ return String(v || '').replace(/\\n/gi, '\n').replace(/\\([,;\\])/g, '$1').trim(); }
+// Ein ICS-Datum in lokale Zeit umrechnen → {date:'JJJJ-MM-TT', time:'HH:MM'|'' , allDay}
+function icsTime(prop){
+  if(!prop) return null;
+  const v = prop.value, allDay = /VALUE=DATE(?!-)/i.test(prop.params) || /^\d{8}$/.test(v);
+  const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?/.exec(v); if(!m) return null;
+  if(allDay || !m[4]) return {date:`${m[1]}-${m[2]}-${m[3]}`, time:'', allDay:true};
+  let d;
+  if(m[7]) d = new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]));
+  else d = new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]); // mit TZID oder „schwebend“: als Ortszeit (Deutschland) lesen
+  return {date:ymd(d), time:`${pad2(d.getHours())}:${pad2(d.getMinutes())}`, allDay:false};
+}
+function parseICS(text){
+  const out = []; let cur = null, depth = 0;
+  for(const ln of icsUnfold(text)){
+    if(/^BEGIN:VEVENT/i.test(ln)){ cur = {}; depth = 0; continue; }
+    if(!cur) continue;
+    if(/^BEGIN:/i.test(ln)){ depth++; continue; }          // z. B. VALARM überspringen
+    if(/^END:VEVENT/i.test(ln)){ out.push(cur); cur = null; continue; }
+    if(/^END:/i.test(ln)){ depth--; continue; }
+    if(depth > 0) continue;
+    const i = ln.indexOf(':'); if(i < 0) continue;
+    const head = ln.slice(0, i), value = ln.slice(i + 1), name = head.split(';')[0].toUpperCase(), params = head.slice(name.length);
+    if(name === 'EXDATE') (cur.EXDATE = cur.EXDATE || []).push(...value.split(',').map(v => ({value:v, params})));
+    else cur[name] = {value, params};
+  }
+  return out;
+}
+const WD_ICS = {MO:1, TU:2, WE:3, TH:4, FR:5, SA:6, SU:0};
+// ICS-Einträge in Termine der App umwandeln
+function icsToEvents(text, src = 'import'){
+  const raw = parseICS(text), res = [];
+  for(const v of raw){
+    if(v['RECURRENCE-ID']) continue; // einzeln verschobene Termine einer Serie
+    if(v.STATUS && /CANCELLED/i.test(v.STATUS.value)) continue;
+    const s = icsTime(v.DTSTART); if(!s) continue;
+    let e = icsTime(v.DTEND);
+    let title = icsUnesc(v.SUMMARY && v.SUMMARY.value) || 'Termin';
+    const loc = icsUnesc(v.LOCATION && v.LOCATION.value), desc = icsUnesc(v.DESCRIPTION && v.DESCRIPTION.value);
+    const ev = {type:'event', title:title.slice(0, 80), date:s.date, allDay:s.allDay, start:s.time, end:'', who:'both', repeat:'none', vis:'both',
+      note:[loc && '📍 ' + loc, desc].filter(Boolean).join('\n').slice(0, 500), src};
+    if(e){
+      if(s.allDay){ const last = addDays(e.date, -1); if(last > s.date) ev.endDate = last; }
+      else { ev.end = e.time; if(e.date > s.date) ev.endDate = e.date; }
+    }
+    // Wiederholung
+    const rr = v.RRULE ? Object.fromEntries(v.RRULE.value.split(';').map(p => p.split('=')).map(([k, x]) => [k.toUpperCase(), x])) : null;
+    let days = null;
+    if(rr){
+      const f = {WEEKLY:'weekly', MONTHLY:'monthly', YEARLY:'yearly', DAILY:'daily'}[rr.FREQ];
+      if(f === 'daily'){ ev.repeat = 'weekly'; days = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU']; }
+      else if(f) ev.repeat = f;
+      const n = parseInt(rr.INTERVAL, 10); if(n > 1 && f !== 'daily') ev.every = n;
+      if(rr.UNTIL){ const u = icsTime({value:rr.UNTIL, params:''}); if(u) ev.until = u.date; }
+      else if(rr.COUNT && ev.repeat !== 'none'){
+        const c = Math.max(1, parseInt(rr.COUNT, 10)) - 1, d = parse(ev.date), k = (ev.every || 1) * c;
+        if(ev.repeat === 'weekly') d.setDate(d.getDate() + 7 * k); else if(ev.repeat === 'monthly') d.setMonth(d.getMonth() + k); else d.setFullYear(d.getFullYear() + k);
+        ev.until = ymd(d);
+      }
+      if(f === 'weekly' && rr.BYDAY && rr.BYDAY.split(',').length > 1) days = rr.BYDAY.split(',').map(x => x.replace(/^[+-]?\d+/, ''));
+      if(f === 'monthly' && rr.BYDAY) ev.repeat = 'none'; // „jeden 2. Dienstag“ kann die App (noch) nicht – nur den ersten Termin übernehmen
+    }
+    if(v.EXDATE) ev.ex = v.EXDATE.map(x => icsTime(x)).filter(Boolean).map(x => x.date);
+    // Geburtstage erkennen
+    const bm = /^(?:geburtstag(?:\s+von)?\s+|birthday(?:\s+of)?\s+)(.+)$/i.exec(title) || /^(.+?)(?:['’]s|s)?\s+(?:geburtstag|birthday)$/i.exec(title) || /^🎂\s*(.+)$/.exec(title);
+    if(ev.allDay && ev.repeat === 'yearly' && (bm || /geburtstag|birthday/i.test(title))){ ev.type = 'bday'; if(bm) ev.title = bm[1].trim(); delete ev.endDate; }
+    else if(ev.allDay && ev.repeat === 'yearly' && /hochzeitstag|jahrestag|anniversary/i.test(title)) ev.type = 'anniv';
+    else if(ev.allDay && ev.repeat === 'none' && ev.endDate && /urlaub|vacation|holiday/i.test(title)) ev.type = 'vac';
+    const uid = (v.UID && v.UID.value) || (title + '|' + s.date + '|' + s.time);
+    if(days){
+      // Wöchentlich an mehreren Tagen → je Wochentag eine eigene Serie
+      days.forEach(dk => { const want = WD_ICS[dk]; if(want === undefined) return; const d = parse(ev.date); while(d.getDay() !== want) d.setDate(d.getDate() + 1);
+        res.push({...ev, date:ymd(d), endDate:undefined, repeat:'weekly', uid:uid + '#' + dk, id:'imp-' + hashId(uid + '#' + dk)}); });
+    } else res.push({...ev, uid, id:'imp-' + hashId(uid)});
+  }
+  return res.map(x => { Object.keys(x).forEach(k => x[k] === undefined && delete x[k]); return x; });
+}
+// Termine übernehmen: gleiche Termine (gleiche UID) werden aktualisiert statt doppelt angelegt
+function applyImport(evs, skipPast){
+  const t = todayStr(), cut = addDays(t, -30); let neu = 0, upd = 0, skip = 0;
+  evs.forEach(ev => {
+    if(skipPast && ev.repeat === 'none' && (ev.endDate || ev.date) < cut){ skip++; return; }
+    if(skipPast && ev.until && ev.until < cut){ skip++; return; }
+    const old = S.events.find(x => x.id === ev.id || (x.uid && x.uid === ev.uid));
+    if(old){ Object.assign(old, ev, {id:old.id, who:old.who || ev.who, vis:old.vis || 'both', changed:Date.now()}); upd++; }
+    else { S.events.push({...ev, created:Date.now()}); neu++; }
+  });
+  saveEvents(); renderAll();
+  return {neu, upd, skip};
+}
+function showImportPreview(text, label){
+  const evs = icsToEvents(text, label || 'import');
+  if(!evs.length){ toast('In den Daten wurden keine Termine gefunden'); return; }
+  const cut = addDays(todayStr(), -30);
+  const past = evs.filter(e => (e.repeat === 'none' && (e.endDate || e.date) < cut) || (e.until && e.until < cut)).length;
+  const bd = evs.filter(e => e.type === 'bday').length, rep = evs.filter(e => e.repeat !== 'none' && e.type === 'event').length;
+  const known = evs.filter(e => S.events.some(x => x.id === e.id || (x.uid && x.uid === e.uid))).length;
+  let skipPast = true;
+  openSheet(`<h2>${ICON.calendar} Termine übernehmen</h2>
+    <div class="set-row"><span>Gefunden</span><b>${evs.length} Termine</b></div>
+    ${bd ? `<div class="set-row"><span>${ICON.cake} davon Geburtstage</span><b>${bd}</b></div>` : ''}
+    ${rep ? `<div class="set-row"><span>↻ wiederkehrend</span><b>${rep}</b></div>` : ''}
+    ${known ? `<div class="set-row"><span>schon vorhanden (werden aktualisiert)</span><b>${known}</b></div>` : ''}
+    ${past ? `<div class="sw"><span>Alte Termine weglassen<br><small class="muted">${past} Termine liegen mehr als 30 Tage zurück</small></span><button class="tog on" id="im-past"></button></div>` : ''}
+    <p class="muted" style="font-size:12px;margin-top:10px">Alle übernommenen Termine sind für euch beide sichtbar und werden über den gemeinsamen Speicher abgeglichen. Wenn ihr später nochmal importiert, entstehen keine doppelten Einträge.</p>
+    <div class="btns"><button class="btn pri" id="im-go">Übernehmen</button><button class="btn" id="im-x">Abbrechen</button></div>`);
+  if($('#im-past')) $('#im-past').onclick = () => { skipPast = !skipPast; $('#im-past').classList.toggle('on', skipPast); };
+  $('#im-x').onclick = closeSheet;
+  $('#im-go').onclick = () => { const r = applyImport(evs, skipPast); closeSheet(); haptic('success');
+    toast(`✅ ${r.neu} neu${r.upd ? `, ${r.upd} aktualisiert` : ''}${r.skip ? `, ${r.skip} alte weggelassen` : ''}`); };
+}
+async function fetchICal(url){
+  url = url.trim().replace(/^webcals?:\/\//i, 'https://');
+  if(!/^https?:\/\//i.test(url)) throw new Error('Das ist kein Link (muss mit https:// oder webcal:// anfangen)');
+  const H = NATIVE && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
+  if(H){ const r = await H.request({url, method:'GET', responseType:'text', headers:{Accept:'text/calendar,*/*'}}); if(r.status >= 400) throw new Error('Server antwortet mit Fehler ' + r.status); return typeof r.data === 'string' ? r.data : String(r.data || ''); }
+  const r = await fetch(url, {cache:'no-store'}); if(!r.ok) throw new Error('Fehler ' + r.status); return await r.text();
+}
+function openImport(){
+  openSheet(`<h2>Daten übernehmen</h2>
+    <h3 style="margin-top:4px">Aus FamilyWall</h3>
+    <ol class="muted" style="font-size:13px;padding-left:18px;margin:4px 0 8px;line-height:1.5">
+      <li>In FamilyWall den <b>Kalender</b> öffnen und oben rechts auf das <b>Einstellungs-Symbol</b> tippen</li>
+      <li>Den <b>ersten Kalender</b> (mit dem Namen eurer Familie) antippen</li>
+      <li><b>„iCal generieren“</b> antippen und den Link kopieren</li>
+    </ol>
+    <label class="f">iCal-Link einfügen</label><input type="text" id="im-url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://… oder webcal://…">
+    <div class="btns" style="margin-top:8px"><button class="btn pri" id="im-load">Termine laden</button></div>
+    <h3>Aus einer Datei</h3>
+    <p class="muted" style="font-size:12px;margin:0 0 6px">Zum Beispiel ein Export aus Google Kalender (.ics).</p>
+    <div class="btns" style="margin-top:0"><button class="btn" id="im-file">📂 .ics-Datei wählen</button></div>
+    <h3>Listen</h3>
+    <p class="muted" style="font-size:12px;margin:0">In FamilyWall die Liste teilen bzw. als Text kopieren. Dann hier in der passenden Liste über <b>⋯ → Einträge einfügen</b> einfügen – jede Zeile wird ein Eintrag.</p>
+    <div class="btns"><button class="btn" id="im-x">Schließen</button></div>`);
+  $('#im-x').onclick = closeSheet;
+  $('#im-file').onclick = () => $('#imp-ics').click();
+  $('#im-load').onclick = async () => {
+    const b = $('#im-load'), url = $('#im-url').value; if(!url.trim()){ toast('Bitte zuerst den Link einfügen'); return; }
+    b.disabled = true; b.textContent = 'Lade …';
+    try{ const txt = await fetchICal(url); if(!/BEGIN:VCALENDAR/i.test(txt)) throw new Error('Unter dem Link liegt kein Kalender'); showImportPreview(txt, 'familywall'); }
+    catch(e){ toast(/Failed to fetch|NetworkError|Load failed/i.test(e.message) ? 'Link nicht erreichbar – Internet? Im Browser klappt nur die Datei.' : e.message); b.disabled = false; b.textContent = 'Termine laden'; }
+  };
+}
+(() => { const inp = document.createElement('input'); inp.type = 'file'; inp.id = 'imp-ics'; inp.style.display = 'none';
+  inp.onchange = () => { const f = inp.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => showImportPreview(String(r.result), 'datei'); r.readAsText(f); inp.value = ''; };
+  document.body.appendChild(inp); })();
+// Listen-Einträge aus Text (FamilyWall „Liste teilen“, WhatsApp, Notizen …)
+function pasteItems(l){
+  openSheet(`<h2>Einträge einfügen</h2><p class="muted">Jede Zeile wird ein Eintrag. Aufzählungszeichen und Häkchen werden erkannt.</p>
+    <textarea id="pi-t" style="min-height:180px" placeholder="Milch&#10;Brot&#10;✓ Eier"></textarea>
+    <div class="btns"><button class="btn pri" id="pi-go">Einfügen</button><button class="btn" id="pi-x">Abbrechen</button></div>`);
+  $('#pi-x').onclick = closeSheet;
+  $('#pi-go').onclick = () => {
+    const lines = $('#pi-t').value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    let n = 0; const now = Date.now();
+    lines.forEach((ln, i) => {
+      if(/^[^\wÄÖÜäöü]*$/.test(ln)) return;
+      const done = /^(\[x\]|☑|✅|✓|✔)/i.test(ln);
+      const text = ln.replace(/^(\[[ x]\]|☐|☑|✅|✓|✔|[-*•·▪◦]|\d+[.)])\s*/i, '').trim(); if(!text || text.length > 120) return;
+      if(l.items.some(it => it.text.toLowerCase() === text.toLowerCase())) return;
+      l.items.unshift({id:uid(), text, done, doneAt:done ? now : null, created:now - i}); n++;
+    });
+    saveLists(); closeSheet(); renderList(); toast(n ? `${n} Einträge eingefügt` : 'Nichts Neues gefunden');
+  };
+}
 
 /* ===== Abgleich-Anzeige oben und „Nach unten ziehen zum Aktualisieren“ ===== */
 function renderSyncBadge(){

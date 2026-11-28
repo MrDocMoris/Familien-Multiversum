@@ -97,10 +97,32 @@ async def main():
         await pg.click("nav button[data-v=cal]"); await pg.wait_for_timeout(200)
         await pg.click("#gear"); await pg.wait_for_timeout(400)
         check(await pg.locator("#sheet.on").count() == 1, "Einstellungen öffnen")
-        check(await pg.locator("#sheet details.grp").count() == 5, "Einstellungen in 5 Bereichen")
+        check(await pg.locator("#sheet details.grp").count() == 6, "Einstellungen in 6 Bereichen")
         await pg.locator("#sheet details.grp summary").nth(2).click(); await pg.wait_for_timeout(200)
         check(await pg.locator("#sheet details.grp[open]").count() == 1, "Immer nur ein Bereich offen")
         await pg.evaluate("closeSheet()")
+
+        # Import aus FamilyWall / iCal
+        ics = "\r\n".join([
+          "BEGIN:VCALENDAR", "VERSION:2.0",
+          "BEGIN:VEVENT", "UID:fw-1", "DTSTART;TZID=Europe/Berlin:20300312T090000", "DTEND;TZID=Europe/Berlin:20300312T100000", "SUMMARY:Frisör", "LOCATION:Düren", "BEGIN:VALARM", "TRIGGER:-PT15M", "END:VALARM", "END:VEVENT",
+          "BEGIN:VEVENT", "UID:fw-2", "DTSTART;VALUE=DATE:19800704", "DTEND;VALUE=DATE:19800705", "SUMMARY:Geburtstag von Tante Uschi", "RRULE:FREQ=YEARLY", "END:VEVENT",
+          "BEGIN:VEVENT", "UID:fw-3", "DTSTART;VALUE=DATE:20300801", "DTEND;VALUE=DATE:20300815", "SUMMARY:Sommerurlaub", "END:VEVENT",
+          "BEGIN:VEVENT", "UID:fw-4", "DTSTART:20300107T170000Z", "DTEND:20300107T180000Z", "SUMMARY:Sport", "RRULE:FREQ=WEEKLY;BYDAY=MO,TH;UNTIL=20300630T000000Z", "END:VEVENT",
+          "BEGIN:VEVENT", "UID:fw-5", "DTSTART;VALUE=DATE:20200101", "SUMMARY:Ganz alt", "END:VEVENT",
+          "END:VCALENDAR"])
+        evs = await pg.evaluate("t => icsToEvents(t)", ics)
+        names = {e["title"]: e for e in evs}
+        check(len(evs) == 6, f"iCal einlesen: 6 Termine erkannt ({len(evs)})")
+        check(names["Frisör"]["start"] == "09:00" and names["Frisör"]["end"] == "10:00" and "Düren" in names["Frisör"]["note"], "iCal: Uhrzeit und Ort")
+        check(names["Tante Uschi"]["type"] == "bday", "iCal: Geburtstag erkannt")
+        check(names["Sommerurlaub"]["endDate"] == "2030-08-14" and names["Sommerurlaub"]["type"] == "vac", "iCal: mehrtägig, als Urlaub erkannt")
+        check(sum(1 for e in evs if e["title"] == "Sport" and e["repeat"] == "weekly" and e["until"] == "2030-06-30") == 2, "iCal: wöchentlich Mo+Do als zwei Serien")
+        r1 = await pg.evaluate("t => applyImport(icsToEvents(t), true)", ics)
+        r2 = await pg.evaluate("t => applyImport(icsToEvents(t), true)", ics)
+        check(r1["neu"] == 5 and r1["skip"] == 1 and r2["neu"] == 0 and r2["upd"] == 5, f"Import ohne Doppelte, alte weggelassen ({r1}, {r2})")
+        check(await pg.evaluate("eventsOn('2030-03-14').some(e => e.title === 'Sport') && eventsOn('2030-03-12').some(e => e.title === 'Frisör')"), "Importierte Termine im Kalender")
+        await pg.evaluate("S.events = S.events.filter(e => !e.uid); saveEvents()")
 
         # Sicherung: exportieren, alles löschen, wieder einlesen
         data = await pg.evaluate("backupJSON()")

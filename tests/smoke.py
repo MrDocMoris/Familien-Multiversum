@@ -63,7 +63,8 @@ async def main():
         await pg.evaluate("document.querySelector('#e-enddate').value = addDays(todayStr(), 3)")
         await pg.click("#e-who button[data-k=a]"); await pg.click("#e-save"); await pg.wait_for_timeout(300)
         check(await pg.evaluate("S.events.some(e => e.type === 'vac' && e.vis === 'both' && e.title === 'Urlaub' && spanDays(e) === 3)"), "Urlaub eintragen (für alle, mehrtägig)")
-        check(await pg.locator("#grid .day.vac").count() >= 1 and await pg.locator("#hints .hint.vac").count() == 1, "Urlaub im Kalender hinterlegt und oben als Hinweis")
+        nv, nh = await pg.locator("#grid .day.vac").count(), await pg.locator("#hints .hint.vac").count()
+        check(nv >= 1 and nh == 1, f"Urlaub im Kalender hinterlegt und oben als Hinweis (Tage: {nv}, Hinweise: {nh}, heute: {await pg.evaluate('todayStr()')}, Auswahl: {await pg.evaluate('S.sel')})")
 
         # Liste
         await pg.click("nav button[data-v=lists]"); await pg.wait_for_timeout(300)

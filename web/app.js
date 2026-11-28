@@ -459,7 +459,7 @@ function editEvent(id){
     f.remind = normRemind(f);
     if(ex){ if(isShared(ex) && !isShared(f)) markDel(S.evDel, ex.id); Object.assign(ex, f, {changed:Date.now() + 1}); }
     else S.events.push({...f, id:Date.now().toString(36) + Math.random().toString(36).slice(2, 7), created:Date.now()});
-    saveEvents(); closeSheet(); if(YEARLY(f.type)) renderAll(); else select(f.date); renderStats();
+    saveEvents(); closeSheet(); if(!YEARLY(f.type)) select(f.date); renderAll();
     const em = f.type === 'bday' ? '🎂 ' : f.type === 'anniv' ? '💍 ' : f.type === 'vac' ? '🌴 ' : '';
     toast(em + (f.vis !== 'both' ? 'Gespeichert – nur für dich sichtbar' : ex ? 'Gespeichert' : f.type === 'event' ? 'Termin angelegt' : f.type === 'vac' ? 'Urlaub eingetragen – sehen alle' : 'Gespeichert'));
   };

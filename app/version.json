@@ -1,7 +1,7 @@
 {
-  "build": 14,
-  "version": "1.14",
-  "size": 4233670,
-  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.14/Familien-Multiversum.apk",
-  "notes": "Qualität & Design: Test vor jedem Update, Fehler-Melder, Wochenstreifen, eigene Symbole, Einstellungen in Bereichen, Sync-Anzeige"
+  "build": 16,
+  "version": "1.16",
+  "size": 4234822,
+  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.16/Familien-Multiversum.apk",
+  "notes": "Fix: nach dem Speichern Startseite komplett neu zeichnen (Hinweise, Countdowns)"
 }

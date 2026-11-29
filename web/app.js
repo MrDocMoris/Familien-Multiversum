@@ -103,6 +103,26 @@ const S = {
   cfg: Object.assign({nameA:'Ich', nameB:'Meine Frau', colorA:'#7fe3ff', colorB:'#e59bff', showHol:true, showFer:true, me:'a', notify:true}, store('fm_cfg') || {}),
   month: null, sel: null, update: null,
 };
+/* ===== Kategorien & eigene Farben ===== */
+const DEFAULT_CATS = [
+  {id:'arbeit', name:'Arbeit', color:'#4fc3c7'}, {id:'familie', name:'Familie & Kinder', color:'#9c27b0'},
+  {id:'termine', name:'Arzt & Termine', color:'#ff5722'}, {id:'freizeit', name:'Freizeit', color:'#f6c026'},
+  {id:'haushalt', name:'Haushalt', color:'#2e7d32'}, {id:'sonst', name:'Sonstiges', color:'#757575'},
+];
+const TCOL_DEFAULT = {bday:'#f6c026', anniv:'#ff6fae', vac:'#7986cb', fer:'#ffab76', hol:'#1f9d55'};
+const TCOL_NAMES = {bday:'Geburtstage', anniv:'Jahrestage', vac:'Urlaub', fer:'Schulferien', hol:'Feiertage'};
+if(!Array.isArray(S.cfg.cats)) S.cfg.cats = DEFAULT_CATS.map(c => ({...c}));
+S.cfg.tcol = Object.assign({...TCOL_DEFAULT}, S.cfg.tcol || {});
+const tcol = k => (S.cfg.tcol && S.cfg.tcol[k]) || TCOL_DEFAULT[k];
+const catOf = e => e && e.cat ? (S.cfg.cats || []).find(c => c.id === e.cat) : null;
+function evColor(e){
+  const c = catOf(e); if(c) return c.color;
+  if(e.type === 'bday' || e.type === 'anniv' || e.type === 'vac') return tcol(e.type);
+  return e.who === 'a' ? S.cfg.colorA : e.who === 'b' ? S.cfg.colorB : '#8e7cff';
+}
+// Lesbare Schriftfarbe auf farbigem Balken
+const textOn = c => { const m = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(c || ''); if(!m) return '#fff';
+  const [r, g, b] = [1, 2, 3].map(i => parseInt(m[i], 16) / 255); return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.58 ? '#16122e' : '#fff'; };
 const saveEvents = () => { store('fm_events', S.events); store('fm_evdel', S.evDel); scheduleReminders(); autoBackup(); };
 const saveCfg = () => { store('fm_cfg', S.cfg); applyColors(); scheduleReminders(); autoBackup(); };
 // Löschmarker (ID → Zeitpunkt), damit gelöschte Einträge beim Abgleich nicht vom anderen Handy zurückkommen
@@ -246,9 +266,63 @@ function renderStats(){
   const nm = meName(); $('#greet').textContent = (h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend') + (nm && !/^(ich|du|partner)$/i.test(nm.trim()) ? ', ' + nm : '') + ' ✨';
 }
 
-const weekMode = () => S.cfg.calMode !== 'month';
+const weekMode = () => S.cfg.calMode === 'week';
+// Beschriftung eines Balkens
+function barLabel(e, ds){
+  if(e.type === 'bday') return e.title;
+  if(e.type === 'anniv'){ const n = ageOn(e, ds); return n > 0 ? `${n}. ${e.title}` : e.title; }
+  if(e.type === 'vac') return (e.title === 'Urlaub' ? 'Urlaub' : 'Urlaub ' + e.title) + (e.who !== 'both' ? ' · ' + vacWho(e) : '');
+  return e.title;
+}
+function renderBigMonth(){
+  const [y, m] = S.month, t = todayStr();
+  $('#mtitle').innerHTML = `${MONTHS[m]} ${y}`; $('#mmode').textContent = 'Woche';
+  $('.card').classList.add('big'); $('#legend').innerHTML = ''; $('#stats').style.display = 'none';
+  const first = new Date(y, m, 1), last = ymd(new Date(y, m + 1, 0));
+  let ws = ymd(new Date(y, m, 1 - (first.getDay() + 6) % 7)), html = '';
+  const MAXL = 4;
+  while(ws <= last){
+    const days = [...Array(7)].map((_, i) => addDays(ws, i)), we = days[6], idx = ds => Math.round((parse(ds) - parse(ws)) / 864e5);
+    const items = [], seen = new Set();
+    // Termine (mehrtägige nur einmal, über die Tage gezogen)
+    days.forEach(ds => eventsOn(ds).forEach(e => {
+      const st = occStart(e, ds) || ds, key = e.id + '|' + st; if(seen.has(key)) return; seen.add(key);
+      const en = addDays(st, spanDays(e)), a = st < ws ? ws : st, b = en > we ? we : en;
+      items.push({e, a, c0:idx(a), c1:idx(b), cl:st < ws, cr:en > we, color:evColor(e), title:barLabel(e, a), rank:e.type === 'vac' ? 1 : spanDays(e) ? 2 : e.allDay ? 3 : 4, time:e.start || ''});
+    }));
+    if(S.cfg.showFer) FERIEN_NRW.forEach(f => { if(f[2] < ws || f[1] > we) return; const a = f[1] < ws ? ws : f[1], b = f[2] > we ? we : f[2];
+      items.push({a, c0:idx(a), c1:idx(b), cl:f[1] < ws, cr:f[2] > we, color:tcol('fer'), title:f[0], rank:0}); });
+    days.forEach(ds => { const h = holidayOn(ds); if(h) items.push({a:ds, c0:idx(ds), c1:idx(ds), color:tcol('hol'), title:h, rank:0}); });
+    items.sort((p, q) => (q.c1 - q.c0) - (p.c1 - p.c0) || p.rank - q.rank || String(p.time).localeCompare(String(q.time)) || p.c0 - q.c0);
+    // Spuren vergeben
+    const lanes = [], more = [0, 0, 0, 0, 0, 0, 0];
+    items.forEach(it => {
+      let l = 0; while(lanes[l] && lanes[l].some(([a, b]) => !(it.c1 < a || it.c0 > b))) l++;
+      (lanes[l] = lanes[l] || []).push([it.c0, it.c1]); it.lane = l;
+      if(l >= MAXL) for(let c = it.c0; c <= it.c1; c++) more[c]++;
+    });
+    const rows = Math.min(MAXL, lanes.length);
+    html += `<div class="bmw" style="grid-template-rows:26px repeat(${MAXL}, 19px) 15px">`;
+    days.forEach((ds, i) => { const d = parse(ds), w = wasteOn(ds);
+      const cls = ['bmd', d.getMonth() !== m && 'other', ds === t && 'today', ds === S.sel && 'sel', i >= 5 && 'we'].filter(Boolean).join(' ');
+      html += `<button class="${cls}" data-d="${ds}" style="grid-column:${i + 1};grid-row:1 / -1"><span class="bn">${d.getDate()}</span>${w.length ? `<span class="bw">${w.slice(0, 3).map(x => `<i style="background:${x.c}"></i>`).join('')}</span>` : ''}</button>`;
+      if(more[i]) html += `<span class="bmm" style="grid-column:${i + 1};grid-row:${MAXL + 2}">+${more[i]}</span>`;
+    });
+    items.filter(it => it.lane < MAXL).forEach(it => {
+      html += `<button class="bmb${it.cl ? ' cl' : ''}${it.cr ? ' cr' : ''}" data-d="${it.a}"${it.e ? ` data-id="${esc(it.e.id)}"` : ''} style="grid-column:${it.c0 + 1} / ${it.c1 + 2};grid-row:${it.lane + 2};background:${it.color};color:${textOn(it.color)}">${esc(it.title)}</button>`;
+    });
+    html += '</div>';
+    ws = addDays(ws, 7);
+  }
+  $('#grid').innerHTML = html;
+  const jump = ds => { select(ds); setTimeout(() => { const h = $('#dtitle'); if(h) $('#v-cal').scrollTo({top:h.offsetTop - 70, behavior:'smooth'}); }, 50); };
+  $$('#grid .bmd').forEach(b => b.onclick = () => jump(b.dataset.d));
+  $$('#grid .bmb').forEach(b => b.onclick = ev => { ev.stopPropagation(); haptic(); if(b.dataset.id) editEvent(b.dataset.id); else jump(b.dataset.d); });
+}
 function renderMonth(){
   const wk = weekMode();
+  if(!wk) return renderBigMonth();
+  $('.card').classList.remove('big'); $('#stats').style.display = '';
   if(wk && !S.wkStart) S.wkStart = mondayOf(S.sel);
   const [y, m] = wk ? (() => { const d = parse(addDays(S.wkStart, 3)); return [d.getFullYear(), d.getMonth()]; })() : S.month;
   const kw = d => { const x = parse(d); x.setDate(x.getDate() + 3 - ((x.getDay() + 6) % 7)); const w1 = new Date(x.getFullYear(), 0, 4); return 1 + Math.round(((x - w1) / 864e5 - 3 + ((w1.getDay() + 6) % 7)) / 7); };
@@ -274,16 +348,16 @@ function renderMonth(){
     const d = new Date(start); d.setDate(start.getDate() + i);
     if(!wk && i >= 35 && d.getMonth() !== m) break;
     const ds = ymd(d), evs = eventsOn(ds);
-    const who = [...new Set(evs.filter(e => !spanDays(e)).map(e => YEARLY(e.type) ? e.type : e.who))].slice(0, 3);
+    const who = [...new Set(evs.filter(e => !spanDays(e)).map(evColor))].slice(0, 3);
     // Mehrtägige Termine als durchgehender Balken
     const bars = evs.filter(e => spanDays(e)).map(e => [e, lane[e.id + '|' + occStart(e, ds)] || 0]).filter(([, bi]) => bi < 2).map(([e, bi]) => {
       const st = occStart(e, ds), en = addDays(st, spanDays(e)), dow = (d.getDay() + 6) % 7;
       const l = ds === st || dow === 0, r = ds === en || dow === 6;
-      return `<i class="mb" style="bottom:${3 + bi * 6}px;background:${whoColor(e.who)};${l ? 'left:5px;border-top-left-radius:3px;border-bottom-left-radius:3px;' : ''}${r ? 'right:5px;border-top-right-radius:3px;border-bottom-right-radius:3px;' : ''}"></i>`;
+      return `<i class="mb" style="bottom:${3 + bi * 6}px;background:${evColor(e)};${l ? 'left:5px;border-top-left-radius:3px;border-bottom-left-radius:3px;' : ''}${r ? 'right:5px;border-top-right-radius:3px;border-bottom-right-radius:3px;' : ''}"></i>`;
     }).join('');
     const hol = holidayOn(ds), fer = ferienOn(ds), vac = evs.find(e => e.type === 'vac');
     const cls = ['day', vac && 'vac', !wk && d.getMonth() !== m && 'other', ds === t && 'today', ds === S.sel && 'sel', hol && 'hol', fer && 'fer'].filter(Boolean).join(' ');
-    html += `<button class="${cls}" data-d="${ds}"${vac && ds !== S.sel ? ` style="background:${vacTint(vac.who, .36)}"` : ''}><span>${d.getDate()}</span><span class="dots">${who.map(w => `<i style="background:${w === 'bday' ? '#ffb13d' : w === 'anniv' ? '#ff6fae' : whoColor(w)}"></i>`).join('')}${wasteOn(ds).slice(0, 2).map(x => `<i class="w" style="background:${x.c}"></i>`).join('')}</span>${bars}</button>`;
+    html += `<button class="${cls}" data-d="${ds}"${vac && ds !== S.sel ? ` style="background:${vacTint(vac.who, .36)}"` : ''}><span>${d.getDate()}</span><span class="dots">${who.map(c => `<i style="background:${c}"></i>`).join('')}${wasteOn(ds).slice(0, 2).map(x => `<i class="w" style="background:${x.c}"></i>`).join('')}</span>${bars}</button>`;
   }
   $('#grid').innerHTML = html;
   $('#legend').innerHTML = (S.cfg.showHol ? '<span><i style="background:#ff9ab0"></i>Feiertag</span>' : '') + (S.cfg.showFer ? '<span><i style="background:rgba(125,255,181,.45)"></i>Schulferien</span>' : '') + (S.waste && (S.waste.bins.length || S.waste.dates.length) ? '<span><i style="background:#8d93a3;border-radius:2px"></i>Müll</span>' : '') + (S.events.some(e => e.type === 'vac' && visible(e)) ? `<span><i style="background:${vacTint('both', .7)}"></i>Urlaub</span>` : '');
@@ -297,14 +371,14 @@ function evRow(e, ds, showDate){
     const age = ageOn(e, ds), bd = e.type === 'bday';
     const name = !bd && age > 0 ? `${age}. ${e.title}` : e.title;
     const meta = deEmoji([bd ? (age !== null && age > 0 ? `wird ${age}` : 'Geburtstag') : 'Jahrestag', star, lock].filter(Boolean).map(esc).join(' · '));
-    return `<button class="ev" data-id="${esc(e.id)}" data-d="${ds}"><span class="bar" style="background:${bd ? BDAY_COLOR : ANNIV_COLOR}"></span>
+    return `<button class="ev" data-id="${esc(e.id)}" data-d="${ds}"><span class="bar" style="background:${evColor(e)}"></span>
     <span class="tm tmi" style="color:${bd ? '#ffb13d' : '#ff6fae'}">${bd ? ICON.cake : ICON.heart}</span>
     <span class="mid">${showDate ? `<div class="dt">${esc(fmtShort(ds))}</div>` : ''}<div class="nm">${esc(name)}</div><div class="meta">${meta}</div>${e.note ? `<div class="note">${esc(e.note)}</div>` : ''}</span></button>`;
   }
   if(e.type === 'vac'){
     const n = spanDays(e), st = occStart(e, ds) || ds, dno = Math.round((parse(ds) - parse(st)) / 864e5) + 1, en = addDays(st, n);
     const meta = deEmoji([vacWho(e), n ? `Tag ${dno} von ${n + 1}` : 'ein Tag', n ? 'bis ' + fmtShort(en) : '', star].filter(Boolean).map(esc).join(' · '));
-    return `<button class="ev vacrow" data-id="${esc(e.id)}" data-d="${ds}" style="background:${vacTint(e.who, .16)}"><span class="bar" style="background:${whoColor(e.who)}"></span>
+    return `<button class="ev vacrow" data-id="${esc(e.id)}" data-d="${ds}" style="background:${vacTint(e.who, .16)}"><span class="bar" style="background:${evColor(e)}"></span>
     <span class="tm tmi" style="color:${e.who === 'b' ? S.cfg.colorB : S.cfg.colorA}">${ICON.sun}</span>
     <span class="mid">${showDate ? `<div class="dt">${esc(fmtShort(ds))}</div>` : ''}<div class="nm">${esc(e.title === 'Urlaub' ? 'Urlaub' : 'Urlaub · ' + e.title)}</div><div class="meta">${meta}</div>${e.note ? `<div class="note">${esc(e.note)}</div>` : ''}</span></button>`;
   }
@@ -316,7 +390,7 @@ function evRow(e, ds, showDate){
   else if(first){ time = esc(e.start || ''); if(!n && e.end) sub = `<small>bis ${esc(e.end)}</small>`; else if(n) sub = '<small>Beginn</small>'; }
   else { time = small('bis'); sub = `<small style="font-size:14px;color:var(--text);font-weight:700">${esc(e.end || '')}</small>`; }
   const meta = [n ? `Tag ${dayNo} von ${n + 1}` : '', whoName(e.who), e.repeat && e.repeat !== 'none' ? '↻ ' + REPEAT[e.repeat] : '', star, lock].filter(Boolean).map(esc).join(' · '); const metaH = deEmoji(meta);
-  return `<button class="ev" data-id="${esc(e.id)}" data-d="${ds}"><span class="bar" style="background:${whoColor(e.who)}"></span>
+  return `<button class="ev" data-id="${esc(e.id)}" data-d="${ds}"><span class="bar" style="background:${evColor(e)}"></span>
     <span class="tm">${time}${sub}</span>
     <span class="mid">${showDate ? `<div class="dt">${esc(fmtShort(ds))}</div>` : ''}<div class="nm">${esc(e.title)}</div><div class="meta">${metaH}</div>${e.note ? `<div class="note">${esc(e.note)}</div>` : ''}</span></button>`;
 }
@@ -376,6 +450,8 @@ function editEvent(id){
     <h2 id="e-h">${ex ? 'Bearbeiten' : 'Neu'}</h2>
     <div class="seg seg4" id="e-type"><button data-k="event" class="${!YEARLY(f.type) && f.type !== 'vac' ? 'on' : ''}">${ICON.calendar} Termin</button><button data-k="vac" class="${f.type === 'vac' ? 'on' : ''}">${ICON.sun} Urlaub</button><button data-k="bday" class="${f.type === 'bday' ? 'on' : ''}">${ICON.cake} Geburtstag</button><button data-k="anniv" class="${f.type === 'anniv' ? 'on' : ''}">${ICON.heart} Jahrestag</button></div>
     <label class="f" id="e-tl">Titel</label><input type="text" id="e-title" maxlength="80" value="${esc(f.title)}">
+    <label class="f">Kategorie &amp; Farbe</label>
+    <div class="chips" id="e-cat"><button class="chip catc${!f.cat ? ' on' : ''}" data-c=""><i style="background:conic-gradient(${S.cfg.colorA} 0 50%, ${S.cfg.colorB} 0)"></i>Standard</button>${(S.cfg.cats || []).map(c => `<button class="chip catc${f.cat === c.id ? ' on' : ''}" data-c="${esc(c.id)}"><i style="background:${c.color}"></i>${esc(c.name)}</button>`).join('')}</div>
     <div class="two"><div style="flex:1.2"><label class="f" id="e-dl">Datum</label><input type="date" id="e-date" value="${esc(f.date)}"></div>
       <div class="ev-only"><label class="f" id="e-edl">Bis (mehrtägig)</label><input type="date" id="e-enddate" value="${esc(f.endDate || '')}"></div></div>
     <div class="sw bd-only"><span id="e-yl">Geburtsjahr bekannt<br><small class="muted">dann zeigt die App das Alter an</small></span><button class="tog${f.noYear ? '' : ' on'}" id="e-year" aria-label="Geburtsjahr bekannt"></button></div>
@@ -423,6 +499,7 @@ function editEvent(id){
   applyType = () => { _applyType(); drawRem(); };
   applyType();
   $$('#e-type button').forEach(b => b.onclick = () => { f.type = b.dataset.k; $$('#e-type button').forEach(x => x.classList.toggle('on', x === b)); applyType(); });
+  $$('#e-cat button').forEach(b => b.onclick = () => { f.cat = b.dataset.c || undefined; if(!f.cat) delete f.cat; $$('#e-cat button').forEach(x => x.classList.toggle('on', x === b)); haptic(); });
   $('#e-star').onclick = () => { f.star = !f.star; $('#e-star').classList.toggle('on', f.star); };
   $$('#e-vis button').forEach(b => b.onclick = () => { f.vis = b.dataset.k; $$('#e-vis button').forEach(x => x.classList.toggle('on', x === b)); });
   $('#e-year').onclick = () => { f.noYear = !f.noYear; $('#e-year').classList.toggle('on', !f.noYear); applyType(); };
@@ -475,6 +552,28 @@ function editEvent(id){
 /* ================= Einstellungen ================= */
 $('#gear').onclick = openSettings;
 
+
+function renderCatBox(){
+  const box = $('#cat-box'); if(!box) return;
+  box.innerHTML = `<p class="muted" style="font-size:12px;margin:0 0 6px">Beim Anlegen eines Termins wählst du die Kategorie – im Kalender erscheint er dann in dieser Farbe. Ohne Kategorie gilt die Farbe der Person.</p>
+    ${(S.cfg.cats || []).map(c => `<div class="set-row catrow" data-id="${esc(c.id)}"><input type="color" value="${esc(c.color)}"><input type="text" maxlength="24" value="${esc(c.name)}"><button class="iconbtn cdel" aria-label="Löschen">✕</button></div>`).join('')}
+    <div class="btns" style="margin-top:8px"><button class="btn" id="cat-add">+ Kategorie hinzufügen</button></div>
+    <label class="f" style="margin-top:14px">Feste Farben</label>
+    ${Object.keys(TCOL_DEFAULT).map(k => `<div class="set-row"><span>${TCOL_NAMES[k]}</span><input type="color" data-t="${k}" value="${esc(tcol(k))}"></div>`).join('')}
+    <div class="btns" style="margin-top:8px"><button class="btn" id="cat-reset">Farben zurücksetzen</button></div>`;
+  const touch = () => { S.cfg.changed = Date.now(); saveCfg(); renderAll(); };
+  $$('#cat-box .catrow').forEach(r => { const c = S.cfg.cats.find(x => x.id === r.dataset.id);
+    r.querySelector('input[type=color]').onchange = e => { c.color = e.target.value; touch(); };
+    r.querySelector('input[type=text]').onchange = e => { c.name = e.target.value.trim() || c.name; touch(); };
+    r.querySelector('.cdel').onclick = () => { const b = r.querySelector('.cdel'); if(!b.dataset.sure){ b.dataset.sure = '1'; b.textContent = '?'; b.style.color = 'var(--bad)'; return; }
+      S.cfg.cats = S.cfg.cats.filter(x => x.id !== c.id); touch(); renderCatBox(); };
+  });
+  $$('#cat-box input[data-t]').forEach(i => i.onchange = () => { S.cfg.tcol[i.dataset.t] = i.value; touch(); });
+  $('#cat-add').onclick = () => { const pal = ['#e91e63', '#3f51b5', '#00bcd4', '#8bc34a', '#ff9800', '#795548', '#607d8b'];
+    S.cfg.cats.push({id:'c' + uid(), name:'Neue Kategorie', color:pal[S.cfg.cats.length % pal.length]}); touch(); renderCatBox();
+    const ins = $$('#cat-box .catrow input[type=text]'); const last = ins[ins.length - 1]; if(last){ last.focus(); last.select(); } };
+  $('#cat-reset').onclick = () => { S.cfg.tcol = {...TCOL_DEFAULT}; touch(); renderCatBox(); toast('Feste Farben zurückgesetzt'); };
+}
 function renderSettingsStatus(){
   const set = (id, t) => { const el = $('#' + id); if(el) el.textContent = t; };
   set('gs-pers', `${S.cfg.nameA} & ${S.cfg.nameB}`);
@@ -504,6 +603,7 @@ function openSettings(){
     <div class="sw" style="padding:8px 0"><span>Schulferien NRW anzeigen</span><button class="tog${S.cfg.showFer ? ' on' : ''}" id="s-fer"></button></div>
 
     </div></details>
+    <details class="grp" data-g="cats"><summary><span class="gi"><span class="gdots">${(S.cfg.cats || []).slice(0, 4).map(c => `<i style="background:${c.color}"></i>`).join('')}</span></span><span class="gt">Kategorien &amp; Farben</span><span class="gs">${(S.cfg.cats || []).length} Kategorien</span></summary><div class="gb" id="cat-box"></div></details>
     <details class="grp" data-g="imp"><summary><span class="gi">${ICON.imp}</span><span class="gt">Daten übernehmen</span><span class="gs">FamilyWall, Google</span></summary><div class="gb">
     <p class="muted" style="font-size:13px;margin:0 0 8px">Termine aus FamilyWall (iCal-Link) oder einer .ics-Datei übernehmen – ohne doppelte Einträge.</p>
     <div class="btns" style="margin-top:0"><button class="btn pri" id="s-import">${ICON.imp} Termine übernehmen</button></div>
@@ -534,6 +634,7 @@ function openSettings(){
   });
   $('#s-err').onclick = openErrReport;
   $('#s-import').onclick = openImport;
+  renderCatBox();
   $('#s-not').onclick = async () => { S.cfg.notify = !S.cfg.notify; $('#s-not').classList.toggle('on', S.cfg.notify); if(S.cfg.notify) await askNotify(true); saveCfg(); renderNotifyInfo(); };
   $('#s-bk').onclick = () => writeBackup(true);
   $('#s-load').onclick = () => $('#bk-file').click();
@@ -546,7 +647,7 @@ function openSettings(){
   $('#s-ok').onclick = () => { upd(); closeSheet(); };
   const doExport = async (share) => {
     const evs = share ? S.events.filter(e => !e.vis || e.vis === 'both') : S.events;
-    const cfg = share ? {nameA:S.cfg.nameA, nameB:S.cfg.nameB, colorA:S.cfg.colorA, colorB:S.cfg.colorB} : S.cfg;
+    const cfg = share ? {nameA:S.cfg.nameA, nameB:S.cfg.nameB, colorA:S.cfg.colorA, colorB:S.cfg.colorB, cats:S.cfg.cats, tcol:S.cfg.tcol, changed:S.cfg.changed || 0} : S.cfg;
     const notes = share ? S.notes.filter(n => !n.vis || n.vis === 'both') : S.notes;
     const data = JSON.stringify({app:'familien-multiversum', v:3, date:new Date().toISOString(), cfg, events:evs, evDel:S.evDel, lists:S.lists, listsDel:S.listsDel, meals:S.meals, favs:S.favs, favsDel:S.favsDel, notes, notesDel:S.notesDel, dog:S.dog, waste:S.waste});
     try{ await navigator.clipboard.writeText(data); toast(share ? 'Kopiert – jetzt per WhatsApp schicken' : 'Sicherung kopiert'); }
@@ -1214,7 +1315,7 @@ function mergeData(d, manual){
   // Namen & Farben
   if(d.cfg){
     if(manual && !d.cfg.changed) S.cfg = Object.assign(S.cfg, d.cfg, {me, notify});
-    else if(wins(d.cfg, {nameA:S.cfg.nameA, nameB:S.cfg.nameB, colorA:S.cfg.colorA, colorB:S.cfg.colorB, changed:S.cfg.changed || 0}, d.cfg.changed || 0, S.cfg.changed || 0)) ['nameA', 'nameB', 'colorA', 'colorB', 'changed'].forEach(k => { if(d.cfg[k] !== undefined) S.cfg[k] = d.cfg[k]; });
+    else if(wins(d.cfg, {nameA:S.cfg.nameA, nameB:S.cfg.nameB, colorA:S.cfg.colorA, colorB:S.cfg.colorB, cats:S.cfg.cats, tcol:S.cfg.tcol, changed:S.cfg.changed || 0}, d.cfg.changed || 0, S.cfg.changed || 0)) ['nameA', 'nameB', 'colorA', 'colorB', 'cats', 'tcol', 'changed'].forEach(k => { if(d.cfg[k] !== undefined) S.cfg[k] = JSON.parse(JSON.stringify(d.cfg[k])); });
   }
   return {nE, nL};
 }
@@ -1374,7 +1475,7 @@ const byIdSort = (a, b) => String(a.id).localeCompare(String(b.id));
 // Was auf den Server kommt: alles Gemeinsame – private 🔒-Einträge bleiben auf dem Handy
 function syncDoc(){
   return {v:3,
-    cfg:{nameA:S.cfg.nameA, nameB:S.cfg.nameB, colorA:S.cfg.colorA, colorB:S.cfg.colorB, changed:S.cfg.changed || 0},
+    cfg:{nameA:S.cfg.nameA, nameB:S.cfg.nameB, colorA:S.cfg.colorA, colorB:S.cfg.colorB, cats:S.cfg.cats, tcol:S.cfg.tcol, changed:S.cfg.changed || 0},
     events:S.events.filter(isShared).slice().sort(byIdSort), evDel:S.evDel || {},
     lists:S.lists.map(l => ({...l, items:[...(l.items || [])].sort(byIdSort), del:[...(l.del || [])].sort()})).sort(byIdSort),
     listsDel:[...new Set(S.listsDel || [])].sort(),

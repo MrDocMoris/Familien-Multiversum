@@ -227,6 +227,31 @@ details.grp[open]{border-color:rgba(167,139,255,.55)}
 .day.vac.sel{border-radius:12px}
 .vacrow{border-color:rgba(255,255,255,.14)}
 .hint.vac .ico{color:#ffd23f}
+/* Monatsansicht im FamilyWall-Stil */
+.card.big{padding:8px 4px 6px}
+.card.big .grid{display:block}
+.card.big .wd{gap:0}
+.bmw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:0;border-top:1px solid rgba(255,255,255,.07);position:relative}
+.bmd{position:relative;display:flex;flex-direction:column;align-items:center;padding-top:3px;border-left:1px solid rgba(255,255,255,.05);min-height:100px;text-align:center;transition:background .15s}
+.bmd:first-child{border-left:0}
+.bmd:active{background:rgba(255,255,255,.05)}
+.bmd .bn{font-size:14px;width:24px;height:22px;line-height:22px;border-radius:8px}
+.bmd.we .bn{color:#c9a6ff}
+.bmd.other{opacity:.38}
+.bmd.today .bn{background:var(--grad);color:#0b0a1a;font-weight:800;box-shadow:var(--glow)}
+.bmd.sel{background:rgba(127,227,255,.07);box-shadow:inset 0 0 0 1.5px rgba(127,227,255,.55);border-radius:8px}
+.bw{position:absolute;top:6px;right:3px;display:flex;flex-direction:column;gap:2px}
+.bw i{width:5px;height:5px;border-radius:1.5px}
+.bmb{position:relative;z-index:1;margin:1px 2px;padding:0 4px;border-radius:4px;font-size:11.5px;font-weight:700;line-height:17px;height:17px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:clip;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.bmb.cl{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}
+.bmb.cr{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
+.bmb:active{filter:brightness(1.15)}
+.bmm{z-index:1;font-size:10.5px;color:var(--mute);text-align:center;align-self:center;font-weight:700}
+.catc i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.catrow input[type=color]{width:40px;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:3px;flex:none}
+.catrow .cdel{width:34px;height:34px;flex:none;font-size:14px}
+.gdots{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.gdots i{width:7px;height:7px;border-radius:50%}
 #toast{position:fixed;z-index:50;left:50%;top:calc(14px + var(--safe-t));transform:translate(-50%,-150%);background:var(--panel2);border:1px solid var(--line);
   padding:9px 16px;border-radius:99px;transition:transform .25s;font-size:14px;max-width:90%;text-align:center}
 #toast.on{transform:translate(-50%,0)}

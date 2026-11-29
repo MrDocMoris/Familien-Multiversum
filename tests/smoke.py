@@ -36,11 +36,11 @@ async def main():
         await pg.goto(URL); await pg.wait_for_timeout(400)
         await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(600)
         check(not errors, "App startet ohne Fehler" + (f": {errors}" if errors else ""))
-        check(await pg.locator("#grid .day").count() == 7, "Kalender startet als Wochenstreifen")
+        check(await pg.locator("#grid .bmw").count() >= 4 and await pg.locator("#grid .bmd").count() >= 28, "Kalender startet als Monatsansicht (FamilyWall-Stil)")
         await pg.click("#mmode"); await pg.wait_for_timeout(200)
-        check(await pg.locator("#grid .day").count() >= 28, "Umschalten auf Monatsansicht")
+        check(await pg.locator("#grid .day").count() == 7, "Umschalten auf Wochenstreifen")
         await pg.click("#next"); await pg.click("#prev"); await pg.click("#mmode"); await pg.wait_for_timeout(200)
-        check(await pg.locator("#grid .day").count() == 7, "Zurück zum Wochenstreifen")
+        check(await pg.locator("#grid .bmw").count() >= 4, "Zurück zur Monatsansicht")
 
         # Termin anlegen
         await pg.click("#fab"); await pg.wait_for_timeout(300)
@@ -48,6 +48,16 @@ async def main():
         await pg.click("#e-save"); await pg.wait_for_timeout(300)
         check(await pg.evaluate("S.events.some(e => e.title === 'Testtermin')"), "Termin anlegen")
         check(await pg.locator("#dlist .ev").count() >= 1, "Termin erscheint in der Tagesliste")
+        check(await pg.locator("#grid .bmb", has_text="Testtermin").count() == 1, "Termin als Balken in der Monatsansicht")
+
+        # Kategorie mit eigener Farbe
+        await pg.click("#fab"); await pg.wait_for_timeout(300)
+        await pg.fill("#e-title", "Schicht"); await pg.click("#e-cat button[data-c=arbeit]")
+        await pg.evaluate("document.querySelector('#e-enddate').value = addDays(todayStr(), 2)")
+        await pg.click("#e-save"); await pg.wait_for_timeout(300)
+        col = await pg.evaluate("getComputedStyle([...document.querySelectorAll('#grid .bmb')].find(b => b.textContent === 'Schicht')).backgroundColor")
+        check(col == "rgb(79, 195, 199)", f"Kategorie-Farbe am Balken ({col})")
+        await pg.evaluate("S.events = S.events.filter(e => e.title !== 'Schicht'); saveEvents(); renderAll()")
 
         # Mehrtägig + Geburtstag mit Countdown
         await pg.click("#fab"); await pg.wait_for_timeout(300)
@@ -63,7 +73,7 @@ async def main():
         await pg.evaluate("document.querySelector('#e-enddate').value = addDays(todayStr(), 3)")
         await pg.click("#e-who button[data-k=a]"); await pg.click("#e-save"); await pg.wait_for_timeout(300)
         check(await pg.evaluate("S.events.some(e => e.type === 'vac' && e.vis === 'both' && e.title === 'Urlaub' && spanDays(e) === 3)"), "Urlaub eintragen (für alle, mehrtägig)")
-        nv, nh = await pg.locator("#grid .day.vac").count(), await pg.locator("#hints .hint.vac").count()
+        nv, nh = await pg.locator("#grid .bmb", has_text="Urlaub").count(), await pg.locator("#hints .hint.vac").count()
         check(nv >= 1 and nh == 1, f"Urlaub im Kalender hinterlegt und oben als Hinweis (Tage: {nv}, Hinweise: {nh}, heute: {await pg.evaluate('todayStr()')}, Auswahl: {await pg.evaluate('S.sel')})")
 
         # Liste
@@ -97,7 +107,7 @@ async def main():
         await pg.click("nav button[data-v=cal]"); await pg.wait_for_timeout(200)
         await pg.click("#gear"); await pg.wait_for_timeout(400)
         check(await pg.locator("#sheet.on").count() == 1, "Einstellungen öffnen")
-        check(await pg.locator("#sheet details.grp").count() == 6, "Einstellungen in 6 Bereichen")
+        check(await pg.locator("#sheet details.grp").count() == 7, "Einstellungen in 7 Bereichen")
         await pg.locator("#sheet details.grp summary").nth(2).click(); await pg.wait_for_timeout(200)
         check(await pg.locator("#sheet details.grp[open]").count() == 1, "Immer nur ein Bereich offen")
         await pg.evaluate("closeSheet()")

@@ -1,7 +1,7 @@
 {
-  "build": 17,
-  "version": "1.17",
-  "size": 4239405,
-  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.17/Familien-Multiversum.apk",
-  "notes": "Neu: Daten aus FamilyWall übernehmen (iCal-Link oder .ics-Datei)"
+  "build": 18,
+  "version": "1.18",
+  "size": 4242368,
+  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.18/Familien-Multiversum.apk",
+  "notes": "Neu: Monatsansicht im FamilyWall-Stil und Kategorien mit eigenen Farben"
 }

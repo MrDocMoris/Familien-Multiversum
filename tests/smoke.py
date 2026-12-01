@@ -80,6 +80,16 @@ async def main():
         check(await pg.evaluate("S.events.some(e => e.type === 'bday' && e.star)"), "Geburtstag mit Countdown anlegen")
         check(await pg.locator("#cdowns .cd").count() >= 1, "Countdown auf der Startseite")
 
+        # Geburtstag ohne Jahr: nur Tag + Monat
+        await pg.click("#fab"); await pg.wait_for_timeout(300)
+        await pg.click("#e-type button[data-k=bday]"); await pg.fill("#e-title", "Nachbarin")
+        await pg.click("#e-year"); await pg.wait_for_timeout(150)
+        check(await pg.locator("#e-dmrow").is_visible() and not await pg.locator("#e-date").is_visible(), "Jahr weglassen: Tag- und Monatsauswahl statt Kalenderfeld")
+        await pg.select_option("#e-dd", "17"); await pg.select_option("#e-mm", "08"); await pg.click("#e-save"); await pg.wait_for_timeout(300)
+        ok = await pg.evaluate("(() => { const e = S.events.find(x => x.title === 'Nachbarin'); return e && e.noYear && e.date.slice(5) === '08-17' && occursOn(e, (new Date().getFullYear() + 1) + '-08-17') && ageOn(e, '2030-08-17') === null; })()")
+        check(ok, "Geburtstag ohne Jahr: jedes Jahr am 17. August, ohne Alter")
+        await pg.evaluate("S.events = S.events.filter(e => e.title !== 'Nachbarin'); saveEvents(); renderAll()")
+
         # Urlaub (für alle sichtbar, im Kalender hinterlegt)
         await pg.click("#fab"); await pg.wait_for_timeout(300)
         await pg.click("#e-type button[data-k=vac]"); await pg.wait_for_timeout(100)

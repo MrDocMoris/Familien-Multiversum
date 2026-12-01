@@ -529,9 +529,13 @@ function editEvent(id){
     <div class="chips" id="e-cat"></div>
     <div id="e-catnew" class="catpanel" hidden></div>
     <div id="e-catmgr" class="catpanel" hidden></div>
-    <div class="two"><div style="flex:1.2"><label class="f" id="e-dl">Datum</label><input type="date" id="e-date" value="${esc(f.date)}"></div>
+    <div class="two" id="e-daterow"><div style="flex:1.2"><label class="f" id="e-dl">Datum</label><input type="date" id="e-date" value="${esc(f.date)}"></div>
       <div class="ev-only"><label class="f" id="e-edl">Bis (mehrtägig)</label><input type="date" id="e-enddate" value="${esc(f.endDate || '')}"></div></div>
-    <div class="sw bd-only"><span id="e-yl">Geburtsjahr bekannt<br><small class="muted">dann zeigt die App das Alter an</small></span><button class="tog${f.noYear ? '' : ' on'}" id="e-year" aria-label="Geburtsjahr bekannt"></button></div>
+    <div class="two" id="e-dmrow" hidden>
+      <div><label class="f" id="e-dml">Tag</label><select id="e-dd">${[...Array(31)].map((_, i) => `<option value="${pad2(i + 1)}"${+f.date.slice(8, 10) === i + 1 ? ' selected' : ''}>${i + 1}.</option>`).join('')}</select></div>
+      <div style="flex:1.6"><label class="f">Monat</label><select id="e-mm">${MONTHS.map((n, i) => `<option value="${pad2(i + 1)}"${+f.date.slice(5, 7) === i + 1 ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
+    </div>
+    <div class="sw bd-only"><span id="e-yl">Jahr weglassen<br><small class="muted">wenn du das Geburtsjahr nicht weißt – dann nur Tag und Monat</small></span><button class="tog${f.noYear ? ' on' : ''}" id="e-year" aria-label="Jahr weglassen"></button></div>
     <div class="ev-only"><div class="nv"><div class="sw"><span>Ganztägig</span><button class="tog${f.allDay ? ' on' : ''}" id="e-all" aria-label="Ganztägig"></button></div>
     <div class="two" id="e-times" style="${f.allDay ? 'display:none' : ''}">
       <div><label class="f">Von</label><input type="time" id="e-start" value="${esc(f.start || '')}"></div>
@@ -564,7 +568,9 @@ function editEvent(id){
     $('#e-dl').textContent = bd ? (f.noYear ? 'Geburtstag (Jahr egal)' : 'Geburtsdatum') : an ? (f.noYear ? 'Datum (Jahr egal)' : 'Datum (das erste Mal)') : vac ? 'Erster Urlaubstag' : 'Datum';
     $('#e-edl').textContent = vac ? 'Letzter Urlaubstag' : 'Bis (mehrtägig)';
     $('#e-wl').textContent = vac ? 'Wer hat Urlaub?' : 'Für wen?';
-    $('#e-yl').innerHTML = an ? 'Jahr bekannt<br><small class="muted">dann zählt die App mit, z. B. „5. Hochzeitstag“</small>' : 'Geburtsjahr bekannt<br><small class="muted">dann zeigt die App das Alter an</small>';
+    $('#e-yl').innerHTML = an ? 'Jahr weglassen<br><small class="muted">mit Jahr zählt die App mit, z. B. „5. Hochzeitstag“</small>' : 'Jahr weglassen<br><small class="muted">wenn du das Geburtsjahr nicht weißt – dann nur Tag und Monat</small>';
+    const dm = yr && f.noYear; $('#e-dmrow').hidden = !dm; $('#e-daterow').style.display = dm ? 'none' : '';
+    if(dm){ $('#e-dml').textContent = bd ? 'Geburtstag: Tag' : 'Tag'; }
     if(ex) $('#e-del').textContent = yr ? word + ' löschen' : (f.repeat && f.repeat !== 'none' ? 'Ganze Serie löschen' : 'Termin löschen');
   };
   const drawRem = () => {
@@ -610,7 +616,12 @@ function editEvent(id){
   drawCats();
   $('#e-star').onclick = () => { f.star = !f.star; $('#e-star').classList.toggle('on', f.star); };
   $$('#e-vis button').forEach(b => b.onclick = () => { f.vis = b.dataset.k; $$('#e-vis button').forEach(x => x.classList.toggle('on', x === b)); });
-  $('#e-year').onclick = () => { f.noYear = !f.noYear; $('#e-year').classList.toggle('on', !f.noYear); applyType(); };
+  $('#e-year').onclick = () => {
+    // Datum zwischen Kalenderfeld und Tag/Monat-Auswahl mitnehmen
+    if(!f.noYear){ const v = $('#e-date').value; if(v){ $('#e-dd').value = v.slice(8, 10); $('#e-mm').value = v.slice(5, 7); } }
+    else { const v = $('#e-date').value || todayStr(); $('#e-date').value = `${v.slice(0, 4)}-${$('#e-mm').value}-${$('#e-dd').value}`; }
+    f.noYear = !f.noYear; $('#e-year').classList.toggle('on', f.noYear); applyType(); haptic();
+  };
   if(!ex) setTimeout(() => $('#e-title').focus(), 260);
   $('#e-all').onclick = () => { f.allDay = !f.allDay; $('#e-all').classList.toggle('on', f.allDay); $('#e-times').style.display = f.allDay ? 'none' : ''; drawRem(); };
   $$('#e-who button').forEach(b => b.onclick = () => { f.who = b.dataset.k; $$('#e-who button').forEach(x => x.classList.toggle('on', x === b)); });
@@ -628,6 +639,11 @@ function editEvent(id){
   $('#e-cancel').onclick = closeSheet;
   $('#e-save').onclick = () => {
     f.title = $('#e-title').value.trim(); f.date = $('#e-date').value; f.note = $('#e-note').value.trim();
+    if(YEARLY(f.type) && f.noYear){ // nur Tag + Monat: passendes Jahr wählen (29. Februar → letztes Schaltjahr)
+      const dd = +$('#e-dd').value, mm = +$('#e-mm').value; let y = new Date().getFullYear();
+      if(new Date(y, mm - 1, dd).getMonth() !== mm - 1){ if(mm === 2 && dd === 29){ while(new Date(y, 1, 29).getMonth() !== 1) y--; } else { toast(`Den ${dd}. ${MONTHS[mm - 1]} gibt es nicht`); return; } }
+      f.date = `${y}-${pad2(mm)}-${pad2(dd)}`;
+    }
     f.endDate = YEARLY(f.type) ? '' : $('#e-enddate').value;
     if(f.endDate && f.endDate < f.date){ toast('Das Enddatum liegt vor dem Beginn'); return; }
     if(f.endDate === f.date) f.endDate = '';
@@ -637,7 +653,7 @@ function editEvent(id){
     if(!f.date){ toast('Bitte ein Datum wählen'); return; }
     if(YEARLY(f.type)){
       f.allDay = true; f.repeat = 'yearly'; f.who = 'both';
-      if(f.noYear){ const d = parse(f.date), cy = new Date().getFullYear(); // ohne Jahr: ab diesem Jahr jährlich
+      if(f.noYear && !(f.date.slice(5) === '02-29')){ const d = parse(f.date), cy = new Date().getFullYear(); // ohne Jahr: ab diesem Jahr jährlich
         let ds = ymd(new Date(cy, d.getMonth(), d.getDate())); if(ds > todayStr()) ds = ymd(new Date(cy - 1, d.getMonth(), d.getDate())); f.date = ds; }
     } else { delete f.noYear; }
     if(!f.allDay && !f.start){ toast('Bitte eine Uhrzeit wählen oder „Ganztägig“'); return; }

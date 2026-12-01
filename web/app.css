@@ -304,3 +304,6 @@ html.light #fab{box-shadow:0 0 0 3px rgba(var(--acc2rgb),.25),0 6px 18px rgba(va
 #ptr .ico{width:20px;height:20px}
 #ptr.ready{color:var(--acc);border-color:var(--acc)}
 #ptr.spin .ico{animation:spin .8s linear infinite;color:var(--acc)}
+
+/* Test-App */
+#devband{position:fixed;z-index:70;top:calc(10px + var(--safe-t));left:-34px;width:120px;transform:rotate(-45deg);text-align:center;background:#ff8a00;color:#1a0d00;font-weight:800;font-size:11px;letter-spacing:.2em;padding:3px 0;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none}

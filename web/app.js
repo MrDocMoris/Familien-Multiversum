@@ -1,6 +1,8 @@
 // Familien-Multiversum – App-Logik. Abschnitte sind mit "===== Name =====" markiert.
 const APP_BUILD = 0; // wird beim Bauen der APK durch die Build-Nummer ersetzt
-const UPDATE_INFO = 'https://raw.githubusercontent.com/MrDocMoris/Familien-Multiversum/main/app/version.json';
+const APP_DEV = 0; // 1 = Test-App „Familien-Multiversum DEV“ (dev-Zweig) – wird beim Bauen gesetzt
+const UPDATE_INFO = APP_DEV ? 'https://raw.githubusercontent.com/MrDocMoris/Familien-Multiversum/dev/app/dev/version.json'
+  : 'https://raw.githubusercontent.com/MrDocMoris/Familien-Multiversum/main/app/version.json';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -687,7 +689,7 @@ function renderSettingsStatus(){
   set('gs-sync', typeof SY !== 'undefined' && SY.token ? (SY.err ? 'Problem' : 'Verbunden') : 'Aus');
   set('gs-kal', S.cfg.notify ? 'Erinnerungen an' : 'Erinnerungen aus');
   const t = store('fm_lastbk'); set('gs-bk', t ? 'gesichert ' + agoTxt(t) : '');
-  set('gs-app', `Version 1.${APP_BUILD || '–'}`);
+  set('gs-app', `Version 1.${APP_BUILD || '–'}${APP_DEV ? ' · DEV' : ''}`);
 }
 function openSettings(){
   openSheet(`
@@ -1893,6 +1895,15 @@ async function refreshEverything(){
     ptr.classList.remove('spin', 'ready'); ptr.style.transform = ''; ptr.style.opacity = 0;
   });
 })();
+
+
+/* ===== Test-App (dev-Zweig) ===== */
+if(APP_DEV){
+  document.documentElement.classList.add('devapp');
+  const b = document.createElement('div'); b.id = 'devband'; b.textContent = 'DEV'; b.title = 'Test-App – Änderungen hier zuerst ausprobieren';
+  document.body.appendChild(b);
+  setInterval(() => { const el = $('#upd-info'); if(el && !/DEV/.test(el.innerHTML)) el.insertAdjacentHTML('beforeend', ' · <b style="color:#ff8a00">DEV</b>'); }, 1500);
+}
 
 /* ================= Start ================= */
 $('#logo').src = 'icon.svg';

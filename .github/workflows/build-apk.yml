@@ -2,7 +2,7 @@ name: Android-App bauen
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
     paths:
       - web/**
       - tests/**
@@ -20,6 +20,12 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # dev-Zweig = Test-App „Familien-Multiversum DEV“ (eigene App neben der normalen, wie bei TCG Multiversum)
+      APP_DEV: ${{ github.ref_name == 'dev' && '1' || '0' }}
+      APP_ID: ${{ github.ref_name == 'dev' && 'de.mrdocmoris.familie.dev' || 'de.mrdocmoris.familie' }}
+      APP_NAME: ${{ github.ref_name == 'dev' && 'Familien-Multiversum DEV' || 'Familien-Multiversum' }}
+      TAG: ${{ github.ref_name == 'dev' && 'dev-' || 'v' }}1.${{ github.run_number }}
     steps:
       - uses: actions/checkout@v5
 
@@ -64,8 +70,11 @@ jobs:
           cp -r ../web/. www/
           sed -i 's/const APP_BUILD = 0;/const APP_BUILD = ${{ github.run_number }};/' www/app.js
           grep -q 'const APP_BUILD = ${{ github.run_number }};' www/app.js
+          sed -i "s/const APP_DEV = 0;/const APP_DEV = $APP_DEV;/" www/app.js
+          grep -q "const APP_DEV = $APP_DEV;" www/app.js
           cp node_modules/@capacitor/core/dist/capacitor.js www/capacitor.js
           cp ../assets/icon.svg www/icon.svg
+          if [ "$APP_DEV" = "1" ]; then sed -i 's#</svg>\s*$#<g><rect x="0" y="790" width="1024" height="120" fill="\#ff8a00"/><text x="512" y="880" font-family="DejaVu Sans,Arial,sans-serif" font-weight="800" font-size="92" fill="\#1a0d00" text-anchor="middle" letter-spacing="20">DEV</text></g></svg>#' www/icon.svg; grep -q 'DEV</text>' www/icon.svg; fi
           # Schrift in die App packen (kein Nachladen von Google)
           npm i --no-audit --no-fund @fontsource/space-grotesk@5
           mkdir -p www/fonts && cp -r node_modules/@fontsource/space-grotesk/files www/fonts/
@@ -73,7 +82,8 @@ jobs:
           sed -i 's#<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk[^"]*" rel="stylesheet">#<link href="fonts.css" rel="stylesheet">#; /fonts.googleapis.com" rel="preconnect"\|preconnect" href="https:\/\/fonts.googleapis.com"/d' www/index.html
           grep -q 'href="fonts.css"' www/index.html
           grep -q "fonts/files/space-grotesk-latin-400-normal.woff2" www/fonts.css
-          echo '{"appId":"de.mrdocmoris.familie","appName":"Familien-Multiversum","webDir":"www"}' > capacitor.config.json
+          echo "{\"appId\":\"$APP_ID\",\"appName\":\"$APP_NAME\",\"webDir\":\"www\"}" > capacitor.config.json
+          cat capacitor.config.json
           npx cap add android
           # Berechtigungen: Erinnerungen (genaue Uhrzeit) und Sicherung in "Dokumente" (ältere Android-Versionen)
           M=android/app/src/main/AndroidManifest.xml
@@ -104,7 +114,7 @@ jobs:
         run: |
           cd build
           mkdir -p assets
-          cp ../assets/icon.svg assets/icon.svg
+          cp www/icon.svg assets/icon.svg
           npm i --no-audit --no-fund sharp @capacitor/assets
           node -e "const s=require('sharp');(async()=>{await s('assets/icon.svg').resize(1024,1024).png().toFile('assets/icon-only.png');await s('assets/icon.svg').resize(1024,1024).png().toFile('assets/icon-foreground.png');await s({create:{width:1024,height:1024,channels:3,background:'#07061a'}}).png().toFile('assets/icon-background.png');})()"
           npx @capacitor/assets generate --android --iconBackgroundColor '#07061a' --iconBackgroundColorDark '#07061a' --splashBackgroundColor '#0b0a1a' --splashBackgroundColorDark '#0b0a1a'
@@ -127,26 +137,29 @@ jobs:
       - name: APK veroeffentlichen
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.${{ github.run_number }}
-          name: Familien-Multiversum 1.${{ github.run_number }}
+          tag_name: ${{ env.TAG }}
+          name: ${{ env.APP_NAME }} 1.${{ github.run_number }}
           body: ${{ github.event.head_commit.message }}
+          prerelease: ${{ env.APP_DEV == '1' }}
+          make_latest: ${{ env.APP_DEV == '1' && 'false' || 'true' }}
           files: Familien-Multiversum.apk
 
       - name: Update-Info fuer die App (app/version.json)
         env:
           NOTES: ${{ github.event.head_commit.message }}
         run: |
-          mkdir -p app
           N=${{ github.run_number }}
+          VF=app/version.json; [ "$APP_DEV" = "1" ] && VF=app/dev/version.json
+          mkdir -p "$(dirname $VF)"
           SIZE=$(stat -c %s Familien-Multiversum.apk)
-          URL="https://github.com/${{ github.repository }}/releases/download/v1.$N/Familien-Multiversum.apk"
+          URL="https://github.com/${{ github.repository }}/releases/download/$TAG/Familien-Multiversum.apk"
           FIRST=$(printf '%s' "$NOTES" | head -1)
           jq -n --argjson b "$N" --arg v "1.$N" --argjson s "$SIZE" --arg a "$URL" --arg n "$FIRST" \
-            '{build:$b, version:$v, size:$s, apk:$a, notes:$n}' > app/version.json
-          cat app/version.json
+            '{build:$b, version:$v, size:$s, apk:$a, notes:$n}' > $VF
+          cat $VF
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add app/version.json
-          git commit -m "Version 1.$N veroeffentlicht"
-          git pull --rebase origin main
-          git push
+          git add $VF
+          git commit -m "$APP_NAME 1.$N veroeffentlicht"
+          git pull --rebase origin ${{ github.ref_name }}
+          git push origin HEAD:${{ github.ref_name }}

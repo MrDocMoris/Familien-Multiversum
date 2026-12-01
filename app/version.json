@@ -1,7 +1,7 @@
 {
-  "build": 19,
-  "version": "1.19",
-  "size": 4243218,
-  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.19/Familien-Multiversum.apk",
-  "notes": "Kategorien direkt im Termin anlegen und bearbeiten"
+  "build": 20,
+  "version": "1.20",
+  "size": 4246250,
+  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.20/Familien-Multiversum.apk",
+  "notes": "Neu: Design-Farben wie bei TCG Multiversum (Farbwelten + jede Farbe einzeln)"
 }

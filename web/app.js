@@ -451,7 +451,9 @@ function editEvent(id){
     <div class="seg seg4" id="e-type"><button data-k="event" class="${!YEARLY(f.type) && f.type !== 'vac' ? 'on' : ''}">${ICON.calendar} Termin</button><button data-k="vac" class="${f.type === 'vac' ? 'on' : ''}">${ICON.sun} Urlaub</button><button data-k="bday" class="${f.type === 'bday' ? 'on' : ''}">${ICON.cake} Geburtstag</button><button data-k="anniv" class="${f.type === 'anniv' ? 'on' : ''}">${ICON.heart} Jahrestag</button></div>
     <label class="f" id="e-tl">Titel</label><input type="text" id="e-title" maxlength="80" value="${esc(f.title)}">
     <label class="f">Kategorie &amp; Farbe</label>
-    <div class="chips" id="e-cat"><button class="chip catc${!f.cat ? ' on' : ''}" data-c=""><i style="background:conic-gradient(${S.cfg.colorA} 0 50%, ${S.cfg.colorB} 0)"></i>Standard</button>${(S.cfg.cats || []).map(c => `<button class="chip catc${f.cat === c.id ? ' on' : ''}" data-c="${esc(c.id)}"><i style="background:${c.color}"></i>${esc(c.name)}</button>`).join('')}</div>
+    <div class="chips" id="e-cat"></div>
+    <div id="e-catnew" class="catpanel" hidden></div>
+    <div id="e-catmgr" class="catpanel" hidden></div>
     <div class="two"><div style="flex:1.2"><label class="f" id="e-dl">Datum</label><input type="date" id="e-date" value="${esc(f.date)}"></div>
       <div class="ev-only"><label class="f" id="e-edl">Bis (mehrtägig)</label><input type="date" id="e-enddate" value="${esc(f.endDate || '')}"></div></div>
     <div class="sw bd-only"><span id="e-yl">Geburtsjahr bekannt<br><small class="muted">dann zeigt die App das Alter an</small></span><button class="tog${f.noYear ? '' : ' on'}" id="e-year" aria-label="Geburtsjahr bekannt"></button></div>
@@ -499,7 +501,38 @@ function editEvent(id){
   applyType = () => { _applyType(); drawRem(); };
   applyType();
   $$('#e-type button').forEach(b => b.onclick = () => { f.type = b.dataset.k; $$('#e-type button').forEach(x => x.classList.toggle('on', x === b)); applyType(); });
-  $$('#e-cat button').forEach(b => b.onclick = () => { f.cat = b.dataset.c || undefined; if(!f.cat) delete f.cat; $$('#e-cat button').forEach(x => x.classList.toggle('on', x === b)); haptic(); });
+  // Kategorien: auswählen, neu anlegen, bearbeiten – alles direkt hier
+  const drawCats = () => {
+    if(f.cat && !catOf(f)) delete f.cat;
+    $('#e-cat').innerHTML = `<button class="chip catc${!f.cat ? ' on' : ''}" data-c=""><i style="background:conic-gradient(${S.cfg.colorA} 0 50%, ${S.cfg.colorB} 0)"></i>Standard</button>` +
+      (S.cfg.cats || []).map(c => `<button class="chip catc${f.cat === c.id ? ' on' : ''}" data-c="${esc(c.id)}"><i style="background:${c.color}"></i>${esc(c.name)}</button>`).join('') +
+      `<button class="chip catadd" id="e-catadd">＋ Neue Kategorie</button><button class="chip catadd" id="e-catedit">✎ Bearbeiten</button>`;
+    $$('#e-cat .catc').forEach(b => b.onclick = () => { f.cat = b.dataset.c || undefined; if(!f.cat) delete f.cat; $$('#e-cat .catc').forEach(x => x.classList.toggle('on', x === b)); haptic(); });
+    $('#e-catadd').onclick = () => { $('#e-catmgr').hidden = true; const p = $('#e-catnew'); p.hidden = !p.hidden; if(!p.hidden) drawNew(); };
+    $('#e-catedit').onclick = () => { $('#e-catnew').hidden = true; const p = $('#e-catmgr'); p.hidden = !p.hidden; if(!p.hidden) renderCatBox('#e-catmgr', drawCats); };
+  };
+  const drawNew = () => {
+    let col = CAT_PALETTE.find(c => !(S.cfg.cats || []).some(x => x.color.toLowerCase() === c)) || CAT_PALETTE[0];
+    const p = $('#e-catnew');
+    p.innerHTML = `<label class="f" style="margin-top:0">Name der neuen Kategorie</label>
+      <input type="text" id="nc-name" maxlength="24" placeholder="z. B. Kindergarten, Schicht, Sport …">
+      <label class="f">Farbe</label>
+      <div class="cols" id="nc-cols">${CAT_PALETTE.map(c => `<button data-c="${c}" class="${c === col ? 'on' : ''}" style="background:${c}" aria-label="Farbe ${c}"></button>`).join('')}<label class="colpick" title="Eigene Farbe"><input type="color" id="nc-own" value="${col}">🎨</label></div>
+      <div class="btns" style="margin-top:10px"><button class="btn pri" id="nc-ok">Anlegen &amp; auswählen</button><button class="btn" id="nc-x">Abbrechen</button></div>`;
+    setTimeout(() => $('#nc-name').focus(), 50);
+    const pick = c => { col = c; $$('#nc-cols button').forEach(x => x.classList.toggle('on', x.dataset.c === c)); $('#nc-own').value = c; };
+    $$('#nc-cols button').forEach(b => b.onclick = () => { pick(b.dataset.c); haptic(); });
+    $('#nc-own').oninput = e => pick(e.target.value);
+    $('#nc-x').onclick = () => { p.hidden = true; };
+    $('#nc-ok').onclick = () => {
+      const name = $('#nc-name').value.trim(); if(!name){ toast('Bitte einen Namen eingeben'); $('#nc-name').focus(); return; }
+      const exist = (S.cfg.cats || []).find(c => c.name.toLowerCase() === name.toLowerCase());
+      const c = exist || {id:'c' + uid(), name, color:col};
+      if(!exist){ S.cfg.cats.push(c); S.cfg.changed = Date.now(); saveCfg(); renderAll(); }
+      f.cat = c.id; p.hidden = true; drawCats(); haptic('success'); toast(exist ? `„${name}“ gibt es schon – ausgewählt` : `Kategorie „${name}“ angelegt`);
+    };
+  };
+  drawCats();
   $('#e-star').onclick = () => { f.star = !f.star; $('#e-star').classList.toggle('on', f.star); };
   $$('#e-vis button').forEach(b => b.onclick = () => { f.vis = b.dataset.k; $$('#e-vis button').forEach(x => x.classList.toggle('on', x === b)); });
   $('#e-year').onclick = () => { f.noYear = !f.noYear; $('#e-year').classList.toggle('on', !f.noYear); applyType(); };
@@ -553,26 +586,27 @@ function editEvent(id){
 $('#gear').onclick = openSettings;
 
 
-function renderCatBox(){
-  const box = $('#cat-box'); if(!box) return;
+const CAT_PALETTE = ['#e53935', '#ff5722', '#ff9800', '#f6c026', '#8bc34a', '#2e7d32', '#00bcd4', '#4fc3c7', '#3f51b5', '#7986cb', '#9c27b0', '#e91e63', '#795548', '#757575'];
+function renderCatBox(sel = '#cat-box', onChange){
+  const box = $(sel); if(!box) return;
   box.innerHTML = `<p class="muted" style="font-size:12px;margin:0 0 6px">Beim Anlegen eines Termins wählst du die Kategorie – im Kalender erscheint er dann in dieser Farbe. Ohne Kategorie gilt die Farbe der Person.</p>
     ${(S.cfg.cats || []).map(c => `<div class="set-row catrow" data-id="${esc(c.id)}"><input type="color" value="${esc(c.color)}"><input type="text" maxlength="24" value="${esc(c.name)}"><button class="iconbtn cdel" aria-label="Löschen">✕</button></div>`).join('')}
     <div class="btns" style="margin-top:8px"><button class="btn" id="cat-add">+ Kategorie hinzufügen</button></div>
     <label class="f" style="margin-top:14px">Feste Farben</label>
     ${Object.keys(TCOL_DEFAULT).map(k => `<div class="set-row"><span>${TCOL_NAMES[k]}</span><input type="color" data-t="${k}" value="${esc(tcol(k))}"></div>`).join('')}
     <div class="btns" style="margin-top:8px"><button class="btn" id="cat-reset">Farben zurücksetzen</button></div>`;
-  const touch = () => { S.cfg.changed = Date.now(); saveCfg(); renderAll(); };
-  $$('#cat-box .catrow').forEach(r => { const c = S.cfg.cats.find(x => x.id === r.dataset.id);
+  const touch = () => { S.cfg.changed = Date.now(); saveCfg(); renderAll(); if(onChange) onChange(); };
+  $$(sel + ' .catrow').forEach(r => { const c = S.cfg.cats.find(x => x.id === r.dataset.id);
     r.querySelector('input[type=color]').onchange = e => { c.color = e.target.value; touch(); };
     r.querySelector('input[type=text]').onchange = e => { c.name = e.target.value.trim() || c.name; touch(); };
     r.querySelector('.cdel').onclick = () => { const b = r.querySelector('.cdel'); if(!b.dataset.sure){ b.dataset.sure = '1'; b.textContent = '?'; b.style.color = 'var(--bad)'; return; }
-      S.cfg.cats = S.cfg.cats.filter(x => x.id !== c.id); touch(); renderCatBox(); };
+      S.cfg.cats = S.cfg.cats.filter(x => x.id !== c.id); touch(); renderCatBox(sel, onChange); };
   });
-  $$('#cat-box input[data-t]').forEach(i => i.onchange = () => { S.cfg.tcol[i.dataset.t] = i.value; touch(); });
-  $('#cat-add').onclick = () => { const pal = ['#e91e63', '#3f51b5', '#00bcd4', '#8bc34a', '#ff9800', '#795548', '#607d8b'];
-    S.cfg.cats.push({id:'c' + uid(), name:'Neue Kategorie', color:pal[S.cfg.cats.length % pal.length]}); touch(); renderCatBox();
-    const ins = $$('#cat-box .catrow input[type=text]'); const last = ins[ins.length - 1]; if(last){ last.focus(); last.select(); } };
-  $('#cat-reset').onclick = () => { S.cfg.tcol = {...TCOL_DEFAULT}; touch(); renderCatBox(); toast('Feste Farben zurückgesetzt'); };
+  $$(sel + ' input[data-t]').forEach(i => i.onchange = () => { S.cfg.tcol[i.dataset.t] = i.value; touch(); });
+  box.querySelector('#cat-add').onclick = () => {
+    S.cfg.cats.push({id:'c' + uid(), name:'Neue Kategorie', color:CAT_PALETTE[S.cfg.cats.length % CAT_PALETTE.length]}); touch(); renderCatBox(sel, onChange);
+    const ins = $$(sel + ' .catrow input[type=text]'); const last = ins[ins.length - 1]; if(last){ last.focus(); last.select(); } };
+  box.querySelector('#cat-reset').onclick = () => { S.cfg.tcol = {...TCOL_DEFAULT}; touch(); renderCatBox(sel, onChange); toast('Feste Farben zurückgesetzt'); };
 }
 function renderSettingsStatus(){
   const set = (id, t) => { const el = $('#' + id); if(el) el.textContent = t; };

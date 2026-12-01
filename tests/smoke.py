@@ -59,6 +59,19 @@ async def main():
         check(col == "rgb(79, 195, 199)", f"Kategorie-Farbe am Balken ({col})")
         await pg.evaluate("S.events = S.events.filter(e => e.title !== 'Schicht'); saveEvents(); renderAll()")
 
+        # Neue Kategorie direkt im Termin-Fenster anlegen und eine bestehende umbenennen
+        await pg.click("#fab"); await pg.wait_for_timeout(300)
+        await pg.fill("#e-title", "Elternabend")
+        await pg.click("#e-catadd"); await pg.wait_for_timeout(200)
+        await pg.fill("#nc-name", "Kindergarten"); await pg.click("#nc-cols button >> nth=4"); await pg.click("#nc-ok"); await pg.wait_for_timeout(200)
+        check(await pg.locator("#e-cat .catc.on", has_text="Kindergarten").count() == 1, "Neue Kategorie im Termin anlegen und auswählen")
+        await pg.click("#e-catedit"); await pg.wait_for_timeout(200)
+        await pg.locator("#e-catmgr .catrow input[type=text]").first.fill("Job"); await pg.locator("#e-catmgr .catrow input[type=text]").first.dispatch_event("change"); await pg.wait_for_timeout(200)
+        check(await pg.locator("#e-cat .catc", has_text="Job").count() == 1, "Bestehende Kategorie im Termin umbenennen")
+        await pg.click("#e-save"); await pg.wait_for_timeout(300)
+        check(await pg.evaluate("(() => { const e = S.events.find(x => x.title === 'Elternabend'); const c = catOf(e); return c && c.name === 'Kindergarten' && S.cfg.cats.some(x => x.name === 'Job'); })()"), "Termin mit neuer Kategorie gespeichert")
+        await pg.evaluate("S.events = S.events.filter(e => e.title !== 'Elternabend'); saveEvents(); renderAll()")
+
         # Mehrtägig + Geburtstag mit Countdown
         await pg.click("#fab"); await pg.wait_for_timeout(300)
         await pg.click("#e-type button[data-k=bday]"); await pg.fill("#e-title", "Oma Test")

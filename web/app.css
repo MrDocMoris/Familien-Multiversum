@@ -252,6 +252,10 @@ details.grp[open]{border-color:rgba(167,139,255,.55)}
 .catrow .cdel{width:34px;height:34px;flex:none;font-size:14px}
 .gdots{display:grid;grid-template-columns:1fr 1fr;gap:3px}
 .gdots i{width:7px;height:7px;border-radius:50%}
+.catadd{border-style:dashed;color:var(--acc)}
+.catpanel{margin-top:10px;padding:12px;border:1px solid rgba(167,139,255,.45);border-radius:14px;background:rgba(27,23,56,.7);animation:vin .2s ease}
+.colpick{position:relative;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);border:1px dashed var(--line);font-size:16px;overflow:hidden}
+.colpick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 #toast{position:fixed;z-index:50;left:50%;top:calc(14px + var(--safe-t));transform:translate(-50%,-150%);background:var(--panel2);border:1px solid var(--line);
   padding:9px 16px;border-radius:99px;transition:transform .25s;font-size:14px;max-width:90%;text-align:center}
 #toast.on{transform:translate(-50%,0)}

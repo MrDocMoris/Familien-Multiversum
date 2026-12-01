@@ -103,6 +103,78 @@ const S = {
   cfg: Object.assign({nameA:'Ich', nameB:'Meine Frau', colorA:'#7fe3ff', colorB:'#e59bff', showHol:true, showFer:true, me:'a', notify:true}, store('fm_cfg') || {}),
   month: null, sel: null, update: null,
 };
+
+/* ===== Design-Farben wie bei TCG Multiversum: fertige Farbwelten oder jede Farbe einzeln ===== */
+function hexRgb(h){ h = String(h || '').replace('#', ''); if(h.length === 3) h = h.split('').map(c => c + c).join(''); if(!/^[0-9a-f]{6}$/i.test(h)) return null; const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function rgbHex(r){ return '#' + r.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join(''); }
+function mixRgb(a, b, f){ return a.map((v, i) => v + (b[i] - v) * f); }
+function lumRgb(r){ const c = r.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
+const CC_KEYS = ['cAcc', 'cAcc2', 'cBg', 'cPanel', 'cText'];
+const CC_PALETTES = [
+  ['Mitternacht', '#6fe3ff', '#a78bff', '#0b0a1a', '#17152e', '#f2f0ff'],
+  ['Feuer', '#ff6a3a', '#ffc23a', '#160c08', '#2a1712', '#fff1e6'],
+  ['Wald', '#5be49b', '#c8f05a', '#0b140f', '#16261c', '#eefcf2'],
+  ['Ozean', '#3ab8ff', '#5affd8', '#06121c', '#10243a', '#eaf7ff'],
+  ['Gold', '#f0c75a', '#fff1b8', '#0e0c08', '#1f1a10', '#fbf3dc'],
+  ['Violett', '#b07aff', '#ff7ad9', '#120a1e', '#22163a', '#f6eeff'],
+  ['Blutrot', '#e5383b', '#ff9e7a', '#120707', '#241010', '#fff0ee'],
+  ['Papier', '#2a6ae8', '#14b8a6', '#f4f3fb', '#ffffff', '#17142e'],
+  ['Rosé', '#e0508a', '#ff9a6a', '#fff4f7', '#ffffff', '#2a1420'],
+  ['Sonne', '#e3350d', '#ffcb05', '#f3f6fb', '#ffffff', '#1d2a3a']];
+const CC_VARS = ['--acc', '--accrgb', '--acc2', '--acc2rgb', '--grad', '--glow', '--h1grad', '--ontext', '--bg', '--panel', '--panel2', '--line', '--text', '--mute',
+  '--card', '--tile1', '--tile2', '--nav', '--chip', '--fgrgb', '--bgfx', '--stars', '--scheme'];
+function applyCustomColors(){
+  const H = document.documentElement, st = H.style;
+  CC_VARS.forEach(v => st.removeProperty(v));
+  const a = hexRgb(S.cfg.cAcc), a2 = hexRgb(S.cfg.cAcc2), b = hexRgb(S.cfg.cBg), p = hexRgb(S.cfg.cPanel), t = hexRgb(S.cfg.cText);
+  const W = [255, 255, 255], K = [0, 0, 0], X = rgbHex, Rr = c => c.map(Math.round).join(',');
+  let meta = '#0b0a1a';
+  if(a || a2){
+    const A = a || [111, 227, 255], A2 = a2 || mixRgb(A, W, .35), M = mixRgb(A, A2, .5);
+    st.setProperty('--acc', X(A)); st.setProperty('--accrgb', Rr(A)); st.setProperty('--acc2', X(A2)); st.setProperty('--acc2rgb', Rr(A2));
+    st.setProperty('--grad', `linear-gradient(120deg,${X(A)} 0%,${X(M)} 55%,${X(A2)} 100%)`);
+    st.setProperty('--h1grad', `linear-gradient(120deg,${X(mixRgb(A, W, .55))},${X(A2)})`);
+    st.setProperty('--glow', `0 0 18px rgba(${Rr(A)},.4)`);
+    st.setProperty('--ontext', lumRgb(M) > .45 ? '#14121f' : '#ffffff');
+  }
+  const base = b || p;
+  if(base){
+    const dark = lumRgb(base) < .35, T = dark ? W : K;
+    const BG = b || mixRgb(p, K, dark ? .35 : .04), P = p || mixRgb(BG, T, .06), TX = t || (dark ? [246, 245, 251] : [23, 20, 46]);
+    st.setProperty('--bg', X(BG)); st.setProperty('--panel', X(P)); st.setProperty('--panel2', X(mixRgb(P, T, .08)));
+    st.setProperty('--line', X(mixRgb(P, TX, .2))); st.setProperty('--text', X(TX)); st.setProperty('--mute', X(mixRgb(TX, P, .42)));
+    st.setProperty('--card', `rgba(${Rr(mixRgb(P, BG, .25))},.9)`);
+    st.setProperty('--tile1', X(mixRgb(P, T, .05))); st.setProperty('--tile2', X(mixRgb(P, BG, .5)));
+    st.setProperty('--nav', `rgba(${Rr(mixRgb(P, BG, .4))},.95)`); st.setProperty('--chip', `rgba(${Rr(mixRgb(P, T, .04))},.9)`);
+    st.setProperty('--fgrgb', dark ? '255,255,255' : '0,0,0'); st.setProperty('--scheme', dark ? 'dark' : 'light');
+    st.setProperty('--stars', dark ? '.35' : '0');
+    const A = a || [111, 227, 255];
+    st.setProperty('--bgfx', `radial-gradient(ellipse 120% 60% at 50% -10%,rgba(${Rr(A)},${dark ? .16 : .10}),transparent 60%)`);
+    if(!dark && (a || a2)){ const A1 = a || a2, A2 = a2 || a; st.setProperty('--h1grad', `linear-gradient(120deg,${X(mixRgb(A1, K, .25))},${X(mixRgb(A2, K, .3))})`); }
+    H.classList.toggle('light', !dark); meta = X(BG);
+  } else { H.classList.remove('light'); if(t){ st.setProperty('--text', X(t)); st.setProperty('--mute', X(mixRgb(t, K, .35))); } }
+  const m = document.querySelector('meta[name=theme-color]'); if(m) m.content = meta;
+}
+function openColorSettings(){
+  const cur = k => S.cfg[k] || '';
+  const cs = getComputedStyle(document.documentElement), cv = n => { const v = cs.getPropertyValue(n).trim(); return /^#[0-9a-f]{6}$/i.test(v) ? v : null; };
+  const defs = {cAcc:cv('--acc') || '#6fe3ff', cAcc2:cv('--acc2') || '#a78bff', cBg:cv('--bg') || '#0b0a1a', cPanel:cv('--panel') || '#17152e', cText:cv('--text') || '#f2f0ff'};
+  const L = {cAcc:['Akzentfarbe', 'Knöpfe, Markierungen'], cAcc2:['Zweite Akzentfarbe', 'Farbverlauf, Zahlen'], cBg:['Hintergrund', 'ganze Seite'], cPanel:['Kacheln & Fenster', 'Flächen, Listen, Felder'], cText:['Schrift', 'Texte']};
+  openSheet(`<h2 style="margin:0 0 6px">🎨 Farben</h2>
+    <p class="muted" style="font-size:13px;margin:0 0 8px">Wähle eine fertige Farbwelt oder stell jede Farbe einzeln ein. Leere Felder rechnet die App passend aus.</p>
+    <div class="cc-pals">${CC_PALETTES.map((pl, i) => `<button class="cc-pal${CC_KEYS.every((k, j) => cur(k) === pl[j + 1]) ? ' on' : ''}" data-i="${i}"><span style="background:${pl[3]}"><i style="background:${pl[4]}"></i><i style="background:linear-gradient(120deg,${pl[1]},${pl[2]})"></i></span><small>${pl[0]}</small></button>`).join('')}</div>
+    ${CC_KEYS.map(k => `<div class="cc-pick"><span><b>${L[k][0]}</b><br><small class="muted">${L[k][1]}</small></span><span style="display:flex;align-items:center;gap:8px">${cur(k) ? `<button class="btn cc-auto" data-k="${k}" style="min-width:0;padding:5px 9px;font-size:12px">Auto</button>` : '<small class="muted">Auto</small>'}<input type="color" data-k="${k}" value="${cur(k) || defs[k]}"></span></div>`).join('')}
+    <div id="cc-prev"><b>Vorschau</b> <span class="muted">so sehen Texte aus</span><div style="display:flex;gap:8px;margin-top:8px"><button class="btn pri" style="flex:1">Knopf</button><button class="btn" style="flex:1">Normal</button></div><input type="text" placeholder="Eingabefeld" style="width:100%;margin-top:8px"></div>
+    <button class="btn" id="cc-reset" style="width:100%;margin-top:8px">↺ Original-Farben (Multiversum)</button>
+    <button class="btn" id="cc-x" style="width:100%;margin-top:8px">Fertig</button>`);
+  const upd = re => { store('fm_cfg', S.cfg); applyCustomColors(); if(re) openColorSettings(); };
+  $$('#sheet input[type=color][data-k]').forEach(i => { i.oninput = () => { S.cfg[i.dataset.k] = i.value; upd(); }; i.onchange = () => upd(true); });
+  $$('#sheet .cc-auto').forEach(b => b.onclick = () => { S.cfg[b.dataset.k] = ''; upd(true); });
+  $$('#sheet .cc-pal').forEach(b => b.onclick = () => { const pl = CC_PALETTES[+b.dataset.i]; CC_KEYS.forEach((k, j) => S.cfg[k] = pl[j + 1]); haptic(); upd(true); toast('Farbwelt „' + pl[0] + '“'); });
+  $('#cc-reset').onclick = () => { CC_KEYS.forEach(k => S.cfg[k] = ''); upd(true); toast('Original-Farben wiederhergestellt'); };
+  $('#cc-x').onclick = closeSheet;
+}
+
 /* ===== Kategorien & eigene Farben ===== */
 const DEFAULT_CATS = [
   {id:'arbeit', name:'Arbeit', color:'#4fc3c7'}, {id:'familie', name:'Familie & Kinder', color:'#9c27b0'},
@@ -129,7 +201,8 @@ const saveCfg = () => { store('fm_cfg', S.cfg); applyColors(); scheduleReminders
 S.evDel = store('fm_evdel') || {};
 const markDel = (map, id) => { map[id] = Date.now(); const k = Object.keys(map); if(k.length > 3000) k.sort((a, b) => map[a] - map[b]).slice(0, k.length - 3000).forEach(x => delete map[x]); };
 const isShared = x => !x.vis || x.vis === 'both';
-function applyColors(){ document.documentElement.style.setProperty('--pa', S.cfg.colorA); document.documentElement.style.setProperty('--pb', S.cfg.colorB); }
+function applyColors(){
+  applyCustomColors(); document.documentElement.style.setProperty('--pa', S.cfg.colorA); document.documentElement.style.setProperty('--pb', S.cfg.colorB); }
 
 /* Datum-Helfer (immer lokale Zeit, Format JJJJ-MM-TT) */
 const pad2 = n => String(n).padStart(2, '0');
@@ -637,6 +710,10 @@ function openSettings(){
     <div class="sw" style="padding:8px 0"><span>Schulferien NRW anzeigen</span><button class="tog${S.cfg.showFer ? ' on' : ''}" id="s-fer"></button></div>
 
     </div></details>
+    <details class="grp" data-g="look"><summary><span class="gi"><span class="gdots"><i style="background:var(--acc)"></i><i style="background:var(--acc2)"></i><i style="background:var(--panel2)"></i><i style="background:var(--text)"></i></span></span><span class="gt">Design &amp; Farben</span><span class="gs" id="gs-look">${(CC_PALETTES.find(pl => CC_KEYS.every((k, j) => (S.cfg[k] || '') === pl[j + 1])) || [S.cfg.cAcc || S.cfg.cBg ? 'Eigene Farben' : 'Multiversum'])[0]}</span></summary><div class="gb">
+    <p class="muted" style="font-size:13px;margin:0 0 8px">Wie bei TCG Multiversum: fertige Farbwelten (auch hell) oder jede Farbe einzeln. Gilt nur für dieses Handy.</p>
+    <div class="btns" style="margin-top:0"><button class="btn pri" id="s-colors">🎨 Farben anpassen</button></div>
+    </div></details>
     <details class="grp" data-g="cats"><summary><span class="gi"><span class="gdots">${(S.cfg.cats || []).slice(0, 4).map(c => `<i style="background:${c.color}"></i>`).join('')}</span></span><span class="gt">Kategorien &amp; Farben</span><span class="gs">${(S.cfg.cats || []).length} Kategorien</span></summary><div class="gb" id="cat-box"></div></details>
     <details class="grp" data-g="imp"><summary><span class="gi">${ICON.imp}</span><span class="gt">Daten übernehmen</span><span class="gs">FamilyWall, Google</span></summary><div class="gb">
     <p class="muted" style="font-size:13px;margin:0 0 8px">Termine aus FamilyWall (iCal-Link) oder einer .ics-Datei übernehmen – ohne doppelte Einträge.</p>
@@ -668,6 +745,7 @@ function openSettings(){
   });
   $('#s-err').onclick = openErrReport;
   $('#s-import').onclick = openImport;
+  $('#s-colors').onclick = openColorSettings;
   renderCatBox();
   $('#s-not').onclick = async () => { S.cfg.notify = !S.cfg.notify; $('#s-not').classList.toggle('on', S.cfg.notify); if(S.cfg.notify) await askNotify(true); saveCfg(); renderNotifyInfo(); };
   $('#s-bk').onclick = () => writeBackup(true);

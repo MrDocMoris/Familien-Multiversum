@@ -120,9 +120,16 @@ async def main():
         await pg.click("nav button[data-v=cal]"); await pg.wait_for_timeout(200)
         await pg.click("#gear"); await pg.wait_for_timeout(400)
         check(await pg.locator("#sheet.on").count() == 1, "Einstellungen öffnen")
-        check(await pg.locator("#sheet details.grp").count() == 7, "Einstellungen in 7 Bereichen")
+        check(await pg.locator("#sheet details.grp").count() == 8, "Einstellungen in 8 Bereichen")
         await pg.locator("#sheet details.grp summary").nth(2).click(); await pg.wait_for_timeout(200)
         check(await pg.locator("#sheet details.grp[open]").count() == 1, "Immer nur ein Bereich offen")
+        await pg.click("#sheet details.grp[data-g=look] summary"); await pg.wait_for_timeout(200)
+        await pg.click("#s-colors"); await pg.wait_for_timeout(300)
+        await pg.click(".cc-pal[data-i='7']"); await pg.wait_for_timeout(300)
+        bg = await pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()")
+        check(bg == "#f4f3fb" and await pg.evaluate("document.documentElement.classList.contains('light')"), f"Farbwelt „Papier“ (hell) anwenden ({bg})")
+        await pg.click("#cc-reset"); await pg.wait_for_timeout(200)
+        check(await pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()") == "#0b0a1a", "Original-Farben wiederherstellen")
         await pg.evaluate("closeSheet()")
 
         # Import aus FamilyWall / iCal

@@ -1,7 +1,7 @@
 {
-  "build": 23,
-  "version": "1.23",
-  "size": 4232783,
-  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/dev-1.23/Familien-Multiversum.apk",
-  "notes": "Fenster (Bearbeiten usw.) lassen sich am Griff nach unten wegwischen"
+  "build": 24,
+  "version": "1.24",
+  "size": 4235143,
+  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/dev-1.24/Familien-Multiversum.apk",
+  "notes": "Für mich ausblenden (pro Person, wieder einblendbar) + DEV-Testliste zum Abhaken"
 }

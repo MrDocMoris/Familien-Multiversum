@@ -80,6 +80,16 @@ async def main():
         check(await pg.evaluate("S.events.some(e => e.type === 'bday' && e.star)"), "Geburtstag mit Countdown anlegen")
         check(await pg.locator("#cdowns .cd").count() >= 1, "Countdown auf der Startseite")
 
+        # Geburtstag ohne Jahr: nur Tag + Monat
+        await pg.click("#fab"); await pg.wait_for_timeout(300)
+        await pg.click("#e-type button[data-k=bday]"); await pg.fill("#e-title", "Nachbarin")
+        await pg.click("#e-year"); await pg.wait_for_timeout(150)
+        check(await pg.locator("#e-dmrow").is_visible() and not await pg.locator("#e-date").is_visible(), "Jahr weglassen: Tag- und Monatsauswahl statt Kalenderfeld")
+        await pg.select_option("#e-dd", "17"); await pg.select_option("#e-mm", "08"); await pg.click("#e-save"); await pg.wait_for_timeout(300)
+        ok = await pg.evaluate("(() => { const e = S.events.find(x => x.title === 'Nachbarin'); return e && e.noYear && e.date.slice(5) === '08-17' && occursOn(e, (new Date().getFullYear() + 1) + '-08-17') && ageOn(e, '2030-08-17') === null; })()")
+        check(ok, "Geburtstag ohne Jahr: jedes Jahr am 17. August, ohne Alter")
+        await pg.evaluate("S.events = S.events.filter(e => e.title !== 'Nachbarin'); saveEvents(); renderAll()")
+
         # Urlaub (für alle sichtbar, im Kalender hinterlegt)
         await pg.click("#fab"); await pg.wait_for_timeout(300)
         await pg.click("#e-type button[data-k=vac]"); await pg.wait_for_timeout(100)
@@ -164,6 +174,51 @@ async def main():
         for v in ["lists", "meals", "more", "cal"]:
             await pg.click(f"nav button[data-v={v}]"); await pg.wait_for_timeout(200)
         await pg.evaluate("select(addDays(todayStr(), 40))"); await pg.wait_for_timeout(200)
+
+        # Für mich ausblenden / wieder einblenden
+        await pg.evaluate("""() => { S.cfg.me = 'a'; S.events.push({id:'hid1', type:'event', title:'Tattoo', date:todayStr(), allDay:true, who:'b', vis:'both', repeat:'none'}); saveEvents(); renderAll(); }""")
+        await pg.evaluate("editEvent('hid1')"); await pg.wait_for_timeout(300)
+        await pg.click("#e-hide"); await pg.wait_for_timeout(300)
+        check(await pg.evaluate("!eventsOn(todayStr()).some(e => e.id === 'hid1')"), "Termin für mich ausgeblendet")
+        check(await pg.evaluate("S.cfg.me = 'b'; const r = eventsOn(todayStr()).some(e => e.id === 'hid1'); S.cfg.me = 'a'; r"), "Ausgeblendeter Termin bleibt für den anderen sichtbar")
+        await pg.evaluate("openSettings()"); await pg.wait_for_timeout(300)
+        await pg.click('details.grp[data-g=pers] summary'); await pg.wait_for_timeout(200)
+        await pg.click("#s-showhid"); await pg.wait_for_timeout(200)
+        check(await pg.evaluate("eventsOn(todayStr()).some(e => e.id === 'hid1')"), "„Ausgeblendete anzeigen“ zeigt ihn wieder")
+        await pg.click("#s-showhid"); await pg.click("[data-unhide=hid1]"); await pg.wait_for_timeout(200)
+        check(await pg.evaluate("!S.cfg.showHidden && eventsOn(todayStr()).some(e => e.id === 'hid1') && !S.events.find(e => e.id === 'hid1').hide"), "Einzeln wieder einblenden")
+        await pg.evaluate("closeSheet(); S.events = S.events.filter(e => e.id !== 'hid1'); saveEvents(); renderAll()")
+
+        # Termin für die Frau: „Nur …“ – ich sehe ihn danach nicht mehr
+        await pg.evaluate("S.cfg.showHidden = false; select(todayStr()); editEvent()"); await pg.wait_for_timeout(300)
+        check(not await pg.locator("#e-dmrow").is_visible(), "Normaler Termin: keine Tag/Monat-Auswahl")
+        await pg.fill("#e-title", "Tattoo Frau"); await pg.click("#e-vis button[data-k=other]")
+        check(await pg.evaluate("document.querySelector('#e-who button.on').dataset.k === 'b'"), "„Nur Frau“ setzt sie als Person")
+        await pg.click("#e-save"); await pg.wait_for_timeout(300)
+        check(await pg.evaluate("const e = S.events.find(x => x.title === 'Tattoo Frau'); e && e.vis === 'both' && e.hide.includes('a') && !eventsOn(e.date).includes(e)"), "Termin für die Frau: für mich unsichtbar")
+        check(await pg.evaluate("S.cfg.me = 'b'; const r = eventsOn(todayStr()).some(e => e.title === 'Tattoo Frau'); S.cfg.me = 'a'; r"), "… und für die Frau sichtbar")
+        await pg.evaluate("S.cfg.showHidden = true; editEvent(S.events.find(x => x.title === 'Tattoo Frau').id)"); await pg.wait_for_timeout(300)
+        await pg.click("#e-vis button[data-k=both]"); await pg.click("#e-save"); await pg.wait_for_timeout(300)
+        check(await pg.evaluate("S.cfg.showHidden = false; const e = S.events.find(x => x.title === 'Tattoo Frau'); !e.hide && eventsOn(e.date).includes(e)"), "Nachträglich zurück auf „Wir beide“")
+        await pg.evaluate("S.events = S.events.filter(e => e.title !== 'Tattoo Frau'); saveEvents(); renderAll()")
+
+        # Testliste
+        await pg.evaluate("openTestList()"); await pg.wait_for_timeout(300)
+        await pg.click("#sheet [data-ok]"); await pg.wait_for_timeout(200)
+        check(await pg.evaluate("testDone() === 1 && testReport().includes('✓')"), "Testliste: abhaken und Bericht")
+        await pg.evaluate("localStorage.removeItem('fm_testliste'); S.testl = {}; closeSheet()")
+
+        # Fenster nach unten wegwischen (Touch simulieren)
+        swipe = """async (dist) => {
+          openSheet('<div style="height:900px">x</div>'); await new Promise(r => setTimeout(r, 300));
+          const sh = document.querySelector('#sheet'), r = sh.getBoundingClientRect(), x = 200, y = r.top + 10;
+          const mk = (type, yy) => { const t = new Touch({identifier: 1, target: sh, clientX: x, clientY: yy});
+            sh.dispatchEvent(new TouchEvent(type, {touches: type === 'touchend' ? [] : [t], changedTouches: [t], bubbles: true, cancelable: true})); };
+          mk('touchstart', y); for(let i = 1; i <= 10; i++){ mk('touchmove', y + dist * i / 10); await new Promise(r => setTimeout(r, 30)); }
+          mk('touchend', y + dist); await new Promise(r => setTimeout(r, 350));
+          return sh.classList.contains('on'); }"""
+        check(await pg.evaluate(swipe, 40) is True, "Fenster bleibt bei kurzem Ziehen offen")
+        check(await pg.evaluate(swipe, 250) is False, "Fenster lässt sich nach unten wegwischen")
 
         await pg.evaluate("reportError('Testfehler', 'stack')"); await pg.wait_for_timeout(400)
         check(await pg.locator("#errbar.on").count() == 1 and await pg.evaluate("errList().length") == 1, "Fehler-Melder zeigt Hinweis und merkt den Fehler")

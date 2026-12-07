@@ -11,6 +11,40 @@ let toastT; function toast(msg){ const t = $('#toast'); t.textContent = msg; t.c
 function openSheet(html){ $('#sheet').innerHTML = '<div class="grab"></div>' + html; $('#sheet').classList.add('on'); $('#scrim').classList.add('on'); $('#sheet').scrollTop = 0; }
 function closeSheet(){ $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on'); }
 $('#scrim').onclick = closeSheet;
+// Fenster nach unten wegwischen (am Griff oder wenn ganz oben gescrollt)
+(function(){
+  const sh = $('#sheet'); let y0 = null, x0 = 0, dy = 0, t0 = 0, drag = false, fromGrab = false;
+  sh.addEventListener('touchstart', e => {
+    if(!sh.classList.contains('on') || e.touches.length !== 1) return;
+    const t = e.touches[0], top = sh.getBoundingClientRect().top;
+    fromGrab = t.clientY - top < 44;
+    if(!fromGrab && sh.scrollTop > 0) return;
+    if(!fromGrab && e.target.closest('input[type=range],input[type=color],textarea')) return;
+    y0 = t.clientY; x0 = t.clientX; dy = 0; t0 = Date.now(); drag = false;
+  }, {passive:true});
+  sh.addEventListener('touchmove', e => {
+    if(y0 === null) return;
+    const t = e.touches[0], d = t.clientY - y0;
+    if(!drag){
+      if(Math.abs(t.clientX - x0) > Math.abs(d) && Math.abs(t.clientX - x0) > 8){ y0 = null; return; }
+      if(d < 6){ if(d < -6 && !fromGrab) y0 = null; return; }
+      if(!fromGrab && sh.scrollTop > 0){ y0 = null; return; }
+      drag = true; sh.style.transition = 'none';
+      if(document.activeElement && sh.contains(document.activeElement)) document.activeElement.blur();
+    }
+    dy = Math.max(0, d); sh.style.transform = 'translateY(' + dy + 'px)';
+    $('#scrim').style.opacity = String(Math.max(.2, 1 - dy / (sh.offsetHeight || 1)));
+    if(e.cancelable) e.preventDefault();
+  }, {passive:false});
+  const end = () => {
+    if(y0 === null) return; y0 = null; if(!drag) return; drag = false;
+    const fast = dy > 40 && dy / Math.max(1, Date.now() - t0) > .6;
+    sh.style.transition = ''; $('#scrim').style.opacity = '';
+    if(dy > Math.min(140, sh.offsetHeight * .3) || fast){ sh.style.transform = ''; haptic(); closeSheet(); }
+    else sh.style.transform = '';
+  };
+  sh.addEventListener('touchend', end); sh.addEventListener('touchcancel', end);
+})();
 
 
 /* ===== Eigene Symbole (statt Emojis – sehen auf jedem Handy gleich aus) ===== */
@@ -245,7 +279,14 @@ function startsOn(ev, ds){
 }
 const sortEv = (a, b) => (b.allDay - a.allDay) || (a.start || '').localeCompare(b.start || '') || a.title.localeCompare(b.title);
 // Sichtbarkeit: 'both' = beide, 'a'/'b' = nur diese Person (auf ihrem Handy)
-const visible = e => !e.vis || e.vis === 'both' || e.vis === S.cfg.me;
+const hiddenForMe = e => Array.isArray(e.hide) && e.hide.includes(S.cfg.me === 'b' ? 'b' : 'a');
+const visible = e => (!e.vis || e.vis === 'both' || e.vis === S.cfg.me) && (S.cfg.showHidden || !hiddenForMe(e));
+function setHidden(e, on){
+  const k = S.cfg.me === 'b' ? 'b' : 'a', h = (Array.isArray(e.hide) ? e.hide : []).filter(x => x !== k);
+  if(on) h.push(k);
+  if(h.length) e.hide = h; else delete e.hide;
+  e.changed = Date.now() + 1; saveEvents(); renderAll();
+}
 const meName = () => S.cfg.me === 'b' ? S.cfg.nameB : S.cfg.nameA;
 const eventsOn = ds => S.events.filter(e => visible(e) && occursOn(e, ds)).sort(sortEv);
 const BDAY_COLOR = 'linear-gradient(180deg,#ffd23f,#ff8a3d)', ANNIV_COLOR = 'linear-gradient(180deg,#ff8ad8,#d6336c)';
@@ -440,7 +481,7 @@ function renderMonth(){
 }
 
 function evRow(e, ds, showDate){
-  const lock = e.vis && e.vis !== 'both' ? (e.vis === S.cfg.me ? '🔒 nur für dich' : '🔒 nur ' + (e.vis === 'b' ? S.cfg.nameB : S.cfg.nameA)) : '';
+  const lock = (e.vis && e.vis !== 'both' ? (e.vis === S.cfg.me ? '🔒 nur für dich' : '🔒 nur ' + (e.vis === 'b' ? S.cfg.nameB : S.cfg.nameA)) : '') + (hiddenForMe(e) ? (e.vis && e.vis !== 'both' ? ' · ' : '') + '🙈 für dich ausgeblendet' : '');
   const star = e.star ? '⭐ Countdown' : '';
   if(YEARLY(e.type)){
     const age = ageOn(e, ds), bd = e.type === 'bday';
@@ -520,7 +561,8 @@ function editEvent(id){
   const ex = id ? S.events.find(e => e.id === id) : null;
   const now = new Date(), h = Math.min(now.getHours() + 1, 22);
   const f = ex ? {type:'event', vis:'both', ...ex} : {type:'event', vis:'both', title:'', date:S.sel, allDay:false, start:`${pad2(h)}:00`, end:`${pad2(h + 1)}:00`, who:'both', repeat:'none', note:''};
-  const meKey = S.cfg.me === 'b' ? 'b' : 'a';
+  const meKey = S.cfg.me === 'b' ? 'b' : 'a', otherKey = meKey === 'a' ? 'b' : 'a', otherName = otherKey === 'b' ? S.cfg.nameB : S.cfg.nameA;
+  f._hideMe = !!(ex && isShared(ex) && hiddenForMe(ex));
   openSheet(`
     <h2 id="e-h">${ex ? 'Bearbeiten' : 'Neu'}</h2>
     <div class="seg seg4" id="e-type"><button data-k="event" class="${!YEARLY(f.type) && f.type !== 'vac' ? 'on' : ''}">${ICON.calendar} Termin</button><button data-k="vac" class="${f.type === 'vac' ? 'on' : ''}">${ICON.sun} Urlaub</button><button data-k="bday" class="${f.type === 'bday' ? 'on' : ''}">${ICON.cake} Geburtstag</button><button data-k="anniv" class="${f.type === 'anniv' ? 'on' : ''}">${ICON.heart} Jahrestag</button></div>
@@ -529,9 +571,13 @@ function editEvent(id){
     <div class="chips" id="e-cat"></div>
     <div id="e-catnew" class="catpanel" hidden></div>
     <div id="e-catmgr" class="catpanel" hidden></div>
-    <div class="two"><div style="flex:1.2"><label class="f" id="e-dl">Datum</label><input type="date" id="e-date" value="${esc(f.date)}"></div>
+    <div class="two" id="e-daterow"><div style="flex:1.2"><label class="f" id="e-dl">Datum</label><input type="date" id="e-date" value="${esc(f.date)}"></div>
       <div class="ev-only"><label class="f" id="e-edl">Bis (mehrtägig)</label><input type="date" id="e-enddate" value="${esc(f.endDate || '')}"></div></div>
-    <div class="sw bd-only"><span id="e-yl">Geburtsjahr bekannt<br><small class="muted">dann zeigt die App das Alter an</small></span><button class="tog${f.noYear ? '' : ' on'}" id="e-year" aria-label="Geburtsjahr bekannt"></button></div>
+    <div class="two" id="e-dmrow" hidden>
+      <div><label class="f" id="e-dml">Tag</label><select id="e-dd">${[...Array(31)].map((_, i) => `<option value="${pad2(i + 1)}"${+f.date.slice(8, 10) === i + 1 ? ' selected' : ''}>${i + 1}.</option>`).join('')}</select></div>
+      <div style="flex:1.6"><label class="f">Monat</label><select id="e-mm">${MONTHS.map((n, i) => `<option value="${pad2(i + 1)}"${+f.date.slice(5, 7) === i + 1 ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
+    </div>
+    <div class="sw bd-only"><span id="e-yl">Jahr weglassen<br><small class="muted">wenn du das Geburtsjahr nicht weißt – dann nur Tag und Monat</small></span><button class="tog${f.noYear ? ' on' : ''}" id="e-year" aria-label="Jahr weglassen"></button></div>
     <div class="ev-only"><div class="nv"><div class="sw"><span>Ganztägig</span><button class="tog${f.allDay ? ' on' : ''}" id="e-all" aria-label="Ganztägig"></button></div>
     <div class="two" id="e-times" style="${f.allDay ? 'display:none' : ''}">
       <div><label class="f">Von</label><input type="time" id="e-start" value="${esc(f.start || '')}"></div>
@@ -545,11 +591,13 @@ function editEvent(id){
     <label class="f">Erinnerung</label>
     <div class="seg" id="e-rem"></div>
     <div class="nv"><label class="f">Wer sieht das?</label>
-    <div class="seg" id="e-vis"><button data-k="both" class="${f.vis === 'both' ? 'on' : ''}">${ICON.users} Wir beide</button><button data-k="${meKey}" class="${f.vis !== 'both' ? 'on' : ''}">${ICON.lock} Nur für mich</button></div></div>
+    <div class="seg" id="e-vis"><button data-k="both" class="${f.vis === 'both' && !f._hideMe ? 'on' : ''}">${ICON.users} Wir beide</button><button data-k="${meKey}" class="${f.vis !== 'both' ? 'on' : ''}">${ICON.lock} Nur ich</button><button data-k="other" class="${f.vis === 'both' && f._hideMe ? 'on' : ''}">🙈 Nur ${esc(otherName)}</button></div>
+    <p class="muted" id="e-vishint" style="font-size:12px;margin:6px 2px 0"${f._hideMe ? '' : ' hidden'}>Du siehst den Eintrag danach nicht mehr – ${esc(otherName)} schon. Zurückholen: Einstellungen → Personen.</p></div>
     <p class="muted vac-only" style="font-size:12px;margin:10px 0 0">${ICON.users} Urlaub sehen immer alle – im Kalender farbig hinterlegt.</p>
     <div class="sw"><span>⭐ Countdown auf der Startseite<br><small class="muted">„Noch 12 Tage bis …“</small></span><button class="tog${f.star ? ' on' : ''}" id="e-star" aria-label="Countdown"></button></div>
     <label class="f">Notiz</label><textarea id="e-note" maxlength="500" placeholder="optional">${esc(f.note || '')}</textarea>
     <div class="btns"><button class="btn pri" id="e-save">Speichern</button><button class="btn" id="e-cancel">Abbrechen</button></div>
+    ${ex && isShared(ex) ? `<div class="btns" style="margin-top:8px"><button class="btn" id="e-hide">${hiddenForMe(ex) ? '👁 Für mich wieder einblenden' : '🙈 Für mich ausblenden'}</button></div><p class="muted" style="font-size:12px;margin:4px 2px 0">${hiddenForMe(ex) ? 'Du siehst den Eintrag gerade nur, weil „Ausgeblendete anzeigen“ an ist.' : `Nur du siehst ihn dann nicht mehr – ${esc(S.cfg.me === 'b' ? S.cfg.nameA : S.cfg.nameB)} weiterhin. Zurückholen: Einstellungen → Personen.`}</p>` : ''}
     ${ex ? `<div class="btns" style="margin-top:8px"><button class="btn del" id="e-del">Löschen</button></div>` : ''}`);
   let applyType = () => {
     const yr = YEARLY(f.type), an = f.type === 'anniv', bd = f.type === 'bday', vac = f.type === 'vac';
@@ -564,7 +612,9 @@ function editEvent(id){
     $('#e-dl').textContent = bd ? (f.noYear ? 'Geburtstag (Jahr egal)' : 'Geburtsdatum') : an ? (f.noYear ? 'Datum (Jahr egal)' : 'Datum (das erste Mal)') : vac ? 'Erster Urlaubstag' : 'Datum';
     $('#e-edl').textContent = vac ? 'Letzter Urlaubstag' : 'Bis (mehrtägig)';
     $('#e-wl').textContent = vac ? 'Wer hat Urlaub?' : 'Für wen?';
-    $('#e-yl').innerHTML = an ? 'Jahr bekannt<br><small class="muted">dann zählt die App mit, z. B. „5. Hochzeitstag“</small>' : 'Geburtsjahr bekannt<br><small class="muted">dann zeigt die App das Alter an</small>';
+    $('#e-yl').innerHTML = an ? 'Jahr weglassen<br><small class="muted">mit Jahr zählt die App mit, z. B. „5. Hochzeitstag“</small>' : 'Jahr weglassen<br><small class="muted">wenn du das Geburtsjahr nicht weißt – dann nur Tag und Monat</small>';
+    const dm = yr && f.noYear; $('#e-dmrow').hidden = !dm; $('#e-daterow').style.display = dm ? 'none' : '';
+    if(dm){ $('#e-dml').textContent = bd ? 'Geburtstag: Tag' : 'Tag'; }
     if(ex) $('#e-del').textContent = yr ? word + ' löschen' : (f.repeat && f.repeat !== 'none' ? 'Ganze Serie löschen' : 'Termin löschen');
   };
   const drawRem = () => {
@@ -609,8 +659,17 @@ function editEvent(id){
   };
   drawCats();
   $('#e-star').onclick = () => { f.star = !f.star; $('#e-star').classList.toggle('on', f.star); };
-  $$('#e-vis button').forEach(b => b.onclick = () => { f.vis = b.dataset.k; $$('#e-vis button').forEach(x => x.classList.toggle('on', x === b)); });
-  $('#e-year').onclick = () => { f.noYear = !f.noYear; $('#e-year').classList.toggle('on', !f.noYear); applyType(); };
+  $$('#e-vis button').forEach(b => b.onclick = () => {
+    const k = b.dataset.k; f._hideMe = k === 'other'; f.vis = f._hideMe ? 'both' : k;
+    $$('#e-vis button').forEach(x => x.classList.toggle('on', x === b)); $('#e-vishint').hidden = !f._hideMe;
+    if(f._hideMe && f.who !== otherKey && !YEARLY(f.type)){ f.who = otherKey; $$('#e-who button').forEach(x => x.classList.toggle('on', x.dataset.k === otherKey)); }
+  });
+  $('#e-year').onclick = () => {
+    // Datum zwischen Kalenderfeld und Tag/Monat-Auswahl mitnehmen
+    if(!f.noYear){ const v = $('#e-date').value; if(v){ $('#e-dd').value = v.slice(8, 10); $('#e-mm').value = v.slice(5, 7); } }
+    else { const v = $('#e-date').value || todayStr(); $('#e-date').value = `${v.slice(0, 4)}-${$('#e-mm').value}-${$('#e-dd').value}`; }
+    f.noYear = !f.noYear; $('#e-year').classList.toggle('on', f.noYear); applyType(); haptic();
+  };
   if(!ex) setTimeout(() => $('#e-title').focus(), 260);
   $('#e-all').onclick = () => { f.allDay = !f.allDay; $('#e-all').classList.toggle('on', f.allDay); $('#e-times').style.display = f.allDay ? 'none' : ''; drawRem(); };
   $$('#e-who button').forEach(b => b.onclick = () => { f.who = b.dataset.k; $$('#e-who button').forEach(x => x.classList.toggle('on', x === b)); });
@@ -628,6 +687,11 @@ function editEvent(id){
   $('#e-cancel').onclick = closeSheet;
   $('#e-save').onclick = () => {
     f.title = $('#e-title').value.trim(); f.date = $('#e-date').value; f.note = $('#e-note').value.trim();
+    if(YEARLY(f.type) && f.noYear){ // nur Tag + Monat: passendes Jahr wählen (29. Februar → letztes Schaltjahr)
+      const dd = +$('#e-dd').value, mm = +$('#e-mm').value; let y = new Date().getFullYear();
+      if(new Date(y, mm - 1, dd).getMonth() !== mm - 1){ if(mm === 2 && dd === 29){ while(new Date(y, 1, 29).getMonth() !== 1) y--; } else { toast(`Den ${dd}. ${MONTHS[mm - 1]} gibt es nicht`); return; } }
+      f.date = `${y}-${pad2(mm)}-${pad2(dd)}`;
+    }
     f.endDate = YEARLY(f.type) ? '' : $('#e-enddate').value;
     if(f.endDate && f.endDate < f.date){ toast('Das Enddatum liegt vor dem Beginn'); return; }
     if(f.endDate === f.date) f.endDate = '';
@@ -637,19 +701,22 @@ function editEvent(id){
     if(!f.date){ toast('Bitte ein Datum wählen'); return; }
     if(YEARLY(f.type)){
       f.allDay = true; f.repeat = 'yearly'; f.who = 'both';
-      if(f.noYear){ const d = parse(f.date), cy = new Date().getFullYear(); // ohne Jahr: ab diesem Jahr jährlich
+      if(f.noYear && !(f.date.slice(5) === '02-29')){ const d = parse(f.date), cy = new Date().getFullYear(); // ohne Jahr: ab diesem Jahr jährlich
         let ds = ymd(new Date(cy, d.getMonth(), d.getDate())); if(ds > todayStr()) ds = ymd(new Date(cy - 1, d.getMonth(), d.getDate())); f.date = ds; }
     } else { delete f.noYear; }
     if(!f.allDay && !f.start){ toast('Bitte eine Uhrzeit wählen oder „Ganztägig“'); return; }
     if(!f.allDay && !f.endDate && f.end && f.end < f.start){ toast('Das Ende liegt vor dem Beginn'); return; }
     if(f.allDay){ f.start = ''; f.end = ''; }
     f.remind = normRemind(f);
-    if(ex){ if(isShared(ex) && !isShared(f)) markDel(S.evDel, ex.id); Object.assign(ex, f, {changed:Date.now() + 1}); }
+    { const hideMe = f.vis === 'both' && f.type !== 'vac' && f._hideMe, h = (Array.isArray(f.hide) ? f.hide : []).filter(x => x !== meKey);
+      if(hideMe) h.push(meKey); if(h.length) f.hide = h; else delete f.hide; delete f._hideMe; }
+    if(ex){ if(isShared(ex) && !isShared(f)) markDel(S.evDel, ex.id); Object.assign(ex, f, {changed:Date.now() + 1}); if(!f.hide) delete ex.hide; }
     else S.events.push({...f, id:Date.now().toString(36) + Math.random().toString(36).slice(2, 7), created:Date.now()});
     saveEvents(); closeSheet(); if(!YEARLY(f.type)) select(f.date); renderAll();
     const em = f.type === 'bday' ? '🎂 ' : f.type === 'anniv' ? '💍 ' : f.type === 'vac' ? '🌴 ' : '';
-    toast(em + (f.vis !== 'both' ? 'Gespeichert – nur für dich sichtbar' : ex ? 'Gespeichert' : f.type === 'event' ? 'Termin angelegt' : f.type === 'vac' ? 'Urlaub eingetragen – sehen alle' : 'Gespeichert'));
+    toast(em + (f.vis !== 'both' ? 'Gespeichert – nur für dich sichtbar' : (f.hide || []).includes(meKey) ? `Gespeichert – nur ${otherName} sieht es` : ex ? 'Gespeichert' : f.type === 'event' ? 'Termin angelegt' : f.type === 'vac' ? 'Urlaub eingetragen – sehen alle' : 'Gespeichert'));
   };
+  if($('#e-hide')) $('#e-hide').onclick = () => { const on = !hiddenForMe(ex); setHidden(ex, on); haptic(); closeSheet(); toast(on ? '🙈 Für dich ausgeblendet' : '👁 Wieder eingeblendet'); };
   if(ex) $('#e-del').onclick = () => {
     const b = $('#e-del');
     if(!b.dataset.sure){ b.dataset.sure = '1'; b.textContent = 'Wirklich löschen?'; return; }
@@ -691,6 +758,13 @@ function renderSettingsStatus(){
   const t = store('fm_lastbk'); set('gs-bk', t ? 'gesichert ' + agoTxt(t) : '');
   set('gs-app', `Version 1.${APP_BUILD || '–'}${APP_DEV ? ' · DEV' : ''}`);
 }
+function renderHidList(){
+  const box = $('#s-hidlist'); if(!box) return;
+  const hid = S.events.filter(hiddenForMe).sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+  box.innerHTML = hid.length ? hid.map(e => `<div class="set-row" style="align-items:center"><span style="flex:1;min-width:0">${esc(e.title || 'Ohne Titel')}<br><small class="muted">${esc(YEARLY(e.type) ? (e.type === 'bday' ? 'Geburtstag ' : 'Jahrestag ') + fmtShort(e.date) : fmtShort(e.date))}</small></span><button class="btn" data-unhide="${esc(e.id)}" style="flex:none;min-width:0;padding:7px 12px">Einblenden</button></div>`).join('')
+    : '<p class="muted" style="font-size:12px;margin:2px 0 0">Nichts ausgeblendet. Öffne einen gemeinsamen Eintrag und tippe „Für mich ausblenden“.</p>';
+  $$('#s-hidlist [data-unhide]').forEach(b => b.onclick = () => { const e = S.events.find(x => x.id === b.dataset.unhide); if(e){ setHidden(e, false); haptic(); toast('👁 Wieder eingeblendet'); renderHidList(); } });
+}
 function openSettings(){
   openSheet(`
     <h2>Einstellungen</h2>
@@ -700,6 +774,9 @@ function openSettings(){
     <label class="f" style="margin-top:12px">Wem gehört dieses Handy?</label>
     <div class="seg" id="s-me"><button data-k="a" class="${S.cfg.me !== 'b' ? 'on' : ''}">${esc(S.cfg.nameA)}</button><button data-k="b" class="${S.cfg.me === 'b' ? 'on' : ''}">${esc(S.cfg.nameB)}</button></div>
     <p class="muted" style="font-size:12px;margin:6px 0 0">Einträge mit „🔒 Nur …“ sieht nur diese Person.</p>
+    <label class="f" style="margin-top:14px">🙈 Für mich ausgeblendet</label>
+    <div class="sw" style="padding:4px 0"><span>Ausgeblendete trotzdem anzeigen<br><small class="muted">z. B. wenn aus Versehen etwas weg ist</small></span><button class="tog${S.cfg.showHidden ? ' on' : ''}" id="s-showhid"></button></div>
+    <div id="s-hidlist"></div>
 
     </div></details>
     <details class="grp" data-g="sync"><summary><span class="gi">${ICON.sync}</span><span class="gt">Gemeinsamer Speicher</span><span class="gs" id="gs-sync"></span></summary><div class="gb">
@@ -734,10 +811,12 @@ function openSettings(){
     <div class="set-row"><span id="upd-info">Version</span><button class="btn" id="upd-check" style="flex:none;min-width:0;padding:7px 12px">Nach Updates suchen</button></div>
     <div class="set-row"><span>Termine gespeichert</span><b>${S.events.length}</b></div>
     <div class="set-row"><span>Listen / Einträge</span><b>${S.lists.length} / ${S.lists.reduce((n, l) => n + l.items.length, 0)}</b></div>
+    ${APP_DEV ? `<div class="set-row"><span>🧪 Testliste (DEV)<br><small class="muted">${testDone()}/${TESTLISTE.length} neue Funktionen abgehakt</small></span><button class="btn pri" id="s-testl" style="flex:none;min-width:0;padding:7px 12px">Öffnen</button></div>` : ''}
     <div class="set-row"><span>Fehlerberichte<br><small class="muted">${errList().length ? errList().length + ' gespeichert' : 'keine – alles gut'}</small></span><button class="btn" id="s-err" style="flex:none;min-width:0;padding:7px 12px">Anzeigen</button></div>
 
     </div></details>
     <div class="btns"><button class="btn pri" id="s-ok">Fertig</button></div>`);
+  if($('#s-testl')) $('#s-testl').onclick = openTestList;
   renderUpdateInfo(); renderBackupInfo(); renderNotifyInfo(); renderSyncInfo(); renderSettingsStatus();
   // Immer nur ein Bereich offen; der zuletzt geöffnete bleibt gemerkt
   const lastG = store('fm_setgrp');
@@ -754,7 +833,9 @@ function openSettings(){
   $('#s-load').onclick = () => $('#bk-file').click();
   const upd = () => { const old = [S.cfg.nameA, S.cfg.nameB, S.cfg.colorA, S.cfg.colorB].join('|'); S.cfg.nameA = $('#s-na').value.trim() || 'Ich'; S.cfg.nameB = $('#s-nb').value.trim() || 'Partner'; S.cfg.colorA = $('#s-ca').value; S.cfg.colorB = $('#s-cb').value; if(old !== [S.cfg.nameA, S.cfg.nameB, S.cfg.colorA, S.cfg.colorB].join('|')) S.cfg.changed = Date.now(); saveCfg(); renderAll(); };
   ['#s-na', '#s-nb', '#s-ca', '#s-cb'].forEach(s => $(s).onchange = upd);
-  $$('#s-me button').forEach(b => b.onclick = () => { S.cfg.me = b.dataset.k; $$('#s-me button').forEach(x => x.classList.toggle('on', x === b)); saveCfg(); renderAll(); });
+  $$('#s-me button').forEach(b => b.onclick = () => { S.cfg.me = b.dataset.k; $$('#s-me button').forEach(x => x.classList.toggle('on', x === b)); saveCfg(); renderAll(); renderHidList(); });
+  $('#s-showhid').onclick = () => { S.cfg.showHidden = !S.cfg.showHidden; $('#s-showhid').classList.toggle('on', !!S.cfg.showHidden); saveCfg(); renderAll(); haptic(); };
+  renderHidList();
   $('#s-hol').onclick = () => { S.cfg.showHol = !S.cfg.showHol; $('#s-hol').classList.toggle('on', S.cfg.showHol); saveCfg(); renderAll(); };
   $('#s-fer').onclick = () => { S.cfg.showFer = !S.cfg.showFer; $('#s-fer').classList.toggle('on', S.cfg.showFer); saveCfg(); renderAll(); };
   $('#upd-check').onclick = () => { if(S.update) showUpdateSheet(); else checkUpdate(true); };
@@ -1034,10 +1115,11 @@ function renderHints(){
     const d = dogDue(it); if(!d) return; const n = Math.round((parse(d) - parse(t)) / 864e5);
     if(n <= 7) out.push(`<button class="hint ${n < 0 ? 'bad' : 'warn'}" data-go="dog">${ICON.paw} <span><b>${esc(it.name)}</b> ${n < 0 ? `ist seit ${-n} Tag${n === -1 ? '' : 'en'} fällig` : n === 0 ? 'ist heute fällig' : `in ${n} Tag${n === 1 ? '' : 'en'} fällig`}</span></button>`);
   });
+  if(APP_DEV && TESTLISTE.length){ const d = testDone(); if(d < TESTLISTE.length) out.unshift(`<button class="hint" data-go="testl">🧪 <span><b>Testliste</b> · ${d}/${TESTLISTE.length} neue Funktionen getestet</span></button>`); }
   if(!S.events.length) out.push(`<button class="hint" data-go="import">${ICON.imp} <span><b>Von FamilyWall umsteigen?</b> Termine mit einem Tipp übernehmen</span></button>`);
   $('#hints').innerHTML = out.join('');
   $('#hints').style.display = out.length ? '' : 'none';
-  $$('#hints .hint').forEach(b => b.onclick = () => b.dataset.vd ? select(b.dataset.vd) : b.dataset.go === 'import' ? openImport() : openSub(b.dataset.go));
+  $$('#hints .hint').forEach(b => b.onclick = () => b.dataset.vd ? select(b.dataset.vd) : b.dataset.go === 'import' ? openImport() : b.dataset.go === 'testl' ? openTestList() : openSub(b.dataset.go));
   const nm = dogItems().filter(it => { const d = dogDue(it); return d && d <= t; }).length;
   $('#b-more').textContent = nm || '';
 }
@@ -1896,6 +1978,45 @@ async function refreshEverything(){
   });
 })();
 
+
+/* ===== DEV-Testliste: neue Funktionen abhaken (wie bei TCG Multiversum) ===== */
+// [Schlüssel, Text, Build] – neue Punkte unten anhängen; der Schlüssel enthält die Build-Nummer
+const TESTLISTE = [
+  ['b22:ohnejahr', '🎂 Geburtstag ohne Jahr: „Jahr weglassen“ → nur Tag und Monat, ohne Altersangabe'],
+  ['b23:wisch', '👇 Fenster (z. B. Bearbeiten) am Griff nach unten wegwischen, kurz ziehen springt zurück'],
+  ['b24:ausblenden', '🙈 Gemeinsamen Termin öffnen → „Für mich ausblenden“ (der andere sieht ihn weiter)'],
+  ['b24:zurueck', '👁 Einstellungen → Personen: ausgeblendete anzeigen bzw. einzeln wieder einblenden'],
+  ['b24:testliste', '🧪 Diese Testliste: abhaken, Fehler mit Notiz, Bericht kopieren'],
+  ['b25:nurpartner', '🙈 Termin für deine Frau anlegen: „Wer sieht das?“ → „Nur …“ – du siehst ihn danach nicht mehr, sie schon'],
+  ['b25:nachtr', '✏️ Nachträglich: Termin öffnen und auf „Nur …“ umstellen bzw. zurück auf „Wir beide“']
+];
+S.testl = store('fm_testliste') || {};
+const testDone = () => TESTLISTE.filter(([k]) => S.testl[k] && S.testl[k].st).length;
+function testReport(){
+  const st = k => (S.testl[k] || {}).st;
+  return `Familien-Multiversum DEV 1.${APP_BUILD} – Testliste (${testDone()}/${TESTLISTE.length})\n` + TESTLISTE.map(([k, t]) => `${st(k) === 'ok' ? '✓' : st(k) === 'bad' ? '✗' : '○'} ${t}${(S.testl[k] || {}).note ? '\n   → ' + S.testl[k].note : ''}`).join('\n');
+}
+function openTestList(){
+  const done = testDone(), sc = $('#sheet').classList.contains('on') ? $('#sheet').scrollTop : 0;
+  openSheet(`<h2 style="margin:0 0 4px">🧪 Testliste DEV 1.${APP_BUILD || '–'}</h2><p class="muted" style="font-size:13px;margin:0 0 8px">${done}/${TESTLISTE.length} getestet. ✓ = funktioniert, ✗ = Fehler (mit Notiz). Nochmal tippen nimmt das Häkchen weg.</p>
+    ${TESTLISTE.map(([k, t]) => { const x = S.testl[k] || {}; return `<div class="tl-row ${x.st || ''}"><span>${esc(t)}${x.note ? `<small>${esc(x.note)}</small>` : ''}</span><span class="tl-b"><button data-ok="${k}" class="${x.st === 'ok' ? 'on' : ''}" aria-label="funktioniert">✓</button><button data-bad="${k}" class="${x.st === 'bad' ? 'on' : ''}" aria-label="Fehler">✗</button></span></div>`; }).join('')}
+    <div class="btns" style="margin-top:12px"><button class="btn pri" id="tl-copy">Bericht kopieren</button><button class="btn" id="tl-close">Fertig</button></div>
+    <p class="muted" style="font-size:12px;margin:6px 2px 0">Den kopierten Bericht einfach an Claude schicken.</p>`);
+  $('#sheet').scrollTop = sc;
+  const save = () => { store('fm_testliste', S.testl); renderHints(); };
+  $$('#sheet [data-ok]').forEach(b => b.onclick = () => { const k = b.dataset.ok; if((S.testl[k] || {}).st === 'ok') delete S.testl[k]; else S.testl[k] = {st:'ok'}; haptic(); save(); openTestList(); });
+  $$('#sheet [data-bad]').forEach(b => b.onclick = () => {
+    const k = b.dataset.bad, t = (TESTLISTE.find(x => x[0] === k) || [])[1];
+    openSheet(`<h2 style="margin:0 0 6px">✗ Fehler notieren</h2><p style="margin:0 0 6px"><b>${esc(t)}</b></p><textarea id="tl-note" rows="4" placeholder="Was ist passiert? Was hast du erwartet?">${esc((S.testl[k] || {}).note || '')}</textarea>
+      <div class="btns" style="margin-top:8px"><button class="btn pri" id="tl-go">Speichern</button><button class="btn" id="tl-x">Zurück</button></div>
+      ${(S.testl[k] || {}).st === 'bad' ? '<div class="btns" style="margin-top:8px"><button class="btn" id="tl-rm">Markierung entfernen</button></div>' : ''}`);
+    $('#tl-x').onclick = openTestList;
+    if($('#tl-rm')) $('#tl-rm').onclick = () => { delete S.testl[k]; save(); openTestList(); };
+    $('#tl-go').onclick = () => { S.testl[k] = {st:'bad', note:$('#tl-note').value.trim()}; haptic(); save(); openTestList(); };
+  });
+  $('#tl-close').onclick = closeSheet;
+  $('#tl-copy').onclick = async () => { const r = testReport(); try{ await navigator.clipboard.writeText(r); toast('Kopiert – jetzt an Claude schicken'); }catch(e){ try{ await navigator.share({text:r}); }catch(_){ toast('Kopieren nicht möglich'); } } };
+}
 
 /* ===== Test-App (dev-Zweig) ===== */
 if(APP_DEV){

@@ -179,7 +179,9 @@ h3{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--mute
 #sheet.on{transform:none}
 #scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:19;display:none}
 #scrim.on{display:block}
-.grab{width:40px;height:4px;background:var(--line);border-radius:4px;margin:2px auto 12px}
+.grab{width:48px;height:5px;background:var(--line);border-radius:4px;margin:2px auto 12px;position:relative}
+.grab::before{content:'';position:absolute;left:-60px;right:-60px;top:-14px;bottom:-14px}
+#sheet{overscroll-behavior:contain;touch-action:pan-y}
 label.f{display:block;font-size:12px;color:var(--mute);margin:10px 0 4px}
 input[type=text],input[type=date],input[type=time],select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 11px;outline:none;color-scheme:var(--scheme)}
 input:focus,select:focus,textarea:focus{border-color:#7a6cff}
@@ -293,7 +295,7 @@ html.light #fab{box-shadow:0 0 0 3px rgba(var(--acc2rgb),.25),0 6px 18px rgba(va
 #errbar button{padding:7px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-size:13px}
 
 /* Abgleich-Anzeige */
-.sybtn[hidden]{display:none}
+.sybtn[hidden],[hidden]{display:none !important}
 .sybtn{width:38px;height:38px;color:var(--mute);box-shadow:none}
 .sybtn .ico{width:20px;height:20px}
 .sybtn.ok{color:var(--ok)} .sybtn.bad{color:#ff7a8a;border-color:rgba(255,92,108,.5)}
@@ -307,3 +309,10 @@ html.light #fab{box-shadow:0 0 0 3px rgba(var(--acc2rgb),.25),0 6px 18px rgba(va
 
 /* Test-App */
 #devband{position:fixed;z-index:70;top:calc(10px + var(--safe-t));left:-34px;width:120px;transform:rotate(-45deg);text-align:center;background:#ff8a00;color:#1a0d00;font-weight:800;font-size:11px;letter-spacing:.2em;padding:3px 0;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none}
+
+/* DEV-Testliste */
+.tl-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.tl-row small{display:block;color:#ff6b7a;font-size:12px;margin-top:2px}
+.tl-row.ok>span:first-child{opacity:.7}
+.tl-b{display:flex;gap:5px;flex:none}.tl-b button{width:40px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:inherit;font-size:16px}
+.tl-b button[data-ok].on{background:#2fbf71;color:#fff;border-color:#2fbf71}.tl-b button[data-bad].on{background:#e5484d;color:#fff;border-color:#e5484d}

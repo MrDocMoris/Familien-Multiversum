@@ -279,7 +279,14 @@ function startsOn(ev, ds){
 }
 const sortEv = (a, b) => (b.allDay - a.allDay) || (a.start || '').localeCompare(b.start || '') || a.title.localeCompare(b.title);
 // Sichtbarkeit: 'both' = beide, 'a'/'b' = nur diese Person (auf ihrem Handy)
-const visible = e => !e.vis || e.vis === 'both' || e.vis === S.cfg.me;
+const hiddenForMe = e => Array.isArray(e.hide) && e.hide.includes(S.cfg.me === 'b' ? 'b' : 'a');
+const visible = e => (!e.vis || e.vis === 'both' || e.vis === S.cfg.me) && (S.cfg.showHidden || !hiddenForMe(e));
+function setHidden(e, on){
+  const k = S.cfg.me === 'b' ? 'b' : 'a', h = (Array.isArray(e.hide) ? e.hide : []).filter(x => x !== k);
+  if(on) h.push(k);
+  if(h.length) e.hide = h; else delete e.hide;
+  e.changed = Date.now() + 1; saveEvents(); renderAll();
+}
 const meName = () => S.cfg.me === 'b' ? S.cfg.nameB : S.cfg.nameA;
 const eventsOn = ds => S.events.filter(e => visible(e) && occursOn(e, ds)).sort(sortEv);
 const BDAY_COLOR = 'linear-gradient(180deg,#ffd23f,#ff8a3d)', ANNIV_COLOR = 'linear-gradient(180deg,#ff8ad8,#d6336c)';
@@ -474,7 +481,7 @@ function renderMonth(){
 }
 
 function evRow(e, ds, showDate){
-  const lock = e.vis && e.vis !== 'both' ? (e.vis === S.cfg.me ? '🔒 nur für dich' : '🔒 nur ' + (e.vis === 'b' ? S.cfg.nameB : S.cfg.nameA)) : '';
+  const lock = (e.vis && e.vis !== 'both' ? (e.vis === S.cfg.me ? '🔒 nur für dich' : '🔒 nur ' + (e.vis === 'b' ? S.cfg.nameB : S.cfg.nameA)) : '') + (hiddenForMe(e) ? (e.vis && e.vis !== 'both' ? ' · ' : '') + '🙈 für dich ausgeblendet' : '');
   const star = e.star ? '⭐ Countdown' : '';
   if(YEARLY(e.type)){
     const age = ageOn(e, ds), bd = e.type === 'bday';
@@ -588,6 +595,7 @@ function editEvent(id){
     <div class="sw"><span>⭐ Countdown auf der Startseite<br><small class="muted">„Noch 12 Tage bis …“</small></span><button class="tog${f.star ? ' on' : ''}" id="e-star" aria-label="Countdown"></button></div>
     <label class="f">Notiz</label><textarea id="e-note" maxlength="500" placeholder="optional">${esc(f.note || '')}</textarea>
     <div class="btns"><button class="btn pri" id="e-save">Speichern</button><button class="btn" id="e-cancel">Abbrechen</button></div>
+    ${ex && isShared(ex) ? `<div class="btns" style="margin-top:8px"><button class="btn" id="e-hide">${hiddenForMe(ex) ? '👁 Für mich wieder einblenden' : '🙈 Für mich ausblenden'}</button></div><p class="muted" style="font-size:12px;margin:4px 2px 0">${hiddenForMe(ex) ? 'Du siehst den Eintrag gerade nur, weil „Ausgeblendete anzeigen“ an ist.' : `Nur du siehst ihn dann nicht mehr – ${esc(S.cfg.me === 'b' ? S.cfg.nameA : S.cfg.nameB)} weiterhin. Zurückholen: Einstellungen → Personen.`}</p>` : ''}
     ${ex ? `<div class="btns" style="margin-top:8px"><button class="btn del" id="e-del">Löschen</button></div>` : ''}`);
   let applyType = () => {
     const yr = YEARLY(f.type), an = f.type === 'anniv', bd = f.type === 'bday', vac = f.type === 'vac';
@@ -700,6 +708,7 @@ function editEvent(id){
     const em = f.type === 'bday' ? '🎂 ' : f.type === 'anniv' ? '💍 ' : f.type === 'vac' ? '🌴 ' : '';
     toast(em + (f.vis !== 'both' ? 'Gespeichert – nur für dich sichtbar' : ex ? 'Gespeichert' : f.type === 'event' ? 'Termin angelegt' : f.type === 'vac' ? 'Urlaub eingetragen – sehen alle' : 'Gespeichert'));
   };
+  if($('#e-hide')) $('#e-hide').onclick = () => { const on = !hiddenForMe(ex); setHidden(ex, on); haptic(); closeSheet(); toast(on ? '🙈 Für dich ausgeblendet' : '👁 Wieder eingeblendet'); };
   if(ex) $('#e-del').onclick = () => {
     const b = $('#e-del');
     if(!b.dataset.sure){ b.dataset.sure = '1'; b.textContent = 'Wirklich löschen?'; return; }
@@ -741,6 +750,13 @@ function renderSettingsStatus(){
   const t = store('fm_lastbk'); set('gs-bk', t ? 'gesichert ' + agoTxt(t) : '');
   set('gs-app', `Version 1.${APP_BUILD || '–'}${APP_DEV ? ' · DEV' : ''}`);
 }
+function renderHidList(){
+  const box = $('#s-hidlist'); if(!box) return;
+  const hid = S.events.filter(hiddenForMe).sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+  box.innerHTML = hid.length ? hid.map(e => `<div class="set-row" style="align-items:center"><span style="flex:1;min-width:0">${esc(e.title || 'Ohne Titel')}<br><small class="muted">${esc(YEARLY(e.type) ? (e.type === 'bday' ? 'Geburtstag ' : 'Jahrestag ') + fmtShort(e.date) : fmtShort(e.date))}</small></span><button class="btn" data-unhide="${esc(e.id)}" style="flex:none;min-width:0;padding:7px 12px">Einblenden</button></div>`).join('')
+    : '<p class="muted" style="font-size:12px;margin:2px 0 0">Nichts ausgeblendet. Öffne einen gemeinsamen Eintrag und tippe „Für mich ausblenden“.</p>';
+  $$('#s-hidlist [data-unhide]').forEach(b => b.onclick = () => { const e = S.events.find(x => x.id === b.dataset.unhide); if(e){ setHidden(e, false); haptic(); toast('👁 Wieder eingeblendet'); renderHidList(); } });
+}
 function openSettings(){
   openSheet(`
     <h2>Einstellungen</h2>
@@ -750,6 +766,9 @@ function openSettings(){
     <label class="f" style="margin-top:12px">Wem gehört dieses Handy?</label>
     <div class="seg" id="s-me"><button data-k="a" class="${S.cfg.me !== 'b' ? 'on' : ''}">${esc(S.cfg.nameA)}</button><button data-k="b" class="${S.cfg.me === 'b' ? 'on' : ''}">${esc(S.cfg.nameB)}</button></div>
     <p class="muted" style="font-size:12px;margin:6px 0 0">Einträge mit „🔒 Nur …“ sieht nur diese Person.</p>
+    <label class="f" style="margin-top:14px">🙈 Für mich ausgeblendet</label>
+    <div class="sw" style="padding:4px 0"><span>Ausgeblendete trotzdem anzeigen<br><small class="muted">z. B. wenn aus Versehen etwas weg ist</small></span><button class="tog${S.cfg.showHidden ? ' on' : ''}" id="s-showhid"></button></div>
+    <div id="s-hidlist"></div>
 
     </div></details>
     <details class="grp" data-g="sync"><summary><span class="gi">${ICON.sync}</span><span class="gt">Gemeinsamer Speicher</span><span class="gs" id="gs-sync"></span></summary><div class="gb">
@@ -784,10 +803,12 @@ function openSettings(){
     <div class="set-row"><span id="upd-info">Version</span><button class="btn" id="upd-check" style="flex:none;min-width:0;padding:7px 12px">Nach Updates suchen</button></div>
     <div class="set-row"><span>Termine gespeichert</span><b>${S.events.length}</b></div>
     <div class="set-row"><span>Listen / Einträge</span><b>${S.lists.length} / ${S.lists.reduce((n, l) => n + l.items.length, 0)}</b></div>
+    ${APP_DEV ? `<div class="set-row"><span>🧪 Testliste (DEV)<br><small class="muted">${testDone()}/${TESTLISTE.length} neue Funktionen abgehakt</small></span><button class="btn pri" id="s-testl" style="flex:none;min-width:0;padding:7px 12px">Öffnen</button></div>` : ''}
     <div class="set-row"><span>Fehlerberichte<br><small class="muted">${errList().length ? errList().length + ' gespeichert' : 'keine – alles gut'}</small></span><button class="btn" id="s-err" style="flex:none;min-width:0;padding:7px 12px">Anzeigen</button></div>
 
     </div></details>
     <div class="btns"><button class="btn pri" id="s-ok">Fertig</button></div>`);
+  if($('#s-testl')) $('#s-testl').onclick = openTestList;
   renderUpdateInfo(); renderBackupInfo(); renderNotifyInfo(); renderSyncInfo(); renderSettingsStatus();
   // Immer nur ein Bereich offen; der zuletzt geöffnete bleibt gemerkt
   const lastG = store('fm_setgrp');
@@ -804,7 +825,9 @@ function openSettings(){
   $('#s-load').onclick = () => $('#bk-file').click();
   const upd = () => { const old = [S.cfg.nameA, S.cfg.nameB, S.cfg.colorA, S.cfg.colorB].join('|'); S.cfg.nameA = $('#s-na').value.trim() || 'Ich'; S.cfg.nameB = $('#s-nb').value.trim() || 'Partner'; S.cfg.colorA = $('#s-ca').value; S.cfg.colorB = $('#s-cb').value; if(old !== [S.cfg.nameA, S.cfg.nameB, S.cfg.colorA, S.cfg.colorB].join('|')) S.cfg.changed = Date.now(); saveCfg(); renderAll(); };
   ['#s-na', '#s-nb', '#s-ca', '#s-cb'].forEach(s => $(s).onchange = upd);
-  $$('#s-me button').forEach(b => b.onclick = () => { S.cfg.me = b.dataset.k; $$('#s-me button').forEach(x => x.classList.toggle('on', x === b)); saveCfg(); renderAll(); });
+  $$('#s-me button').forEach(b => b.onclick = () => { S.cfg.me = b.dataset.k; $$('#s-me button').forEach(x => x.classList.toggle('on', x === b)); saveCfg(); renderAll(); renderHidList(); });
+  $('#s-showhid').onclick = () => { S.cfg.showHidden = !S.cfg.showHidden; $('#s-showhid').classList.toggle('on', !!S.cfg.showHidden); saveCfg(); renderAll(); haptic(); };
+  renderHidList();
   $('#s-hol').onclick = () => { S.cfg.showHol = !S.cfg.showHol; $('#s-hol').classList.toggle('on', S.cfg.showHol); saveCfg(); renderAll(); };
   $('#s-fer').onclick = () => { S.cfg.showFer = !S.cfg.showFer; $('#s-fer').classList.toggle('on', S.cfg.showFer); saveCfg(); renderAll(); };
   $('#upd-check').onclick = () => { if(S.update) showUpdateSheet(); else checkUpdate(true); };
@@ -1084,10 +1107,11 @@ function renderHints(){
     const d = dogDue(it); if(!d) return; const n = Math.round((parse(d) - parse(t)) / 864e5);
     if(n <= 7) out.push(`<button class="hint ${n < 0 ? 'bad' : 'warn'}" data-go="dog">${ICON.paw} <span><b>${esc(it.name)}</b> ${n < 0 ? `ist seit ${-n} Tag${n === -1 ? '' : 'en'} fällig` : n === 0 ? 'ist heute fällig' : `in ${n} Tag${n === 1 ? '' : 'en'} fällig`}</span></button>`);
   });
+  if(APP_DEV && TESTLISTE.length){ const d = testDone(); if(d < TESTLISTE.length) out.unshift(`<button class="hint" data-go="testl">🧪 <span><b>Testliste</b> · ${d}/${TESTLISTE.length} neue Funktionen getestet</span></button>`); }
   if(!S.events.length) out.push(`<button class="hint" data-go="import">${ICON.imp} <span><b>Von FamilyWall umsteigen?</b> Termine mit einem Tipp übernehmen</span></button>`);
   $('#hints').innerHTML = out.join('');
   $('#hints').style.display = out.length ? '' : 'none';
-  $$('#hints .hint').forEach(b => b.onclick = () => b.dataset.vd ? select(b.dataset.vd) : b.dataset.go === 'import' ? openImport() : openSub(b.dataset.go));
+  $$('#hints .hint').forEach(b => b.onclick = () => b.dataset.vd ? select(b.dataset.vd) : b.dataset.go === 'import' ? openImport() : b.dataset.go === 'testl' ? openTestList() : openSub(b.dataset.go));
   const nm = dogItems().filter(it => { const d = dogDue(it); return d && d <= t; }).length;
   $('#b-more').textContent = nm || '';
 }
@@ -1946,6 +1970,43 @@ async function refreshEverything(){
   });
 })();
 
+
+/* ===== DEV-Testliste: neue Funktionen abhaken (wie bei TCG Multiversum) ===== */
+// [Schlüssel, Text, Build] – neue Punkte unten anhängen; der Schlüssel enthält die Build-Nummer
+const TESTLISTE = [
+  ['b22:ohnejahr', '🎂 Geburtstag ohne Jahr: „Jahr weglassen“ → nur Tag und Monat, ohne Altersangabe'],
+  ['b23:wisch', '👇 Fenster (z. B. Bearbeiten) am Griff nach unten wegwischen, kurz ziehen springt zurück'],
+  ['b24:ausblenden', '🙈 Gemeinsamen Termin öffnen → „Für mich ausblenden“ (der andere sieht ihn weiter)'],
+  ['b24:zurueck', '👁 Einstellungen → Personen: ausgeblendete anzeigen bzw. einzeln wieder einblenden'],
+  ['b24:testliste', '🧪 Diese Testliste: abhaken, Fehler mit Notiz, Bericht kopieren']
+];
+S.testl = store('fm_testliste') || {};
+const testDone = () => TESTLISTE.filter(([k]) => S.testl[k] && S.testl[k].st).length;
+function testReport(){
+  const st = k => (S.testl[k] || {}).st;
+  return `Familien-Multiversum DEV 1.${APP_BUILD} – Testliste (${testDone()}/${TESTLISTE.length})\n` + TESTLISTE.map(([k, t]) => `${st(k) === 'ok' ? '✓' : st(k) === 'bad' ? '✗' : '○'} ${t}${(S.testl[k] || {}).note ? '\n   → ' + S.testl[k].note : ''}`).join('\n');
+}
+function openTestList(){
+  const done = testDone(), sc = $('#sheet').classList.contains('on') ? $('#sheet').scrollTop : 0;
+  openSheet(`<h2 style="margin:0 0 4px">🧪 Testliste DEV 1.${APP_BUILD || '–'}</h2><p class="muted" style="font-size:13px;margin:0 0 8px">${done}/${TESTLISTE.length} getestet. ✓ = funktioniert, ✗ = Fehler (mit Notiz). Nochmal tippen nimmt das Häkchen weg.</p>
+    ${TESTLISTE.map(([k, t]) => { const x = S.testl[k] || {}; return `<div class="tl-row ${x.st || ''}"><span>${esc(t)}${x.note ? `<small>${esc(x.note)}</small>` : ''}</span><span class="tl-b"><button data-ok="${k}" class="${x.st === 'ok' ? 'on' : ''}" aria-label="funktioniert">✓</button><button data-bad="${k}" class="${x.st === 'bad' ? 'on' : ''}" aria-label="Fehler">✗</button></span></div>`; }).join('')}
+    <div class="btns" style="margin-top:12px"><button class="btn pri" id="tl-copy">Bericht kopieren</button><button class="btn" id="tl-close">Fertig</button></div>
+    <p class="muted" style="font-size:12px;margin:6px 2px 0">Den kopierten Bericht einfach an Claude schicken.</p>`);
+  $('#sheet').scrollTop = sc;
+  const save = () => { store('fm_testliste', S.testl); renderHints(); };
+  $$('#sheet [data-ok]').forEach(b => b.onclick = () => { const k = b.dataset.ok; if((S.testl[k] || {}).st === 'ok') delete S.testl[k]; else S.testl[k] = {st:'ok'}; haptic(); save(); openTestList(); });
+  $$('#sheet [data-bad]').forEach(b => b.onclick = () => {
+    const k = b.dataset.bad, t = (TESTLISTE.find(x => x[0] === k) || [])[1];
+    openSheet(`<h2 style="margin:0 0 6px">✗ Fehler notieren</h2><p style="margin:0 0 6px"><b>${esc(t)}</b></p><textarea id="tl-note" rows="4" placeholder="Was ist passiert? Was hast du erwartet?">${esc((S.testl[k] || {}).note || '')}</textarea>
+      <div class="btns" style="margin-top:8px"><button class="btn pri" id="tl-go">Speichern</button><button class="btn" id="tl-x">Zurück</button></div>
+      ${(S.testl[k] || {}).st === 'bad' ? '<div class="btns" style="margin-top:8px"><button class="btn" id="tl-rm">Markierung entfernen</button></div>' : ''}`);
+    $('#tl-x').onclick = openTestList;
+    if($('#tl-rm')) $('#tl-rm').onclick = () => { delete S.testl[k]; save(); openTestList(); };
+    $('#tl-go').onclick = () => { S.testl[k] = {st:'bad', note:$('#tl-note').value.trim()}; haptic(); save(); openTestList(); };
+  });
+  $('#tl-close').onclick = closeSheet;
+  $('#tl-copy').onclick = async () => { const r = testReport(); try{ await navigator.clipboard.writeText(r); toast('Kopiert – jetzt an Claude schicken'); }catch(e){ try{ await navigator.share({text:r}); }catch(_){ toast('Kopieren nicht möglich'); } } };
+}
 
 /* ===== Test-App (dev-Zweig) ===== */
 if(APP_DEV){

@@ -175,6 +175,26 @@ async def main():
             await pg.click(f"nav button[data-v={v}]"); await pg.wait_for_timeout(200)
         await pg.evaluate("select(addDays(todayStr(), 40))"); await pg.wait_for_timeout(200)
 
+        # Für mich ausblenden / wieder einblenden
+        await pg.evaluate("""() => { S.cfg.me = 'a'; S.events.push({id:'hid1', type:'event', title:'Tattoo', date:todayStr(), allDay:true, who:'b', vis:'both', repeat:'none'}); saveEvents(); renderAll(); }""")
+        await pg.evaluate("editEvent('hid1')"); await pg.wait_for_timeout(300)
+        await pg.click("#e-hide"); await pg.wait_for_timeout(300)
+        check(await pg.evaluate("!eventsOn(todayStr()).some(e => e.id === 'hid1')"), "Termin für mich ausgeblendet")
+        check(await pg.evaluate("S.cfg.me = 'b'; const r = eventsOn(todayStr()).some(e => e.id === 'hid1'); S.cfg.me = 'a'; r"), "Ausgeblendeter Termin bleibt für den anderen sichtbar")
+        await pg.evaluate("openSettings()"); await pg.wait_for_timeout(300)
+        await pg.click('details.grp[data-g=pers] summary'); await pg.wait_for_timeout(200)
+        await pg.click("#s-showhid"); await pg.wait_for_timeout(200)
+        check(await pg.evaluate("eventsOn(todayStr()).some(e => e.id === 'hid1')"), "„Ausgeblendete anzeigen“ zeigt ihn wieder")
+        await pg.click("#s-showhid"); await pg.click("[data-unhide=hid1]"); await pg.wait_for_timeout(200)
+        check(await pg.evaluate("!S.cfg.showHidden && eventsOn(todayStr()).some(e => e.id === 'hid1') && !S.events.find(e => e.id === 'hid1').hide"), "Einzeln wieder einblenden")
+        await pg.evaluate("closeSheet(); S.events = S.events.filter(e => e.id !== 'hid1'); saveEvents(); renderAll()")
+
+        # Testliste
+        await pg.evaluate("openTestList()"); await pg.wait_for_timeout(300)
+        await pg.click("#sheet [data-ok]"); await pg.wait_for_timeout(200)
+        check(await pg.evaluate("testDone() === 1 && testReport().includes('✓')"), "Testliste: abhaken und Bericht")
+        await pg.evaluate("localStorage.removeItem('fm_testliste'); S.testl = {}; closeSheet()")
+
         # Fenster nach unten wegwischen (Touch simulieren)
         swipe = """async (dist) => {
           openSheet('<div style="height:900px">x</div>'); await new Promise(r => setTimeout(r, 300));

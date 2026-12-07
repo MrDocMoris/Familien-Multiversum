@@ -309,3 +309,10 @@ html.light #fab{box-shadow:0 0 0 3px rgba(var(--acc2rgb),.25),0 6px 18px rgba(va
 
 /* Test-App */
 #devband{position:fixed;z-index:70;top:calc(10px + var(--safe-t));left:-34px;width:120px;transform:rotate(-45deg);text-align:center;background:#ff8a00;color:#1a0d00;font-weight:800;font-size:11px;letter-spacing:.2em;padding:3px 0;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none}
+
+/* DEV-Testliste */
+.tl-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.tl-row small{display:block;color:#ff6b7a;font-size:12px;margin-top:2px}
+.tl-row.ok>span:first-child{opacity:.7}
+.tl-b{display:flex;gap:5px;flex:none}.tl-b button{width:40px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:inherit;font-size:16px}
+.tl-b button[data-ok].on{background:#2fbf71;color:#fff;border-color:#2fbf71}.tl-b button[data-bad].on{background:#e5484d;color:#fff;border-color:#e5484d}

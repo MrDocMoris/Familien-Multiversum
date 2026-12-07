@@ -561,7 +561,8 @@ function editEvent(id){
   const ex = id ? S.events.find(e => e.id === id) : null;
   const now = new Date(), h = Math.min(now.getHours() + 1, 22);
   const f = ex ? {type:'event', vis:'both', ...ex} : {type:'event', vis:'both', title:'', date:S.sel, allDay:false, start:`${pad2(h)}:00`, end:`${pad2(h + 1)}:00`, who:'both', repeat:'none', note:''};
-  const meKey = S.cfg.me === 'b' ? 'b' : 'a';
+  const meKey = S.cfg.me === 'b' ? 'b' : 'a', otherKey = meKey === 'a' ? 'b' : 'a', otherName = otherKey === 'b' ? S.cfg.nameB : S.cfg.nameA;
+  f._hideMe = !!(ex && isShared(ex) && hiddenForMe(ex));
   openSheet(`
     <h2 id="e-h">${ex ? 'Bearbeiten' : 'Neu'}</h2>
     <div class="seg seg4" id="e-type"><button data-k="event" class="${!YEARLY(f.type) && f.type !== 'vac' ? 'on' : ''}">${ICON.calendar} Termin</button><button data-k="vac" class="${f.type === 'vac' ? 'on' : ''}">${ICON.sun} Urlaub</button><button data-k="bday" class="${f.type === 'bday' ? 'on' : ''}">${ICON.cake} Geburtstag</button><button data-k="anniv" class="${f.type === 'anniv' ? 'on' : ''}">${ICON.heart} Jahrestag</button></div>
@@ -590,7 +591,8 @@ function editEvent(id){
     <label class="f">Erinnerung</label>
     <div class="seg" id="e-rem"></div>
     <div class="nv"><label class="f">Wer sieht das?</label>
-    <div class="seg" id="e-vis"><button data-k="both" class="${f.vis === 'both' ? 'on' : ''}">${ICON.users} Wir beide</button><button data-k="${meKey}" class="${f.vis !== 'both' ? 'on' : ''}">${ICON.lock} Nur für mich</button></div></div>
+    <div class="seg" id="e-vis"><button data-k="both" class="${f.vis === 'both' && !f._hideMe ? 'on' : ''}">${ICON.users} Wir beide</button><button data-k="${meKey}" class="${f.vis !== 'both' ? 'on' : ''}">${ICON.lock} Nur ich</button><button data-k="other" class="${f.vis === 'both' && f._hideMe ? 'on' : ''}">🙈 Nur ${esc(otherName)}</button></div>
+    <p class="muted" id="e-vishint" style="font-size:12px;margin:6px 2px 0"${f._hideMe ? '' : ' hidden'}>Du siehst den Eintrag danach nicht mehr – ${esc(otherName)} schon. Zurückholen: Einstellungen → Personen.</p></div>
     <p class="muted vac-only" style="font-size:12px;margin:10px 0 0">${ICON.users} Urlaub sehen immer alle – im Kalender farbig hinterlegt.</p>
     <div class="sw"><span>⭐ Countdown auf der Startseite<br><small class="muted">„Noch 12 Tage bis …“</small></span><button class="tog${f.star ? ' on' : ''}" id="e-star" aria-label="Countdown"></button></div>
     <label class="f">Notiz</label><textarea id="e-note" maxlength="500" placeholder="optional">${esc(f.note || '')}</textarea>
@@ -657,7 +659,11 @@ function editEvent(id){
   };
   drawCats();
   $('#e-star').onclick = () => { f.star = !f.star; $('#e-star').classList.toggle('on', f.star); };
-  $$('#e-vis button').forEach(b => b.onclick = () => { f.vis = b.dataset.k; $$('#e-vis button').forEach(x => x.classList.toggle('on', x === b)); });
+  $$('#e-vis button').forEach(b => b.onclick = () => {
+    const k = b.dataset.k; f._hideMe = k === 'other'; f.vis = f._hideMe ? 'both' : k;
+    $$('#e-vis button').forEach(x => x.classList.toggle('on', x === b)); $('#e-vishint').hidden = !f._hideMe;
+    if(f._hideMe && f.who !== otherKey && !YEARLY(f.type)){ f.who = otherKey; $$('#e-who button').forEach(x => x.classList.toggle('on', x.dataset.k === otherKey)); }
+  });
   $('#e-year').onclick = () => {
     // Datum zwischen Kalenderfeld und Tag/Monat-Auswahl mitnehmen
     if(!f.noYear){ const v = $('#e-date').value; if(v){ $('#e-dd').value = v.slice(8, 10); $('#e-mm').value = v.slice(5, 7); } }
@@ -702,11 +708,13 @@ function editEvent(id){
     if(!f.allDay && !f.endDate && f.end && f.end < f.start){ toast('Das Ende liegt vor dem Beginn'); return; }
     if(f.allDay){ f.start = ''; f.end = ''; }
     f.remind = normRemind(f);
-    if(ex){ if(isShared(ex) && !isShared(f)) markDel(S.evDel, ex.id); Object.assign(ex, f, {changed:Date.now() + 1}); }
+    { const hideMe = f.vis === 'both' && f.type !== 'vac' && f._hideMe, h = (Array.isArray(f.hide) ? f.hide : []).filter(x => x !== meKey);
+      if(hideMe) h.push(meKey); if(h.length) f.hide = h; else delete f.hide; delete f._hideMe; }
+    if(ex){ if(isShared(ex) && !isShared(f)) markDel(S.evDel, ex.id); Object.assign(ex, f, {changed:Date.now() + 1}); if(!f.hide) delete ex.hide; }
     else S.events.push({...f, id:Date.now().toString(36) + Math.random().toString(36).slice(2, 7), created:Date.now()});
     saveEvents(); closeSheet(); if(!YEARLY(f.type)) select(f.date); renderAll();
     const em = f.type === 'bday' ? '🎂 ' : f.type === 'anniv' ? '💍 ' : f.type === 'vac' ? '🌴 ' : '';
-    toast(em + (f.vis !== 'both' ? 'Gespeichert – nur für dich sichtbar' : ex ? 'Gespeichert' : f.type === 'event' ? 'Termin angelegt' : f.type === 'vac' ? 'Urlaub eingetragen – sehen alle' : 'Gespeichert'));
+    toast(em + (f.vis !== 'both' ? 'Gespeichert – nur für dich sichtbar' : (f.hide || []).includes(meKey) ? `Gespeichert – nur ${otherName} sieht es` : ex ? 'Gespeichert' : f.type === 'event' ? 'Termin angelegt' : f.type === 'vac' ? 'Urlaub eingetragen – sehen alle' : 'Gespeichert'));
   };
   if($('#e-hide')) $('#e-hide').onclick = () => { const on = !hiddenForMe(ex); setHidden(ex, on); haptic(); closeSheet(); toast(on ? '🙈 Für dich ausgeblendet' : '👁 Wieder eingeblendet'); };
   if(ex) $('#e-del').onclick = () => {
@@ -1978,7 +1986,9 @@ const TESTLISTE = [
   ['b23:wisch', '👇 Fenster (z. B. Bearbeiten) am Griff nach unten wegwischen, kurz ziehen springt zurück'],
   ['b24:ausblenden', '🙈 Gemeinsamen Termin öffnen → „Für mich ausblenden“ (der andere sieht ihn weiter)'],
   ['b24:zurueck', '👁 Einstellungen → Personen: ausgeblendete anzeigen bzw. einzeln wieder einblenden'],
-  ['b24:testliste', '🧪 Diese Testliste: abhaken, Fehler mit Notiz, Bericht kopieren']
+  ['b24:testliste', '🧪 Diese Testliste: abhaken, Fehler mit Notiz, Bericht kopieren'],
+  ['b25:nurpartner', '🙈 Termin für deine Frau anlegen: „Wer sieht das?“ → „Nur …“ – du siehst ihn danach nicht mehr, sie schon'],
+  ['b25:nachtr', '✏️ Nachträglich: Termin öffnen und auf „Nur …“ umstellen bzw. zurück auf „Wir beide“']
 ];
 S.testl = store('fm_testliste') || {};
 const testDone = () => TESTLISTE.filter(([k]) => S.testl[k] && S.testl[k].st).length;

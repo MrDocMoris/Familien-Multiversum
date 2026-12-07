@@ -189,6 +189,19 @@ async def main():
         check(await pg.evaluate("!S.cfg.showHidden && eventsOn(todayStr()).some(e => e.id === 'hid1') && !S.events.find(e => e.id === 'hid1').hide"), "Einzeln wieder einblenden")
         await pg.evaluate("closeSheet(); S.events = S.events.filter(e => e.id !== 'hid1'); saveEvents(); renderAll()")
 
+        # Termin für die Frau: „Nur …“ – ich sehe ihn danach nicht mehr
+        await pg.evaluate("S.cfg.showHidden = false; select(todayStr()); editEvent()"); await pg.wait_for_timeout(300)
+        check(not await pg.locator("#e-dmrow").is_visible(), "Normaler Termin: keine Tag/Monat-Auswahl")
+        await pg.fill("#e-title", "Tattoo Frau"); await pg.click("#e-vis button[data-k=other]")
+        check(await pg.evaluate("document.querySelector('#e-who button.on').dataset.k === 'b'"), "„Nur Frau“ setzt sie als Person")
+        await pg.click("#e-save"); await pg.wait_for_timeout(300)
+        check(await pg.evaluate("const e = S.events.find(x => x.title === 'Tattoo Frau'); e && e.vis === 'both' && e.hide.includes('a') && !eventsOn(e.date).includes(e)"), "Termin für die Frau: für mich unsichtbar")
+        check(await pg.evaluate("S.cfg.me = 'b'; const r = eventsOn(todayStr()).some(e => e.title === 'Tattoo Frau'); S.cfg.me = 'a'; r"), "… und für die Frau sichtbar")
+        await pg.evaluate("S.cfg.showHidden = true; editEvent(S.events.find(x => x.title === 'Tattoo Frau').id)"); await pg.wait_for_timeout(300)
+        await pg.click("#e-vis button[data-k=both]"); await pg.click("#e-save"); await pg.wait_for_timeout(300)
+        check(await pg.evaluate("S.cfg.showHidden = false; const e = S.events.find(x => x.title === 'Tattoo Frau'); !e.hide && eventsOn(e.date).includes(e)"), "Nachträglich zurück auf „Wir beide“")
+        await pg.evaluate("S.events = S.events.filter(e => e.title !== 'Tattoo Frau'); saveEvents(); renderAll()")
+
         # Testliste
         await pg.evaluate("openTestList()"); await pg.wait_for_timeout(300)
         await pg.click("#sheet [data-ok]"); await pg.wait_for_timeout(200)

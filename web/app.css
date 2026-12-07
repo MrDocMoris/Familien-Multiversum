@@ -295,7 +295,7 @@ html.light #fab{box-shadow:0 0 0 3px rgba(var(--acc2rgb),.25),0 6px 18px rgba(va
 #errbar button{padding:7px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-size:13px}
 
 /* Abgleich-Anzeige */
-.sybtn[hidden]{display:none}
+.sybtn[hidden],[hidden]{display:none !important}
 .sybtn{width:38px;height:38px;color:var(--mute);box-shadow:none}
 .sybtn .ico{width:20px;height:20px}
 .sybtn.ok{color:var(--ok)} .sybtn.bad{color:#ff7a8a;border-color:rgba(255,92,108,.5)}

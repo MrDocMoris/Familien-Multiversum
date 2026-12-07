@@ -1,7 +1,7 @@
 {
-  "build": 24,
-  "version": "1.24",
-  "size": 4235143,
-  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/dev-1.24/Familien-Multiversum.apk",
-  "notes": "Für mich ausblenden (pro Person, wieder einblendbar) + DEV-Testliste zum Abhaken"
+  "build": 25,
+  "version": "1.25",
+  "size": 4235553,
+  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/dev-1.25/Familien-Multiversum.apk",
+  "notes": "Wer sieht das? → „Nur <Partnerin>“ (für mich ausgeblendet, nachträglich änderbar); Tag/Monat-Auswahl nicht mehr bei normalen Terminen"
 }

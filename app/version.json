@@ -1,7 +1,7 @@
 {
-  "build": 20,
-  "version": "1.20",
-  "size": 4246250,
-  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.20/Familien-Multiversum.apk",
-  "notes": "Neu: Design-Farben wie bei TCG Multiversum (Farbwelten + jede Farbe einzeln)"
+  "build": 26,
+  "version": "1.26",
+  "size": 4250538,
+  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.26/Familien-Multiversum.apk",
+  "notes": "DEV 1.22–1.25 übernommen: Geburtstag ohne Jahr, Fenster wegwischen, Sichtbarkeit pro Person, Testliste"
 }

@@ -11,6 +11,40 @@ let toastT; function toast(msg){ const t = $('#toast'); t.textContent = msg; t.c
 function openSheet(html){ $('#sheet').innerHTML = '<div class="grab"></div>' + html; $('#sheet').classList.add('on'); $('#scrim').classList.add('on'); $('#sheet').scrollTop = 0; }
 function closeSheet(){ $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on'); }
 $('#scrim').onclick = closeSheet;
+// Fenster nach unten wegwischen (am Griff oder wenn ganz oben gescrollt)
+(function(){
+  const sh = $('#sheet'); let y0 = null, x0 = 0, dy = 0, t0 = 0, drag = false, fromGrab = false;
+  sh.addEventListener('touchstart', e => {
+    if(!sh.classList.contains('on') || e.touches.length !== 1) return;
+    const t = e.touches[0], top = sh.getBoundingClientRect().top;
+    fromGrab = t.clientY - top < 44;
+    if(!fromGrab && sh.scrollTop > 0) return;
+    if(!fromGrab && e.target.closest('input[type=range],input[type=color],textarea')) return;
+    y0 = t.clientY; x0 = t.clientX; dy = 0; t0 = Date.now(); drag = false;
+  }, {passive:true});
+  sh.addEventListener('touchmove', e => {
+    if(y0 === null) return;
+    const t = e.touches[0], d = t.clientY - y0;
+    if(!drag){
+      if(Math.abs(t.clientX - x0) > Math.abs(d) && Math.abs(t.clientX - x0) > 8){ y0 = null; return; }
+      if(d < 6){ if(d < -6 && !fromGrab) y0 = null; return; }
+      if(!fromGrab && sh.scrollTop > 0){ y0 = null; return; }
+      drag = true; sh.style.transition = 'none';
+      if(document.activeElement && sh.contains(document.activeElement)) document.activeElement.blur();
+    }
+    dy = Math.max(0, d); sh.style.transform = 'translateY(' + dy + 'px)';
+    $('#scrim').style.opacity = String(Math.max(.2, 1 - dy / (sh.offsetHeight || 1)));
+    if(e.cancelable) e.preventDefault();
+  }, {passive:false});
+  const end = () => {
+    if(y0 === null) return; y0 = null; if(!drag) return; drag = false;
+    const fast = dy > 40 && dy / Math.max(1, Date.now() - t0) > .6;
+    sh.style.transition = ''; $('#scrim').style.opacity = '';
+    if(dy > Math.min(140, sh.offsetHeight * .3) || fast){ sh.style.transform = ''; haptic(); closeSheet(); }
+    else sh.style.transform = '';
+  };
+  sh.addEventListener('touchend', end); sh.addEventListener('touchcancel', end);
+})();
 
 
 /* ===== Eigene Symbole (statt Emojis – sehen auf jedem Handy gleich aus) ===== */

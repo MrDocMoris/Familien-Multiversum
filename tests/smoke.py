@@ -175,6 +175,18 @@ async def main():
             await pg.click(f"nav button[data-v={v}]"); await pg.wait_for_timeout(200)
         await pg.evaluate("select(addDays(todayStr(), 40))"); await pg.wait_for_timeout(200)
 
+        # Fenster nach unten wegwischen (Touch simulieren)
+        swipe = """async (dist) => {
+          openSheet('<div style="height:900px">x</div>'); await new Promise(r => setTimeout(r, 300));
+          const sh = document.querySelector('#sheet'), r = sh.getBoundingClientRect(), x = 200, y = r.top + 10;
+          const mk = (type, yy) => { const t = new Touch({identifier: 1, target: sh, clientX: x, clientY: yy});
+            sh.dispatchEvent(new TouchEvent(type, {touches: type === 'touchend' ? [] : [t], changedTouches: [t], bubbles: true, cancelable: true})); };
+          mk('touchstart', y); for(let i = 1; i <= 10; i++){ mk('touchmove', y + dist * i / 10); await new Promise(r => setTimeout(r, 30)); }
+          mk('touchend', y + dist); await new Promise(r => setTimeout(r, 350));
+          return sh.classList.contains('on'); }"""
+        check(await pg.evaluate(swipe, 40) is True, "Fenster bleibt bei kurzem Ziehen offen")
+        check(await pg.evaluate(swipe, 250) is False, "Fenster lässt sich nach unten wegwischen")
+
         await pg.evaluate("reportError('Testfehler', 'stack')"); await pg.wait_for_timeout(400)
         check(await pg.locator("#errbar.on").count() == 1 and await pg.evaluate("errList().length") == 1, "Fehler-Melder zeigt Hinweis und merkt den Fehler")
         await pg.evaluate("localStorage.removeItem('fm_errors')")

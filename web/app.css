@@ -179,7 +179,9 @@ h3{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--mute
 #sheet.on{transform:none}
 #scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:19;display:none}
 #scrim.on{display:block}
-.grab{width:40px;height:4px;background:var(--line);border-radius:4px;margin:2px auto 12px}
+.grab{width:48px;height:5px;background:var(--line);border-radius:4px;margin:2px auto 12px;position:relative}
+.grab::before{content:'';position:absolute;left:-60px;right:-60px;top:-14px;bottom:-14px}
+#sheet{overscroll-behavior:contain;touch-action:pan-y}
 label.f{display:block;font-size:12px;color:var(--mute);margin:10px 0 4px}
 input[type=text],input[type=date],input[type=time],select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 11px;outline:none;color-scheme:var(--scheme)}
 input:focus,select:focus,textarea:focus{border-color:#7a6cff}

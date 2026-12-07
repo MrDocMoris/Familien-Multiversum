@@ -1,13 +1,9 @@
 {
  "ort": "Nörvenich-Irresheim",
- "stand": "2026-11-30",
+ "stand": "2026-12-07",
  "quelle": "RegioEntsorgung",
  "strassen": {
   "Am Heerweg": [
-   {
-    "date": "2026-12-04",
-    "name": "Gelbe Saecke"
-   },
    {
     "date": "2026-12-10",
     "name": "Restabfall 2-Rad Behaelter 02-woechentl."
@@ -27,13 +23,337 @@
    {
     "date": "2026-12-22",
     "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-02",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-01-09",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-13",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-01-13",
+    "name": "Papierabfuhr 4-Rad Container 04-woechentl."
+   },
+   {
+    "date": "2027-01-15",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-01-20",
+    "name": "Weihnachtsbaum-Sammlung"
+   },
+   {
+    "date": "2027-01-21",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-29",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-02-04",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-10",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-02-10",
+    "name": "Papierabfuhr 4-Rad Container 04-woechentl."
+   },
+   {
+    "date": "2027-02-13",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-02-18",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-26",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-04",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-09",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-03-09",
+    "name": "Papierabfuhr 4-Rad Container 04-woechentl."
+   },
+   {
+    "date": "2027-03-12",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-18",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-27",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-04-02",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-06",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-04-06",
+    "name": "Papierabfuhr 4-Rad Container 04-woechentl."
+   },
+   {
+    "date": "2027-04-09",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-04-15",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-16",
+    "name": "Gruenschnitt-Strassensammlung"
+   },
+   {
+    "date": "2027-04-23",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-04-29",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-04",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-05-04",
+    "name": "Papierabfuhr 4-Rad Container 04-woechentl."
+   },
+   {
+    "date": "2027-05-08",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-05-14",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-22",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-05-28",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-02",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-06-02",
+    "name": "Papierabfuhr 4-Rad Container 04-woechentl."
+   },
+   {
+    "date": "2027-06-04",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-06-10",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-18",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-06-24",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-29",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-06-29",
+    "name": "Papierabfuhr 4-Rad Container 04-woechentl."
+   },
+   {
+    "date": "2027-07-02",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-07-08",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-16",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-07-22",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-27",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-07-27",
+    "name": "Papierabfuhr 4-Rad Container 04-woechentl."
+   },
+   {
+    "date": "2027-07-30",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-05",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-13",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-19",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-24",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-08-24",
+    "name": "Papierabfuhr 4-Rad Container 04-woechentl."
+   },
+   {
+    "date": "2027-08-27",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-09-02",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-10",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-09-16",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-21",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-09-21",
+    "name": "Papierabfuhr 4-Rad Container 04-woechentl."
+   },
+   {
+    "date": "2027-09-24",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-09-30",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-08",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-10-14",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-19",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-10-19",
+    "name": "Papierabfuhr 4-Rad Container 04-woechentl."
+   },
+   {
+    "date": "2027-10-22",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-10-27",
+    "name": "Gruenschnitt-Strassensammlung"
+   },
+   {
+    "date": "2027-10-28",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-06",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-11-11",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-16",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-11-16",
+    "name": "Papierabfuhr 4-Rad Container 04-woechentl."
+   },
+   {
+    "date": "2027-11-19",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-11-25",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-03",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-12-09",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-14",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-12-14",
+    "name": "Papierabfuhr 4-Rad Container 04-woechentl."
+   },
+   {
+    "date": "2027-12-17",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-12-22",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-31",
+    "name": "Gelbe Saecke"
    }
   ],
   "An der Goldkaul": [
-   {
-    "date": "2026-12-04",
-    "name": "Gelbe Saecke"
-   },
    {
     "date": "2026-12-07",
     "name": "Restabfall 2-Rad Behaelter 02-woechentl."
@@ -48,19 +368,287 @@
    },
    {
     "date": "2026-12-21",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-01-02",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-01-06",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-13",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-01-15",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-01-18",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-20",
+    "name": "Weihnachtsbaum-Sammlung"
+   },
+   {
+    "date": "2027-01-29",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-02-01",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-10",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-02-13",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-02-15",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-26",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-01",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-09",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-03-12",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-15",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-27",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-30",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-06",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-04-09",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-04-12",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-16",
+    "name": "Gruenschnitt-Strassensammlung"
+   },
+   {
+    "date": "2027-04-23",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-04-26",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-04",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-05-08",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-05-11",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-22",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-05-24",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-02",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-06-04",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-06-07",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-18",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-06-21",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-29",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-07-02",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-07-05",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-16",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-07-19",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-27",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-07-30",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-02",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-13",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-16",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-24",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-08-27",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-30",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-10",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-09-13",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-21",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-09-24",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-09-27",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-08",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-10-11",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-19",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-10-22",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-10-25",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-27",
+    "name": "Gruenschnitt-Strassensammlung"
+   },
+   {
+    "date": "2027-11-06",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-11-08",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-16",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-11-19",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-11-22",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-03",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-12-06",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-14",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-12-17",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-12-18",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-31",
     "name": "Gelbe Saecke"
    }
   ],
   "Annastraße": [
    {
-    "date": "2026-11-30",
-    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
-   },
-   {
-    "date": "2026-12-04",
-    "name": "Gelbe Saecke"
-   },
-   {
     "date": "2026-12-07",
     "name": "Restabfall 2-Rad Behaelter 02-woechentl."
    },
@@ -83,18 +671,390 @@
    {
     "date": "2026-12-28",
     "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-02",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-01-06",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-12",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-13",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-01-15",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-01-18",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-20",
+    "name": "Weihnachtsbaum-Sammlung"
+   },
+   {
+    "date": "2027-01-25",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-29",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-02-01",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-09",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-10",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-02-13",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-02-15",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-22",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-26",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-01",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-08",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-09",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-03-12",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-15",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-20",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-27",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-30",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-05",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-06",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-04-09",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-04-12",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-16",
+    "name": "Gruenschnitt-Strassensammlung"
+   },
+   {
+    "date": "2027-04-19",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-23",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-04-26",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-03",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-04",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-05-08",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-05-11",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-18",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-22",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-05-24",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-01",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-02",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-06-04",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-06-07",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-14",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-18",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-06-21",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-28",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-29",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-07-02",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-07-05",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-12",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-16",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-07-19",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-26",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-27",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-07-30",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-02",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-09",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-13",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-16",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-23",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-24",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-08-27",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-30",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-06",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-10",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-09-13",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-20",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-21",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-09-24",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-09-27",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-04",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-08",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-10-11",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-18",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-19",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-10-22",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-10-25",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-27",
+    "name": "Gruenschnitt-Strassensammlung"
+   },
+   {
+    "date": "2027-11-02",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-06",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-11-08",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-15",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-16",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-11-19",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-11-22",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-29",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-03",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-12-06",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-13",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-14",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-12-17",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-12-18",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-27",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-31",
+    "name": "Gelbe Saecke"
    }
   ],
   "Brunnenplatz": [
    {
-    "date": "2026-11-30",
-    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
-   },
-   {
-    "date": "2026-12-04",
-    "name": "Gelbe Saecke"
-   },
-   {
     "date": "2026-12-07",
     "name": "Restabfall 2-Rad Behaelter 02-woechentl."
    },
@@ -117,18 +1077,390 @@
    {
     "date": "2026-12-28",
     "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-02",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-01-06",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-12",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-13",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-01-15",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-01-18",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-20",
+    "name": "Weihnachtsbaum-Sammlung"
+   },
+   {
+    "date": "2027-01-25",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-29",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-02-01",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-09",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-10",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-02-13",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-02-15",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-22",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-26",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-01",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-08",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-09",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-03-12",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-15",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-20",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-27",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-30",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-05",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-06",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-04-09",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-04-12",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-16",
+    "name": "Gruenschnitt-Strassensammlung"
+   },
+   {
+    "date": "2027-04-19",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-23",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-04-26",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-03",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-04",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-05-08",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-05-11",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-18",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-22",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-05-24",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-01",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-02",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-06-04",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-06-07",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-14",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-18",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-06-21",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-28",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-29",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-07-02",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-07-05",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-12",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-16",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-07-19",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-26",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-27",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-07-30",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-02",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-09",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-13",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-16",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-23",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-24",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-08-27",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-30",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-06",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-10",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-09-13",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-20",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-21",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-09-24",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-09-27",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-04",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-08",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-10-11",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-18",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-19",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-10-22",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-10-25",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-27",
+    "name": "Gruenschnitt-Strassensammlung"
+   },
+   {
+    "date": "2027-11-02",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-06",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-11-08",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-15",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-16",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-11-19",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-11-22",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-29",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-03",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-12-06",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-13",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-14",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-12-17",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-12-18",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-27",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-31",
+    "name": "Gelbe Saecke"
    }
   ],
   "Eggersheimer Straße": [
    {
-    "date": "2026-11-30",
-    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
-   },
-   {
-    "date": "2026-12-04",
-    "name": "Gelbe Saecke"
-   },
-   {
     "date": "2026-12-07",
     "name": "Restabfall 2-Rad Behaelter 02-woechentl."
    },
@@ -151,13 +1483,389 @@
    {
     "date": "2026-12-28",
     "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-02",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-01-06",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-12",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-13",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-01-15",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-01-18",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-20",
+    "name": "Weihnachtsbaum-Sammlung"
+   },
+   {
+    "date": "2027-01-25",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-29",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-02-01",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-09",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-10",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-02-13",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-02-15",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-22",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-26",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-01",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-08",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-09",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-03-12",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-15",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-20",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-27",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-30",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-05",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-06",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-04-09",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-04-12",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-16",
+    "name": "Gruenschnitt-Strassensammlung"
+   },
+   {
+    "date": "2027-04-19",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-23",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-04-26",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-03",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-04",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-05-08",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-05-11",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-18",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-22",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-05-24",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-01",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-02",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-06-04",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-06-07",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-14",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-18",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-06-21",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-28",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-29",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-07-02",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-07-05",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-12",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-16",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-07-19",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-26",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-27",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-07-30",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-02",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-09",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-13",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-16",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-23",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-24",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-08-27",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-30",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-06",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-10",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-09-13",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-20",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-21",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-09-24",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-09-27",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-04",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-08",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-10-11",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-18",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-19",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-10-22",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-10-25",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-27",
+    "name": "Gruenschnitt-Strassensammlung"
+   },
+   {
+    "date": "2027-11-02",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-06",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-11-08",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-15",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-16",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-11-19",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-11-22",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-29",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-03",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-12-06",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-13",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-14",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-12-17",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-12-18",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-27",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-31",
+    "name": "Gelbe Saecke"
    }
   ],
   "Eifelstraße": [
-   {
-    "date": "2026-12-04",
-    "name": "Gelbe Saecke"
-   },
    {
     "date": "2026-12-07",
     "name": "Restabfall 2-Rad Behaelter 02-woechentl."
@@ -172,19 +1880,287 @@
    },
    {
     "date": "2026-12-21",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-01-02",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-01-06",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-13",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-01-15",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-01-18",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-20",
+    "name": "Weihnachtsbaum-Sammlung"
+   },
+   {
+    "date": "2027-01-29",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-02-01",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-10",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-02-13",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-02-15",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-26",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-01",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-09",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-03-12",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-15",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-27",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-30",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-06",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-04-09",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-04-12",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-16",
+    "name": "Gruenschnitt-Strassensammlung"
+   },
+   {
+    "date": "2027-04-23",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-04-26",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-04",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-05-08",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-05-11",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-22",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-05-24",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-02",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-06-04",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-06-07",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-18",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-06-21",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-29",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-07-02",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-07-05",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-16",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-07-19",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-27",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-07-30",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-02",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-13",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-16",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-24",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-08-27",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-30",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-10",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-09-13",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-21",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-09-24",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-09-27",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-08",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-10-11",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-19",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-10-22",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-10-25",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-27",
+    "name": "Gruenschnitt-Strassensammlung"
+   },
+   {
+    "date": "2027-11-06",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-11-08",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-16",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-11-19",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-11-22",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-03",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-12-06",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-14",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-12-17",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-12-18",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-31",
     "name": "Gelbe Saecke"
    }
   ],
   "Fritz-Rey-Straße": [
    {
-    "date": "2026-11-30",
-    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
-   },
-   {
-    "date": "2026-12-04",
-    "name": "Gelbe Saecke"
-   },
-   {
     "date": "2026-12-07",
     "name": "Restabfall 2-Rad Behaelter 02-woechentl."
    },
@@ -207,18 +2183,390 @@
    {
     "date": "2026-12-28",
     "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-02",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-01-06",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-12",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-13",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-01-15",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-01-18",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-20",
+    "name": "Weihnachtsbaum-Sammlung"
+   },
+   {
+    "date": "2027-01-25",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-29",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-02-01",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-09",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-10",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-02-13",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-02-15",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-22",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-26",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-01",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-08",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-09",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-03-12",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-15",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-20",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-27",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-30",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-05",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-06",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-04-09",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-04-12",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-16",
+    "name": "Gruenschnitt-Strassensammlung"
+   },
+   {
+    "date": "2027-04-19",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-23",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-04-26",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-03",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-04",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-05-08",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-05-11",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-18",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-22",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-05-24",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-01",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-02",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-06-04",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-06-07",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-14",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-18",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-06-21",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-28",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-29",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-07-02",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-07-05",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-12",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-16",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-07-19",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-26",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-27",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-07-30",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-02",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-09",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-13",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-16",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-23",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-24",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-08-27",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-30",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-06",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-10",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-09-13",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-20",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-21",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-09-24",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-09-27",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-04",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-08",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-10-11",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-18",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-19",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-10-22",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-10-25",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-27",
+    "name": "Gruenschnitt-Strassensammlung"
+   },
+   {
+    "date": "2027-11-02",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-06",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-11-08",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-15",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-16",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-11-19",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-11-22",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-29",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-03",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-12-06",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-13",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-14",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-12-17",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-12-18",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-27",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-31",
+    "name": "Gelbe Saecke"
    }
   ],
   "Hochkirchener Straße": [
    {
-    "date": "2026-11-30",
-    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
-   },
-   {
-    "date": "2026-12-04",
-    "name": "Gelbe Saecke"
-   },
-   {
     "date": "2026-12-07",
     "name": "Restabfall 2-Rad Behaelter 02-woechentl."
    },
@@ -241,17 +2589,389 @@
    {
     "date": "2026-12-28",
     "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
-   }
-  ],
-  "Prisselstraße": [
+   },
    {
-    "date": "2026-11-30",
+    "date": "2027-01-02",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-01-06",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-12",
     "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
    },
    {
-    "date": "2026-12-04",
+    "date": "2027-01-13",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-01-15",
     "name": "Gelbe Saecke"
    },
+   {
+    "date": "2027-01-18",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-20",
+    "name": "Weihnachtsbaum-Sammlung"
+   },
+   {
+    "date": "2027-01-25",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-29",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-02-01",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-09",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-10",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-02-13",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-02-15",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-22",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-26",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-01",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-08",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-09",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-03-12",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-15",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-20",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-27",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-30",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-05",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-06",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-04-09",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-04-12",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-16",
+    "name": "Gruenschnitt-Strassensammlung"
+   },
+   {
+    "date": "2027-04-19",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-23",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-04-26",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-03",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-04",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-05-08",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-05-11",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-18",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-22",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-05-24",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-01",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-02",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-06-04",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-06-07",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-14",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-18",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-06-21",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-28",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-29",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-07-02",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-07-05",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-12",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-16",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-07-19",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-26",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-27",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-07-30",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-02",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-09",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-13",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-16",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-23",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-24",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-08-27",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-30",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-06",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-10",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-09-13",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-20",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-21",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-09-24",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-09-27",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-04",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-08",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-10-11",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-18",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-19",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-10-22",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-10-25",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-27",
+    "name": "Gruenschnitt-Strassensammlung"
+   },
+   {
+    "date": "2027-11-02",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-06",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-11-08",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-15",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-16",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-11-19",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-11-22",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-29",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-03",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-12-06",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-13",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-14",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-12-17",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-12-18",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-27",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-31",
+    "name": "Gelbe Saecke"
+   }
+  ],
+  "Prisselstraße": [
    {
     "date": "2026-12-07",
     "name": "Restabfall 2-Rad Behaelter 02-woechentl."
@@ -275,18 +2995,390 @@
    {
     "date": "2026-12-28",
     "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-02",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-01-06",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-12",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-13",
+    "name": "Papierabfuhr 4-Rad Container 04-woechentl."
+   },
+   {
+    "date": "2027-01-15",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-01-18",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-20",
+    "name": "Weihnachtsbaum-Sammlung"
+   },
+   {
+    "date": "2027-01-25",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-29",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-02-01",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-09",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-10",
+    "name": "Papierabfuhr 4-Rad Container 04-woechentl."
+   },
+   {
+    "date": "2027-02-13",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-02-15",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-22",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-26",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-01",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-08",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-09",
+    "name": "Papierabfuhr 4-Rad Container 04-woechentl."
+   },
+   {
+    "date": "2027-03-12",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-15",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-20",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-27",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-30",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-05",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-06",
+    "name": "Papierabfuhr 4-Rad Container 04-woechentl."
+   },
+   {
+    "date": "2027-04-09",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-04-12",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-16",
+    "name": "Gruenschnitt-Strassensammlung"
+   },
+   {
+    "date": "2027-04-19",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-23",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-04-26",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-03",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-04",
+    "name": "Papierabfuhr 4-Rad Container 04-woechentl."
+   },
+   {
+    "date": "2027-05-08",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-05-11",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-18",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-22",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-05-24",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-01",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-02",
+    "name": "Papierabfuhr 4-Rad Container 04-woechentl."
+   },
+   {
+    "date": "2027-06-04",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-06-07",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-14",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-18",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-06-21",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-28",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-29",
+    "name": "Papierabfuhr 4-Rad Container 04-woechentl."
+   },
+   {
+    "date": "2027-07-02",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-07-05",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-12",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-16",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-07-19",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-26",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-27",
+    "name": "Papierabfuhr 4-Rad Container 04-woechentl."
+   },
+   {
+    "date": "2027-07-30",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-02",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-09",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-13",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-16",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-23",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-24",
+    "name": "Papierabfuhr 4-Rad Container 04-woechentl."
+   },
+   {
+    "date": "2027-08-27",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-30",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-06",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-10",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-09-13",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-20",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-21",
+    "name": "Papierabfuhr 4-Rad Container 04-woechentl."
+   },
+   {
+    "date": "2027-09-24",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-09-27",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-04",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-08",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-10-11",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-18",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-19",
+    "name": "Papierabfuhr 4-Rad Container 04-woechentl."
+   },
+   {
+    "date": "2027-10-22",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-10-25",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-27",
+    "name": "Gruenschnitt-Strassensammlung"
+   },
+   {
+    "date": "2027-11-02",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-06",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-11-08",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-15",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-16",
+    "name": "Papierabfuhr 4-Rad Container 04-woechentl."
+   },
+   {
+    "date": "2027-11-19",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-11-22",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-29",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-03",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-12-06",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-13",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-14",
+    "name": "Papierabfuhr 4-Rad Container 04-woechentl."
+   },
+   {
+    "date": "2027-12-17",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-12-18",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-27",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-31",
+    "name": "Gelbe Saecke"
    }
   ],
   "Rosenweg": [
    {
-    "date": "2026-12-03",
-    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
-   },
-   {
-    "date": "2026-12-04",
-    "name": "Gelbe Saecke"
-   },
-   {
     "date": "2026-12-10",
     "name": "Restabfall 2-Rad Behaelter 02-woechentl."
    },
@@ -305,18 +3397,394 @@
    {
     "date": "2026-12-22",
     "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-02",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-01-04",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-09",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-13",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-01-15",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-15",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-01-20",
+    "name": "Weihnachtsbaum-Sammlung"
+   },
+   {
+    "date": "2027-01-21",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-28",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-29",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-02-04",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-10",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-02-12",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-13",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-02-18",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-25",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-26",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-04",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-09",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-03-11",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-12",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-18",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-24",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-27",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-04-02",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-06",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-04-08",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-09",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-04-15",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-16",
+    "name": "Gruenschnitt-Strassensammlung"
+   },
+   {
+    "date": "2027-04-22",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-23",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-04-29",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-04",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-05-07",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-08",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-05-14",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-21",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-22",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-05-28",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-02",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-06-04",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-04",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-06-10",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-17",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-18",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-06-24",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-29",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-07-01",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-02",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-07-08",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-15",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-16",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-07-22",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-27",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-07-29",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-30",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-05",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-12",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-13",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-19",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-24",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-08-26",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-27",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-09-02",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-09",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-10",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-09-16",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-21",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-09-23",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-24",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-09-30",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-07",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-08",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-10-14",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-19",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-10-21",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-22",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-10-27",
+    "name": "Gruenschnitt-Strassensammlung"
+   },
+   {
+    "date": "2027-10-28",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-05",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-06",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-11-11",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-16",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-11-18",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-19",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-11-25",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-02",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-03",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-12-09",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-14",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-12-16",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-17",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-12-22",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-30",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-31",
+    "name": "Gelbe Saecke"
    }
   ],
   "Weststraße": [
    {
-    "date": "2026-12-03",
-    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
-   },
-   {
-    "date": "2026-12-04",
-    "name": "Gelbe Saecke"
-   },
-   {
     "date": "2026-12-10",
     "name": "Restabfall 2-Rad Behaelter 02-woechentl."
    },
@@ -335,6 +3803,390 @@
    {
     "date": "2026-12-22",
     "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-02",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-01-04",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-09",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-13",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-01-15",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-15",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-01-20",
+    "name": "Weihnachtsbaum-Sammlung"
+   },
+   {
+    "date": "2027-01-21",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-28",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-01-29",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-02-04",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-10",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-02-12",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-13",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-02-18",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-25",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-02-26",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-04",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-09",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-03-11",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-12",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-03-18",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-24",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-03-27",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-04-02",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-06",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-04-08",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-09",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-04-15",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-16",
+    "name": "Gruenschnitt-Strassensammlung"
+   },
+   {
+    "date": "2027-04-22",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-04-23",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-04-29",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-04",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-05-07",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-08",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-05-14",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-21",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-05-22",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-05-28",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-02",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-06-04",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-04",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-06-10",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-17",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-18",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-06-24",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-06-29",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-07-01",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-02",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-07-08",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-15",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-16",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-07-22",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-27",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-07-29",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-07-30",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-05",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-12",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-13",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-08-19",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-24",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-08-26",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-08-27",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-09-02",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-09",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-10",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-09-16",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-21",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-09-23",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-09-24",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-09-30",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-07",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-08",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-10-14",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-19",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-10-21",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-10-22",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-10-27",
+    "name": "Gruenschnitt-Strassensammlung"
+   },
+   {
+    "date": "2027-10-28",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-05",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-06",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-11-11",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-16",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-11-18",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-11-19",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-11-25",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-02",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-03",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-12-09",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-14",
+    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
+   },
+   {
+    "date": "2027-12-16",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-17",
+    "name": "Gelbe Saecke"
+   },
+   {
+    "date": "2027-12-22",
+    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-30",
+    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
+   },
+   {
+    "date": "2027-12-31",
+    "name": "Gelbe Saecke"
    }
   ]
  }

@@ -1,7 +1,9 @@
 {
-  "build": 27,
-  "version": "1.27",
-  "size": 4254501,
-  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.27/Familien-Multiversum.apk",
-  "notes": "Medikamenten-Erinnerung: wiederholt sich bis „Genommen“ bestätigt, Abstand wählbar, nur auf dem eigenen Handy"
+  "build": 29,
+  "version": "1.29",
+  "size": 5524205,
+  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.29/Familien-Multiversum.apk",
+  "web": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.29/web.zip",
+  "minNative": 29,
+  "notes": "Automatische Updates ohne APK: App-Dateien werden im Hintergrund geladen und beim nächsten Öffnen aktiv (mit automatischem Zurückspringen bei Fehlern)"
 }

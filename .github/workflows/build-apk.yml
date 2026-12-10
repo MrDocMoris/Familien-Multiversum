@@ -8,6 +8,7 @@ on:
       - tests/**
       - assets/icon.svg
       - .github/workflows/build-apk.yml
+      - app/native-min.txt
   workflow_dispatch:
 
 permissions:
@@ -65,7 +66,7 @@ jobs:
           mkdir -p build/www
           cd build
           npm init -y > /dev/null
-          npm i --no-audit --no-fund @capacitor/core@7 @capacitor/android@7 @capacitor/browser@7 @capacitor/app@7 @capacitor/local-notifications@7 @capacitor/filesystem@7 @capacitor/haptics@7
+          npm i --no-audit --no-fund @capacitor/core@7 @capacitor/android@7 @capacitor/browser@7 @capacitor/app@7 @capacitor/local-notifications@7 @capacitor/filesystem@7 @capacitor/haptics@7 @capgo/capacitor-updater@7
           npm i --no-audit --no-fund -D @capacitor/cli@7
           cp -r ../web/. www/
           sed -i 's/const APP_BUILD = 0;/const APP_BUILD = ${{ github.run_number }};/' www/app.js
@@ -82,7 +83,8 @@ jobs:
           sed -i 's#<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk[^"]*" rel="stylesheet">#<link href="fonts.css" rel="stylesheet">#; /fonts.googleapis.com" rel="preconnect"\|preconnect" href="https:\/\/fonts.googleapis.com"/d' www/index.html
           grep -q 'href="fonts.css"' www/index.html
           grep -q "fonts/files/space-grotesk-latin-400-normal.woff2" www/fonts.css
-          echo "{\"appId\":\"$APP_ID\",\"appName\":\"$APP_NAME\",\"webDir\":\"www\"}" > capacitor.config.json
+          # Automatische Updates ohne APK (nur App-Dateien, eigener Download von GitHub – keine Cloud, keine Statistik)
+          jq -n --arg id "$APP_ID" --arg n "$APP_NAME" '{appId:$id, appName:$n, webDir:"www", plugins:{CapacitorUpdater:{autoUpdate:false, statsUrl:"", updateUrl:"", channelUrl:"", appReadyTimeout:15000, autoDeleteFailed:true, autoDeletePrevious:true, resetWhenUpdate:true}}}' > capacitor.config.json
           cat capacitor.config.json
           npx cap add android
           # Berechtigungen: Erinnerungen (genaue Uhrzeit) und Sicherung in "Dokumente" (ältere Android-Versionen)
@@ -122,7 +124,11 @@ jobs:
       - name: APK bauen
         run: |
           cd build
+          # App-Dateien für das automatische Update packen (index.html liegt oben im ZIP)
+          (cd www && zip -qr "$GITHUB_WORKSPACE/web.zip" .)
+          unzip -l "$GITHUB_WORKSPACE/web.zip" | grep -q ' index.html$'
           npx cap sync android
+          grep -q CapacitorUpdater android/app/src/main/assets/capacitor.config.json
           cd android
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
@@ -142,7 +148,9 @@ jobs:
           body: ${{ github.event.head_commit.message }}
           prerelease: ${{ env.APP_DEV == '1' }}
           make_latest: ${{ env.APP_DEV == '1' && 'false' || 'true' }}
-          files: Familien-Multiversum.apk
+          files: |
+            Familien-Multiversum.apk
+            web.zip
 
       - name: Update-Info fuer die App (app/version.json)
         env:
@@ -154,8 +162,11 @@ jobs:
           SIZE=$(stat -c %s Familien-Multiversum.apk)
           URL="https://github.com/${{ github.repository }}/releases/download/$TAG/Familien-Multiversum.apk"
           FIRST=$(printf '%s' "$NOTES" | head -1)
-          jq -n --argjson b "$N" --arg v "1.$N" --argjson s "$SIZE" --arg a "$URL" --arg n "$FIRST" \
-            '{build:$b, version:$v, size:$s, apk:$a, notes:$n}' > $VF
+          WEB="https://github.com/${{ github.repository }}/releases/download/$TAG/web.zip"
+          # minNative: ab dieser APK-Version gehen Updates automatisch (bei neuen Android-Funktionen hochsetzen)
+          MIN=$(cat app/native-min.txt 2>/dev/null || echo "$N")
+          jq -n --argjson b "$N" --arg v "1.$N" --argjson s "$SIZE" --arg a "$URL" --arg n "$FIRST" --arg w "$WEB" --argjson m "$MIN" \
+            '{build:$b, version:$v, size:$s, apk:$a, web:$w, minNative:$m, notes:$n}' > $VF
           cat $VF
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"

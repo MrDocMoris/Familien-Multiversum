@@ -1,7 +1,7 @@
 {
-  "build": 26,
-  "version": "1.26",
-  "size": 4250538,
-  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.26/Familien-Multiversum.apk",
-  "notes": "DEV 1.22–1.25 übernommen: Geburtstag ohne Jahr, Fenster wegwischen, Sichtbarkeit pro Person, Testliste"
+  "build": 27,
+  "version": "1.27",
+  "size": 4254501,
+  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.27/Familien-Multiversum.apk",
+  "notes": "Medikamenten-Erinnerung: wiederholt sich bis „Genommen“ bestätigt, Abstand wählbar, nur auf dem eigenen Handy"
 }

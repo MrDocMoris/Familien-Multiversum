@@ -218,6 +218,14 @@ async def main():
         check(await pg.evaluate("S.meds.length === 1 && !('meds' in syncDoc()) && 'meds' in JSON.parse(backupJSON())"), "Medikamente werden nicht abgeglichen")
         await pg.evaluate("S.meds = []; S.medlog = {}; saveMeds(); renderAll()")
 
+        # Automatisches Update (Plugin simuliert)
+        ok = await pg.evaluate("""async () => { const calls = [];
+          const U = {list: async () => ({bundles: []}), download: async o => { calls.push('dl:' + o.version); return {id: 'b1', version: o.version}; }, next: async o => { calls.push('next:' + o.id); }};
+          await otaLoad(U, 99, 'https://x/web.zip', false);
+          return calls.join(',') === 'dl:1.99,next:b1' && S.otaReady && S.otaReady.id === 'b1' && !!document.querySelector('#otabar'); }""")
+        check(ok, "Automatisches Update: lädt im Hintergrund und zeigt Hinweis")
+        await pg.evaluate("S.otaReady = null; document.querySelector('#otabar') && document.querySelector('#otabar').remove()")
+
         # Testliste
         await pg.evaluate("openTestList()"); await pg.wait_for_timeout(300)
         await pg.click("#sheet [data-ok]"); await pg.wait_for_timeout(200)

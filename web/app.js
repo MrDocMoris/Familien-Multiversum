@@ -839,7 +839,7 @@ function openSettings(){
   renderHidList();
   $('#s-hol').onclick = () => { S.cfg.showHol = !S.cfg.showHol; $('#s-hol').classList.toggle('on', S.cfg.showHol); saveCfg(); renderAll(); };
   $('#s-fer').onclick = () => { S.cfg.showFer = !S.cfg.showFer; $('#s-fer').classList.toggle('on', S.cfg.showFer); saveCfg(); renderAll(); };
-  $('#upd-check').onclick = () => { if(S.update) showUpdateSheet(); else checkUpdate(true); };
+  $('#upd-check').onclick = () => { if(S.otaReady) otaApply(); else if(S.update && !S.update.ota) showUpdateSheet(); else checkUpdate(true); };
   $('#s-ok').onclick = () => { upd(); closeSheet(); };
   const doExport = async (share) => {
     const evs = share ? S.events.filter(e => !e.vis || e.vis === 'both') : S.events;
@@ -869,17 +869,50 @@ async function checkUpdate(manual){
     try{ r = await fetch(UPDATE_INFO + '?t=' + Date.now(), {cache:'no-store'}); }
     catch(e){ if(manual) toast('Keine Verbindung – bist du online?'); return; }
     if(!r.ok){ if(manual) toast(r.status === 404 ? 'Update-Info nicht gefunden – ist das GitHub-Repo öffentlich?' : `Update-Server antwortet nicht (Fehler ${r.status})`); return; }
-    const v = await r.json(); // {build, notes, size, apk}
+    const v = await r.json(); // {build, notes, size, apk, web, minNative}
     const build = parseInt(v.build, 10);
     S.update = (build > APP_BUILD && v.apk) ? {build, url:v.apk, notes:v.notes || '', size:v.size} : null;
+    // Automatisches Update ohne APK: nur die App-Dateien werden ausgetauscht (geht, solange die installierte APK neu genug ist)
+    const UPD = NATIVE && plug('CapacitorUpdater');
+    if(S.update && UPD && v.web){
+      let nat = 0; try{ nat = parseInt(String((await UPD.getBuiltinVersion()).version).split('.').pop(), 10) || 0; }catch(e){}
+      if(nat && nat >= (parseInt(v.minNative, 10) || Infinity)){ S.update.ota = true; renderUpdateInfo(); await otaLoad(UPD, build, v.web, manual); return; }
+    }
     renderUpdateInfo();
     if(S.update){ if(manual || store('fm_upd_skip') !== build) showUpdateSheet(); }
     else if(manual) toast('Du hast die neueste Version');
   }catch(e){ if(manual) toast('Update-Info ist fehlerhaft'); }
 }
+let _otaBusy = false;
+async function otaLoad(UPD, build, url, manual){
+  if(S.otaReady && S.otaReady.build === build){ showOtaBar(); if(manual) otaApply(); return; }
+  if(_otaBusy) return; _otaBusy = true;
+  try{
+    const ver = '1.' + build;
+    let b = null; try{ b = ((await UPD.list()).bundles || []).find(x => x.version === ver && x.status !== 'error'); }catch(e){}
+    if(!b){ if(manual) toast(`Update ${ver} wird geladen …`); b = await UPD.download({url, version:ver}); }
+    await UPD.next({id:b.id}); // wird spätestens beim nächsten Öffnen der App aktiv
+    S.otaReady = {build, id:b.id}; renderUpdateInfo(); showOtaBar();
+    if(manual) otaApply();
+  }catch(e){
+    console.log('Auto-Update:', e);
+    if(manual){ S.update.ota = false; showUpdateSheet(); }
+  }finally{ _otaBusy = false; }
+}
+function showOtaBar(){
+  if(!S.otaReady || $('#otabar')) return;
+  const b = document.createElement('button'); b.id = 'otabar'; b.className = 'otabar';
+  b.innerHTML = `✨ <span><b>Update 1.${S.otaReady.build} ist da</b> · Tippen zum Neustarten – sonst beim nächsten Öffnen</span>`;
+  b.onclick = otaApply; document.body.appendChild(b);
+}
+async function otaApply(){
+  const UPD = plug('CapacitorUpdater'); if(!UPD || !S.otaReady) return;
+  toast('Update wird eingespielt …');
+  try{ await UPD.set({id:S.otaReady.id}); }catch(e){ toast('Update klappt gerade nicht – kommt beim nächsten Öffnen'); }
+}
 function renderUpdateInfo(){
   const el = $('#upd-info'); if(!el) return;
-  el.innerHTML = `Version 1.${APP_BUILD || '–'}` + (S.update ? ` · <b style="color:var(--acc)">1.${S.update.build} verfügbar</b>` : '');
+  el.innerHTML = `Version 1.${APP_BUILD || '–'}` + (S.otaReady ? ` · <b style="color:var(--acc)">1.${S.otaReady.build} geladen – Neustart</b>` : S.update ? ` · <b style="color:var(--acc)">1.${S.update.build} verfügbar</b>` : '') + (NATIVE && plug('CapacitorUpdater') ? '<br><small class="muted">Updates kommen automatisch</small>' : '');
 }
 function showUpdateSheet(){
   const u = S.update; if(!u) return;
@@ -2168,6 +2201,10 @@ renderAll(); renderBadges(); renderSyncBadge();
 // Um Mitternacht / nach längerer Pause "Heute" aktualisieren
 document.addEventListener('visibilitychange', () => { if(!document.hidden) renderStats(); });
 setTimeout(() => checkUpdate(false), 2500);
+// App ist sauber gestartet → automatisches Update behalten (sonst springt die App von selbst auf die vorige Version zurück)
+if(NATIVE && plug('CapacitorUpdater')) plug('CapacitorUpdater').notifyAppReady().catch(() => {});
+// Beim Zurückkehren in die App (höchstens alle 30 Minuten) nach Updates schauen
+{ let _lastUpd = Date.now(); document.addEventListener('visibilitychange', () => { if(!document.hidden && Date.now() - _lastUpd > 30 * 60000){ _lastUpd = Date.now(); checkUpdate(false); } }); }
 setTimeout(async () => { if(SY.token){ await syncRefreshToken(); syncNow(false); } }, 1500);
 setTimeout(() => { const t = store('fm_muellfetch'); if(S.waste.auto || !S.muellSrc) if(!t || Date.now() - t > 2 * 864e5) fetchMuell(false); }, 3500);
 if(NATIVE){

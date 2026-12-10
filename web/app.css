@@ -321,3 +321,6 @@ html.light #fab{box-shadow:0 0 0 3px rgba(var(--acc2rgb),.25),0 6px 18px rgba(va
 #m-days,#m-rep{flex-wrap:wrap}
 #m-days button[data-d=all]{flex-basis:100%}
 #m-rep button{flex:1 0 30%}
+
+/* Automatisches Update bereit */
+.otabar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:10px;align-items:center;text-align:left;padding:12px 14px;border-radius:16px;border:1px solid rgba(var(--accrgb),.5);background:var(--panel);color:var(--text);font:inherit;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 18px rgba(var(--accrgb),.25)}

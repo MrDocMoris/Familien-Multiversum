@@ -61,6 +61,7 @@ const _P = {
   party:'<path d="M4 20l4.5-12 7.5 7.5z"/><path d="M14 4.5c.5 1.2.3 2.3-.6 3.2M18.5 9.5c1.2-.5 2.3-.3 3.2.6M16.5 3.5v.1M20.5 5.5v.1M19 13v.1"/>',
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/>',
   trash:'<path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13"/><path d="M10 11v5.5M14 11v5.5"/>',
+  pill:'<g transform="rotate(-45 12 12)"><rect x="2.5" y="8" width="19" height="8" rx="4"/><path d="M12 8v8"/><path d="M12 8H6.5a4 4 0 0 0 0 8H12z" fill="currentColor"/></g>',
   paw:'<ellipse cx="12" cy="16.2" rx="4.2" ry="3.6"/><circle cx="6" cy="10.5" r="1.9"/><circle cx="9.5" cy="6.3" r="1.9"/><circle cx="14.5" cy="6.3" r="1.9"/><circle cx="18" cy="10.5" r="1.9"/>',
   pin:'<path d="M9 3.5h6l-1 5 3.5 3.5h-11L10 8.5z"/><path d="M12 12v8.5"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
@@ -72,7 +73,7 @@ const _P = {
   cart:'<path d="M3 4h2.5l2 11h10.5l2-8H6.5"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/>',
 };
 const ICON = new Proxy({}, {get:(_, k) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${_P[k] || _P.info}</svg>`});
-const EMO2ICON = {'📌':'pin', '🐶':'paw', '🗑️':'trash', '⚙️':'gear', '🎂':'cake', '💍':'heart', '🎉':'party', '🏖️':'sun', '📅':'calendar', '🔒':'lock', '👥':'users', '⭐':'star'};
+const EMO2ICON = {'💊':'pill', '📌':'pin', '🐶':'paw', '🗑️':'trash', '⚙️':'gear', '🎂':'cake', '💍':'heart', '🎉':'party', '🏖️':'sun', '📅':'calendar', '🔒':'lock', '👥':'users', '⭐':'star'};
 const deEmoji = h => h.replace(/🔒|⭐/g, m => ICON[EMO2ICON[m]]);
 
 /* ===== Fehler-Melder ===== */
@@ -844,7 +845,7 @@ function openSettings(){
     const evs = share ? S.events.filter(e => !e.vis || e.vis === 'both') : S.events;
     const cfg = share ? {nameA:S.cfg.nameA, nameB:S.cfg.nameB, colorA:S.cfg.colorA, colorB:S.cfg.colorB, cats:S.cfg.cats, tcol:S.cfg.tcol, changed:S.cfg.changed || 0} : S.cfg;
     const notes = share ? S.notes.filter(n => !n.vis || n.vis === 'both') : S.notes;
-    const data = JSON.stringify({app:'familien-multiversum', v:3, date:new Date().toISOString(), cfg, events:evs, evDel:S.evDel, lists:S.lists, listsDel:S.listsDel, meals:S.meals, favs:S.favs, favsDel:S.favsDel, notes, notesDel:S.notesDel, dog:S.dog, waste:S.waste});
+    const data = JSON.stringify({app:'familien-multiversum', v:3, date:new Date().toISOString(), cfg, events:evs, evDel:S.evDel, lists:S.lists, listsDel:S.listsDel, meals:S.meals, favs:S.favs, favsDel:S.favsDel, notes, notesDel:S.notesDel, dog:S.dog, waste:S.waste, ...(share ? {} : {meds:S.meds})});
     try{ await navigator.clipboard.writeText(data); toast(share ? 'Kopiert – jetzt per WhatsApp schicken' : 'Sicherung kopiert'); }
     catch(e){ openSheet(`<h2>Sicherung</h2><p class="muted">Text markieren und kopieren:</p><textarea style="min-height:200px" readonly>${esc(data)}</textarea><div class="btns"><button class="btn" onclick="closeSheet()">Schließen</button></div>`); }
   };
@@ -1115,13 +1116,14 @@ function renderHints(){
     const d = dogDue(it); if(!d) return; const n = Math.round((parse(d) - parse(t)) / 864e5);
     if(n <= 7) out.push(`<button class="hint ${n < 0 ? 'bad' : 'warn'}" data-go="dog">${ICON.paw} <span><b>${esc(it.name)}</b> ${n < 0 ? `ist seit ${-n} Tag${n === -1 ? '' : 'en'} fällig` : n === 0 ? 'ist heute fällig' : `in ${n} Tag${n === 1 ? '' : 'en'} fällig`}</span></button>`);
   });
+  medDue().forEach(x => out.unshift(`<button class="hint medhint" data-medk="${esc(x.k)}">💊 <span><b>${esc(x.m.name)}</b> · ${esc(x.tm)} Uhr${x.m.dose ? ' · ' + esc(x.m.dose) : ''} – <b>Genommen?</b> Tippen zum Bestätigen</span></button>`));
   if(APP_DEV && TESTLISTE.length){ const d = testDone(); if(d < TESTLISTE.length) out.unshift(`<button class="hint" data-go="testl">🧪 <span><b>Testliste</b> · ${d}/${TESTLISTE.length} neue Funktionen getestet</span></button>`); }
   if(!S.events.length) out.push(`<button class="hint" data-go="import">${ICON.imp} <span><b>Von FamilyWall umsteigen?</b> Termine mit einem Tipp übernehmen</span></button>`);
   $('#hints').innerHTML = out.join('');
   $('#hints').style.display = out.length ? '' : 'none';
-  $$('#hints .hint').forEach(b => b.onclick = () => b.dataset.vd ? select(b.dataset.vd) : b.dataset.go === 'import' ? openImport() : b.dataset.go === 'testl' ? openTestList() : openSub(b.dataset.go));
+  $$('#hints .hint').forEach(b => b.onclick = () => b.dataset.medk ? takeDose(b.dataset.medk) : b.dataset.vd ? select(b.dataset.vd) : b.dataset.go === 'import' ? openImport() : b.dataset.go === 'testl' ? openTestList() : openSub(b.dataset.go));
   const nm = dogItems().filter(it => { const d = dogDue(it); return d && d <= t; }).length;
-  $('#b-more').textContent = nm || '';
+  $('#b-more').textContent = (nm + medDue().length) || '';
 }
 
 /* ================= Essensplan ================= */
@@ -1131,7 +1133,7 @@ S.favsDel = store('fm_favsdel') || {};
 const favKey = n => String(n || '').trim().toLowerCase();
 const saveMeals = () => { store('fm_meals', S.meals); store('fm_favmeals', S.favs); store('fm_favsdel', S.favsDel); autoBackup(); };
 S.week = mondayOf(todayStr());
-const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+const MED_WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 function renderMeals(){
   const t = todayStr(), days = [...Array(7)].map((_, i) => addDays(S.week, i));
   const a = parse(days[0]), b = parse(days[6]);
@@ -1143,7 +1145,7 @@ function renderMeals(){
       <div class="t">${range}</div>
       <button class="iconbtn" id="w-next" aria-label="Nächste Woche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div>
     ${days.map((d, i) => { const m = S.meals[d]; const dd = parse(d);
-      return `<button class="meal${d === t ? ' today' : ''}" data-d="${d}"><span class="dd"><span>${WD[i]}</span><b>${dd.getDate()}</b></span><span class="mn">${m && m.name ? `<b>${esc(m.name)}</b>${m.ing ? `<small>${esc(splitIng(m.ing).join(', '))}</small>` : ''}` : '<span class="plan">+ Gericht planen</span>'}</span></button>`; }).join('')}
+      return `<button class="meal${d === t ? ' today' : ''}" data-d="${d}"><span class="dd"><span>${MED_WD[i]}</span><b>${dd.getDate()}</b></span><span class="mn">${m && m.name ? `<b>${esc(m.name)}</b>${m.ing ? `<small>${esc(splitIng(m.ing).join(', '))}</small>` : ''}` : '<span class="plan">+ Gericht planen</span>'}</span></button>`; }).join('')}
     <div class="btns"><button class="btn pri" id="w-shop">🛒 Zutaten der Woche auf die Einkaufsliste</button></div>
     ${S.favs.length ? `<h3>⭐ Lieblingsgerichte (${S.favs.length})</h3><div class="chips">${S.favs.map((f, i) => `<button class="chip" data-fi="${i}">${esc(f.name)}</button>`).join('')}</div><p class="muted" style="font-size:12px">Antippen zum Bearbeiten oder Löschen.</p>` : ''}`;
   $('#w-prev').onclick = () => { S.week = addDays(S.week, -7); renderMeals(); };
@@ -1161,7 +1163,7 @@ function editMeal(ds){
   const isFav = n => S.favs.some(f => f.name.toLowerCase() === String(n).trim().toLowerCase());
   let fav = m.name ? isFav(m.name) : false;
   openSheet(`
-    <h2>${WD[(d.getDay() + 6) % 7]}, ${d.getDate()}. ${MONTHS[d.getMonth()]}</h2>
+    <h2>${MED_WD[(d.getDay() + 6) % 7]}, ${d.getDate()}. ${MONTHS[d.getMonth()]}</h2>
     ${S.favs.length ? `<label class="f">Lieblingsgerichte</label><div class="chips" id="m-favs">${S.favs.map((f, i) => `<button class="chip" data-fi="${i}">${esc(f.name)}</button>`).join('')}</div>` : ''}
     <label class="f">Gericht</label><input type="text" id="m-name" maxlength="60" placeholder="z. B. Lasagne, Gemüsesuppe …" value="${esc(m.name)}">
     <label class="f">Zutaten (eine pro Zeile oder mit Komma)</label><textarea id="m-ing" placeholder="Hackfleisch&#10;Lasagneplatten&#10;Tomaten">${esc(m.ing || '')}</textarea>
@@ -1206,6 +1208,7 @@ function renderMore(){
   const tiles = [
     ['notes', ICON.pin, 'Pinnwand', notes ? `${notes} Notiz${notes === 1 ? '' : 'en'}` : 'WLAN, Nummern, Zählerstände …', '#ffd23f,#ff8a3d'],
     ['dog', ICON.paw, S.dog.name || 'Hunde-Ecke', dueTxt, '#ff7a8a,#d6336c'],
+    ['meds', ICON.pill, 'Medikamente', (() => { const d = medDue().length, n = medDosesOn(t).filter(x => !x.st && x.tm > nowHM())[0]; return d ? `⚠️ ${d} noch nicht bestätigt` : n ? `Nächste: ${n.tm} ${n.m.name}` : S.meds.length ? 'Heute alles erledigt ✓' : 'Erinnerung zum Einnehmen'; })(), '#7fe3ff,#3d7bff'],
     ['waste', ICON.trash, 'Müllabfuhr', nextW ? `${nextW.i === 0 ? 'Heute' : nextW.i === 1 ? 'Morgen' : fmtShort(addDays(t, nextW.i))}: ${nextW.w.map(x => x.name).join(', ')}` : 'Tonnen einrichten', '#7dffb5,#1fa37a'],
     ['settings', ICON.gear, 'Einstellungen', 'Personen, Sicherung, Updates', '#a78bff,#6b4cff'],
   ];
@@ -1214,7 +1217,7 @@ function renderMore(){
 }
 S.sub = null;
 function openSub(k){ S.sub = k; showView('sub'); }
-function renderSub(){ ({notes:renderNotes, dog:renderDog, waste:renderWaste}[S.sub] || (() => showView('more')))(); }
+function renderSub(){ ({notes:renderNotes, dog:renderDog, meds:renderMeds, waste:renderWaste}[S.sub] || (() => showView('more')))(); }
 const subHead = (title, extra = '') => { const m = title.match(/^(\S+)\s+(.*)$/); const em = m && !/[A-Za-zÄÖÜäöü]/.test(m[1]) ? m[1] : ''; const tx = em ? m[2] : title;
   return `<div class="subhead"><button class="iconbtn" id="sub-back" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>${em ? `<span class="subic">${EMO2ICON[em] ? ICON[EMO2ICON[em]] : em}</span>` : ''}<h1>${tx}</h1>${extra}</div>`; };
 const bindBack = () => { $('#sub-back').onclick = () => showView('more'); };
@@ -1328,6 +1331,120 @@ function editCare(it){
     saveDog(); closeSheet(); renderDog();
   };
   if(it) $('#c-del').onclick = () => { S.dog.items = S.dog.items.filter(x => x.id !== it.id); saveDog(); closeSheet(); renderDog(); };
+}
+
+
+/* ================= Medikamente (nur auf diesem Handy – nur wer sie anlegt, wird erinnert) ================= */
+S.meds = store('fm_meds') || [];
+S.medlog = store('fm_medlog') || {};
+setInterval(() => { if(document.hidden) return; renderBadges(); if(S.view === 'cal') renderHints(); else if(S.view === 'sub' && S.sub === 'meds' && !$('#sheet').classList.contains('on')) renderMeds(); }, 60000);
+const saveMeds = () => { store('fm_meds', S.meds); store('fm_medlog', S.medlog); scheduleReminders(); backupSoon(); };
+const MED_REP = [[0, 'Nie'], [5, '5 Min'], [10, '10 Min'], [15, '15 Min'], [30, '30 Min'], [60, '1 Std']];
+const medRepeats = m => m.rep ? Math.min(12, Math.floor(180 / m.rep)) : 0; // höchstens 3 Stunden lang nachhaken
+const medKey = (m, ds, tm) => `${m.id}|${ds}|${tm}`;
+const medOnDay = (m, ds) => (!m.start || ds >= m.start) && (!m.until || ds <= m.until) && (!(m.days || []).length || m.days.includes((parse(ds).getDay() + 6) % 7));
+function medDosesOn(ds){
+  const out = [];
+  S.meds.forEach(m => { if(m.paused || !medOnDay(m, ds)) return; (m.times || []).forEach(tm => { const k = medKey(m, ds, tm); out.push({m, tm, ds, k, st:S.medlog[k]}); }); });
+  return out.sort((a, b) => a.tm.localeCompare(b.tm));
+}
+const nowHM = () => { const d = new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+const medDue = () => medDosesOn(todayStr()).filter(x => !x.st && x.tm <= nowHM());
+const medNotifIds = (m, k) => Array.from({length:medRepeats(m) + 1}, (_, i) => ({id:hashId('med|' + k + '|' + i)}));
+async function medSetState(k, st){
+  const [id] = k.split('|'), m = S.meds.find(x => x.id === id);
+  if(st) S.medlog[k] = st; else delete S.medlog[k];
+  const cut = addDays(todayStr(), -40); Object.keys(S.medlog).forEach(x => { if(x.split('|')[1] < cut) delete S.medlog[x]; });
+  saveMeds(); renderBadges(); if(S.view === 'cal') renderHints(); if(S.view === 'sub' && S.sub === 'meds') renderMeds();
+  const LN = NATIVE && plug('LocalNotifications');
+  if(LN && m && st){ const ids = medNotifIds(m, k); try{ await LN.cancel({notifications:ids}); }catch(e){} try{ await LN.removeDeliveredNotifications({notifications:ids}); }catch(e){} }
+}
+function takeDose(k){ medSetState(k, Date.now()); haptic('medium'); const m = S.meds.find(x => x.id === k.split('|')[0]); toast(`✅ ${m ? m.name : 'Medikament'} genommen`); }
+function medStatus(x){
+  if(x.st > 0) return `<span class="st good">✅ genommen um ${new Date(x.st).toTimeString().slice(0, 5)}</span>`;
+  if(x.st === -1) return '<span class="st">übersprungen</span>';
+  if(x.ds < todayStr() || (x.ds === todayStr() && x.tm <= nowHM())) return '<span class="st bad">fällig – bitte bestätigen</span>';
+  return '<span class="st">noch nicht fällig</span>';
+}
+function renderMeds(){
+  const t = todayStr(), today = medDosesOn(t);
+  const daysTxt = m => !(m.days || []).length ? 'täglich' : m.days.map(i => MED_WD[i]).join(', ');
+  $('#sub').innerHTML = subHead('💊 Medikamente') + `
+    <div id="md-exact"></div>
+    <h3 style="margin-top:0">Heute</h3>
+    ${today.length ? today.map(x => `<div class="care" data-k="${esc(x.k)}"><span class="ic">💊</span><button class="cm"><b>${esc(x.tm)} · ${esc(x.m.name)}</b><small>${esc(x.m.dose || '')}</small>${medStatus(x)}</button>${x.st ? `<button class="ok undo">Rück-<br>gängig</button>` : `<button class="ok">✔ Ge-<br>nommen</button>`}</div>`).join('')
+      : '<div class="empty" style="padding:14px">Heute nichts einzunehmen.</div>'}
+    <h3>Meine Medikamente</h3>
+    ${S.meds.length ? S.meds.map(m => `<button class="set-row medrow" data-id="${esc(m.id)}" style="width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;padding:10px 0"><span style="flex:1;min-width:0"><b>${esc(m.name)}</b>${m.dose ? ' · ' + esc(m.dose) : ''}<br><small class="muted">${esc((m.times || []).join(', '))} Uhr · ${esc(daysTxt(m))} · Wiederholung: ${m.rep ? 'alle ' + (MED_REP.find(r => r[0] === m.rep) || [0, m.rep + ' Min'])[1] : 'nie'}${m.paused ? ' · ⏸ pausiert' : ''}</small></span><span class="muted">›</span></button>`).join('') : '<div class="empty" style="padding:14px">Noch keine Medikamente eingetragen.</div>'}
+    <div class="btns" style="margin-top:12px"><button class="btn pri" id="md-add">+ Medikament hinzufügen</button></div>
+    <p class="muted" style="font-size:12px;margin-top:10px">🔒 Medikamente bleiben nur auf diesem Handy – nur du siehst sie und nur du wirst erinnert. Die Erinnerung kommt so lange wieder, bis du sie mit „Genommen“ bestätigst (höchstens 3 Stunden).</p>`;
+  bindBack();
+  $('#md-add').onclick = () => editMed(null);
+  $$('#sub .medrow').forEach(b => b.onclick = () => editMed(S.meds.find(m => m.id === b.dataset.id)));
+  $$('#sub .care').forEach(r => { const k = r.dataset.k;
+    r.querySelector('.ok').onclick = () => r.querySelector('.ok').classList.contains('undo') ? medSetState(k, 0) : takeDose(k);
+    r.querySelector('.cm').onclick = () => doseSheet(k); });
+  medExactHint();
+}
+async function medExactHint(){
+  const LN = NATIVE && plug('LocalNotifications'), box = $('#md-exact'); if(!LN || !box || !S.meds.length) return;
+  try{
+    const p = await LN.checkPermissions();
+    if(p.display !== 'granted'){ box.innerHTML = '<button class="hint" id="md-perm" style="margin-bottom:12px">🔔 <span><b>Benachrichtigungen sind aus.</b> Tippen, um sie zu erlauben – sonst kommt keine Erinnerung.</span></button>'; $('#md-perm').onclick = async () => { await askNotify(true); scheduleReminders(); renderMeds(); }; return; }
+    const ex = LN.checkExactNotificationSetting ? await LN.checkExactNotificationSetting() : null;
+    if(ex && ex.exact_alarm && ex.exact_alarm !== 'granted'){ box.innerHTML = '<button class="hint" id="md-ex" style="margin-bottom:12px">⏰ <span><b>Pünktliche Erinnerungen erlauben</b> – sonst kann Android sie ein paar Minuten verzögern.</span></button>'; $('#md-ex').onclick = async () => { try{ await LN.changeExactNotificationSetting(); }catch(e){} }; }
+  }catch(e){}
+}
+function doseSheet(k){
+  const [id, ds, tm] = k.split('|'), m = S.meds.find(x => x.id === id); if(!m) return;
+  const st = S.medlog[k];
+  openSheet(`<h2>💊 ${esc(m.name)}</h2><p class="muted" style="margin:0 0 6px">${esc(fmtShort(ds))} · ${esc(tm)} Uhr${m.dose ? ' · ' + esc(m.dose) : ''}</p>${m.note ? `<p style="margin:0 0 6px">${esc(m.note)}</p>` : ''}
+    <div class="btns"><button class="btn pri" id="ds-ok">✔ Genommen</button><button class="btn" id="ds-skip">Auslassen</button></div>
+    ${st ? '<div class="btns" style="margin-top:8px"><button class="btn" id="ds-undo">Zurücksetzen</button></div>' : ''}`);
+  $('#ds-ok').onclick = () => { closeSheet(); takeDose(k); };
+  $('#ds-skip').onclick = () => { closeSheet(); medSetState(k, -1); toast('Übersprungen'); };
+  if($('#ds-undo')) $('#ds-undo').onclick = () => { closeSheet(); medSetState(k, 0); };
+}
+function editMed(m){
+  const f = m ? JSON.parse(JSON.stringify(m)) : {name:'', dose:'', times:['08:00'], days:[], rep:15, note:'', start:todayStr(), until:''};
+  const timesHtml = () => f.times.map((tm, i) => `<div class="two" style="margin-bottom:6px;align-items:center"><input type="time" data-ti="${i}" value="${esc(tm)}" style="flex:3">${f.times.length > 1 ? `<button class="btn" data-tx="${i}" style="flex:1;min-width:0">✕</button>` : ''}</div>`).join('');
+  openSheet(`<h2>${m ? 'Medikament bearbeiten' : 'Neues Medikament'}</h2>
+    <label class="f">Name</label><input type="text" id="m-name" maxlength="40" value="${esc(f.name)}" placeholder="z. B. Ibuprofen">
+    <label class="f">Dosis (optional)</label><input type="text" id="m-dose" maxlength="40" value="${esc(f.dose)}" placeholder="z. B. 1 Tablette, 400 mg">
+    <label class="f">Uhrzeit(en)</label><div id="m-times">${timesHtml()}</div>
+    <div class="btns" style="margin-top:0"><button class="btn" id="m-tadd">+ Weitere Uhrzeit</button></div>
+    <label class="f">An welchen Tagen?</label>
+    <div class="seg" id="m-days"><button data-d="all" class="${!f.days.length ? 'on' : ''}">Täglich</button>${MED_WD.map((w, i) => `<button data-d="${i}" class="${f.days.includes(i) ? 'on' : ''}">${w}</button>`).join('')}</div>
+    <label class="f">Erinnerung wiederholen, bis bestätigt</label>
+    <div class="seg" id="m-rep">${MED_REP.map(([v, n]) => `<button data-v="${v}" class="${f.rep === v ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <div class="two"><div><label class="f">Ab</label><input type="date" id="m-start" value="${esc(f.start || '')}"></div><div><label class="f">Bis (optional)</label><input type="date" id="m-until" value="${esc(f.until || '')}"></div></div>
+    <label class="f">Notiz (optional)</label><input type="text" id="m-note" maxlength="80" value="${esc(f.note || '')}" placeholder="z. B. nach dem Essen">
+    ${m ? `<div class="sw" style="margin-top:12px"><span>Pausieren<br><small class="muted">keine Erinnerungen, bleibt gespeichert</small></span><button class="tog${f.paused ? ' on' : ''}" id="m-pause"></button></div>` : ''}
+    <div class="btns"><button class="btn pri" id="m-save">Speichern</button><button class="btn" id="m-x">Abbrechen</button></div>
+    ${m ? '<div class="btns" style="margin-top:8px"><button class="btn del" id="m-del">Medikament löschen</button></div>' : ''}`);
+  const readTimes = () => { $$('#m-times [data-ti]').forEach(i => { f.times[+i.dataset.ti] = i.value; }); };
+  const bindTimes = () => $$('#m-times [data-tx]').forEach(b => b.onclick = () => { readTimes(); f.times.splice(+b.dataset.tx, 1); $('#m-times').innerHTML = timesHtml(); bindTimes(); });
+  bindTimes();
+  $('#m-tadd').onclick = () => { readTimes(); const last = f.times[f.times.length - 1] || '08:00'; const h = Math.min(23, +last.slice(0, 2) + 12); f.times.push(pad2(h) + last.slice(2)); $('#m-times').innerHTML = timesHtml(); bindTimes(); };
+  $$('#m-days button').forEach(b => b.onclick = () => {
+    if(b.dataset.d === 'all') f.days = []; else { const d = +b.dataset.d; f.days = f.days.includes(d) ? f.days.filter(x => x !== d) : [...f.days, d].sort(); if(f.days.length === 7) f.days = []; }
+    $$('#m-days button').forEach(x => x.classList.toggle('on', x.dataset.d === 'all' ? !f.days.length : f.days.includes(+x.dataset.d)));
+  });
+  $$('#m-rep button').forEach(b => b.onclick = () => { f.rep = +b.dataset.v; $$('#m-rep button').forEach(x => x.classList.toggle('on', x === b)); });
+  if($('#m-pause')) $('#m-pause').onclick = () => { f.paused = !f.paused; $('#m-pause').classList.toggle('on', !!f.paused); };
+  $('#m-x').onclick = closeSheet;
+  $('#m-save').onclick = () => {
+    readTimes(); f.name = $('#m-name').value.trim(); f.dose = $('#m-dose').value.trim(); f.note = $('#m-note').value.trim(); f.start = $('#m-start').value; f.until = $('#m-until').value;
+    f.times = [...new Set(f.times.filter(Boolean))].sort();
+    if(!f.name){ toast('Bitte einen Namen eingeben'); return; }
+    if(!f.times.length){ toast('Bitte eine Uhrzeit wählen'); return; }
+    if(f.until && f.start && f.until < f.start){ toast('„Bis“ liegt vor „Ab“'); return; }
+    if(m) Object.assign(m, f, {changed:Date.now()}); else S.meds.push({...f, id:uid(), owner:S.cfg.me === 'b' ? 'b' : 'a', created:Date.now()});
+    if(!m) askNotify(true);
+    saveMeds(); closeSheet(); renderMeds(); renderBadges(); toast(m ? 'Gespeichert' : '💊 Angelegt – du wirst erinnert');
+  };
+  if(m) $('#m-del').onclick = () => { const b = $('#m-del'); if(!b.dataset.sure){ b.dataset.sure = '1'; b.textContent = 'Wirklich löschen?'; return; }
+    S.meds = S.meds.filter(x => x.id !== m.id); Object.keys(S.medlog).forEach(k => { if(k.startsWith(m.id + '|')) delete S.medlog[k]; }); saveMeds(); closeSheet(); renderMeds(); renderBadges(); };
 }
 
 /* ================= Müllabfuhr ================= */
@@ -1508,6 +1625,8 @@ function mergeData(d, manual){
   const newer = (t, m) => (manual && !t.changed && !m.changed) || wins(t, m, t.changed || 0, m.changed || 0);
   if(d.dog && d.dog.items && newer(d.dog, S.dog)){ const mine = S.dog; S.dog = JSON.parse(JSON.stringify(d.dog)); let kept = false; S.dog.items.forEach(it => { const o = (mine.items || []).find(x => x.id === it.id); if(o && (o.last || '') > (it.last || '')){ it.last = o.last; kept = true; } }); if(kept) S.dog.changed = Date.now(); if(!S.dog.name) S.dog.name = mine.name; if(!S.dog.vet) S.dog.vet = mine.vet; }
   if(d.waste && ((d.waste.bins || []).length || (d.waste.dates || []).length || d.waste.auto || d.waste.changed) && newer(d.waste, S.waste)) S.waste = Object.assign({bins:[], dates:[], remind:true}, JSON.parse(JSON.stringify(d.waste)));
+  // Medikamente: nur aus einer eigenen Sicherung (werden nie mit dem anderen Handy abgeglichen)
+  if(manual && Array.isArray(d.meds)) d.meds.forEach(m => { if(m && m.id && !S.meds.some(x => x.id === m.id)) S.meds.push(m); });
   // Namen & Farben
   if(d.cfg){
     if(manual && !d.cfg.changed) S.cfg = Object.assign(S.cfg, d.cfg, {me, notify});
@@ -1519,7 +1638,7 @@ function mergeData(d, manual){
 function persistAll(){
   store('fm_events', S.events); store('fm_evdel', S.evDel); store('fm_lists', S.lists); store('fm_listsdel', S.listsDel);
   store('fm_notes', S.notes); store('fm_notesdel', S.notesDel); store('fm_meals', S.meals); store('fm_favmeals', S.favs); store('fm_favsdel', S.favsDel);
-  store('fm_dog', S.dog); store('fm_waste', S.waste); store('fm_cfg', S.cfg);
+  store('fm_dog', S.dog); store('fm_waste', S.waste); store('fm_cfg', S.cfg); store('fm_meds', S.meds);
 }
 function refreshAfterMerge(){
   applyColors(); scheduleReminders(); backupSoon(); renderBadges();
@@ -1537,7 +1656,7 @@ function importBackup(text){
 
 /* ================= Automatische Sicherung (Dokumente/Familien-Multiversum) ================= */
 const BK_DIR = 'Familien-Multiversum';
-const backupJSON = () => JSON.stringify({app:'familien-multiversum', v:3, date:new Date().toISOString(), cfg:S.cfg, events:S.events, evDel:S.evDel, lists:S.lists || [], listsDel:S.listsDel || [], meals:S.meals, favs:S.favs, favsDel:S.favsDel, notes:S.notes, notesDel:S.notesDel, dog:S.dog, waste:S.waste});
+const backupJSON = () => JSON.stringify({app:'familien-multiversum', v:3, date:new Date().toISOString(), cfg:S.cfg, events:S.events, evDel:S.evDel, lists:S.lists || [], listsDel:S.listsDel || [], meals:S.meals, favs:S.favs, favsDel:S.favsDel, notes:S.notes, notesDel:S.notesDel, dog:S.dog, waste:S.waste, meds:S.meds});
 let _bkT;
 function backupSoon(){ if(!NATIVE) return; clearTimeout(_bkT); _bkT = setTimeout(() => writeBackup(false), 3000); }
 function autoBackup(){ backupSoon(); syncSoon(); } // nach jeder eigenen Änderung: sichern + mit dem Server abgleichen
@@ -1584,9 +1703,16 @@ async function doSchedule(){
   try{
     const pend = await LN.getPending();
     if(pend.notifications && pend.notifications.length) await LN.cancel({notifications:pend.notifications.map(n => ({id:n.id}))});
-    if(!S.cfg.notify) return;
     const perm = await LN.checkPermissions(); if(perm.display !== 'granted') return;
-    const now = Date.now(), t = todayStr(), list = [];
+    const now = Date.now(), t = todayStr(), list = [], meds = [];
+    // Medikamente: kommen immer (auch wenn Termin-Erinnerungen aus sind) und wiederholen sich, bis bestätigt
+    for(let i = 0; i <= 2; i++) medDosesOn(addDays(t, i)).forEach(x => { if(x.st) return;
+      const [hh, mm] = x.tm.split(':').map(Number), base = parse(x.ds); base.setHours(hh, mm, 0, 0);
+      for(let k = 0; k <= medRepeats(x.m); k++){ const at = new Date(base.getTime() + k * x.m.rep * 60000); if(at.getTime() <= now + 5000) continue;
+        meds.push({id:hashId('med|' + x.k + '|' + k), title:(k ? '⏰ Noch nicht bestätigt: ' : '💊 ') + x.m.name, body:`${x.m.dose ? x.m.dose + ' · ' : ''}${x.tm} Uhr – bitte mit „Genommen“ bestätigen${x.m.note ? '\n' + x.m.note : ''}`,
+          schedule:{at, allowWhileIdle:true}, channelId:'meds', actionTypeId:'MED', extra:{med:x.k}}); } });
+    if(meds.length){ meds.sort((a, b) => a.schedule.at - b.schedule.at); await LN.schedule({notifications:meds.slice(0, 150)}); }
+    if(!S.cfg.notify) return;
     for(let i = 0; i <= 45; i++){
       const ds = addDays(t, i);
       for(const e of S.events){
@@ -1646,7 +1772,16 @@ async function renderNotifyInfo(){
     el.textContent = !S.cfg.notify ? 'aus' : p.display === 'granted' ? 'aktiv – für Termine & Geburtstage' : 'Bitte Benachrichtigungen erlauben (Android-Einstellungen)'; }catch(e){ el.textContent = ''; }
 }
 if(NATIVE){
-  try{ plug('LocalNotifications').addListener('localNotificationActionPerformed', a => { const d = a && a.notification && a.notification.extra && a.notification.extra.date; if(d){ closeSheet(); showView('cal'); select(d); } }); }catch(e){}
+  try{
+    const LN = plug('LocalNotifications');
+    LN.createChannel && LN.createChannel({id:'meds', name:'Medikamente', description:'Erinnerung zum Einnehmen – kommt wieder, bis bestätigt', importance:5, visibility:1, vibration:true, lights:true}).catch(() => {});
+    LN.registerActionTypes && LN.registerActionTypes({types:[{id:'MED', actions:[{id:'taken', title:'✅ Genommen'}, {id:'open', title:'Öffnen'}]}]}).catch(() => {});
+    LN.addListener('localNotificationActionPerformed', a => {
+      const ex = (a && a.notification && a.notification.extra) || {};
+      if(ex.med){ if(a.actionId === 'taken'){ if(!S.medlog[ex.med]) takeDose(ex.med); } else { closeSheet(); openSub('meds'); if(!S.medlog[ex.med]) doseSheet(ex.med); } return; }
+      if(ex.date){ closeSheet(); showView('cal'); select(ex.date); }
+    });
+  }catch(e){}
 }
 
 /* ================= Gemeinsamer Speicher (eigener Server mit PocketBase) ================= */
@@ -1982,13 +2117,11 @@ async function refreshEverything(){
 /* ===== DEV-Testliste: neue Funktionen abhaken (wie bei TCG Multiversum) ===== */
 // [Schlüssel, Text, Build] – neue Punkte unten anhängen; der Schlüssel enthält die Build-Nummer
 const TESTLISTE = [
-  ['b22:ohnejahr', '🎂 Geburtstag ohne Jahr: „Jahr weglassen“ → nur Tag und Monat, ohne Altersangabe'],
-  ['b23:wisch', '👇 Fenster (z. B. Bearbeiten) am Griff nach unten wegwischen, kurz ziehen springt zurück'],
-  ['b24:ausblenden', '🙈 Gemeinsamen Termin öffnen → „Für mich ausblenden“ (der andere sieht ihn weiter)'],
-  ['b24:zurueck', '👁 Einstellungen → Personen: ausgeblendete anzeigen bzw. einzeln wieder einblenden'],
-  ['b24:testliste', '🧪 Diese Testliste: abhaken, Fehler mit Notiz, Bericht kopieren'],
-  ['b25:nurpartner', '🙈 Termin für deine Frau anlegen: „Wer sieht das?“ → „Nur …“ – du siehst ihn danach nicht mehr, sie schon'],
-  ['b25:nachtr', '✏️ Nachträglich: Termin öffnen und auf „Nur …“ umstellen bzw. zurück auf „Wir beide“']
+  ['b27:med', '💊 Mehr → Medikamente: Medikament mit Uhrzeit, Tagen und Wiederholung anlegen'],
+  ['b27:medbest', '🔔 Erinnerung kommt pünktlich, „✅ Genommen“ in der Benachrichtigung stoppt die Wiederholungen'],
+  ['b27:medwdh', '⏰ Ohne Bestätigung kommt sie im gewählten Abstand wieder'],
+  ['b27:medstart', '🏠 Fällige Einnahme steht oben im Kalender – Tippen bestätigt sie'],
+  ['b27:medfrau', '🔒 Deine Frau sieht deine Medikamente nicht und bekommt keine Erinnerung']
 ];
 S.testl = store('fm_testliste') || {};
 const testDone = () => TESTLISTE.filter(([k]) => S.testl[k] && S.testl[k].st).length;

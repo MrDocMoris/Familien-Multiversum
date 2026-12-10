@@ -202,6 +202,22 @@ async def main():
         check(await pg.evaluate("S.cfg.showHidden = false; const e = S.events.find(x => x.title === 'Tattoo Frau'); !e.hide && eventsOn(e.date).includes(e)"), "Nachträglich zurück auf „Wir beide“")
         await pg.evaluate("S.events = S.events.filter(e => e.title !== 'Tattoo Frau'); saveEvents(); renderAll()")
 
+        # Medikamente
+        await pg.evaluate("openSub('meds')"); await pg.wait_for_timeout(300)
+        await pg.click("#md-add"); await pg.wait_for_timeout(300)
+        await pg.fill("#m-name", "Ibuprofen"); await pg.fill("#m-dose", "400 mg")
+        await pg.click("#m-rep button[data-v='10']")
+        await pg.evaluate("document.querySelector('#m-times [data-ti]').value = '00:00'")
+        await pg.click("#m-save"); await pg.wait_for_timeout(300)
+        check(await pg.evaluate("S.meds.length === 1 && S.meds[0].rep === 10 && S.meds[0].times[0] === '00:00' && JSON.parse(localStorage.fm_meds).length === 1"), "Medikament angelegt (Uhrzeit, Wiederholung)")
+        check(await pg.evaluate("medDue().length === 1 && document.querySelectorAll('#sub .care').length === 1"), "Fällige Einnahme wird angezeigt")
+        await pg.evaluate("showView('cal')"); await pg.wait_for_timeout(300)
+        check(await pg.locator("#hints .medhint").count() == 1, "Fällige Einnahme steht oben im Kalender")
+        await pg.click("#hints .medhint"); await pg.wait_for_timeout(300)
+        check(await pg.evaluate("medDue().length === 0 && Object.values(S.medlog)[0] > 0 && !document.querySelector('#hints .medhint')"), "Tippen bestätigt „Genommen“")
+        check(await pg.evaluate("S.meds.length === 1 && !('meds' in syncDoc()) && 'meds' in JSON.parse(backupJSON())"), "Medikamente werden nicht abgeglichen")
+        await pg.evaluate("S.meds = []; S.medlog = {}; saveMeds(); renderAll()")
+
         # Testliste
         await pg.evaluate("openTestList()"); await pg.wait_for_timeout(300)
         await pg.click("#sheet [data-ok]"); await pg.wait_for_timeout(200)

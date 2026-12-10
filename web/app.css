@@ -316,3 +316,8 @@ html.light #fab{box-shadow:0 0 0 3px rgba(var(--acc2rgb),.25),0 6px 18px rgba(va
 .tl-row.ok>span:first-child{opacity:.7}
 .tl-b{display:flex;gap:5px;flex:none}.tl-b button{width:40px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:inherit;font-size:16px}
 .tl-b button[data-ok].on{background:#2fbf71;color:#fff;border-color:#2fbf71}.tl-b button[data-bad].on{background:#e5484d;color:#fff;border-color:#e5484d}
+
+/* Medikamente */
+#m-days,#m-rep{flex-wrap:wrap}
+#m-days button[data-d=all]{flex-basis:100%}
+#m-rep button{flex:1 0 30%}

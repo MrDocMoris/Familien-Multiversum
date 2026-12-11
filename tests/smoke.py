@@ -226,6 +226,27 @@ async def main():
         check(ok, "Automatisches Update: lädt im Hintergrund und zeigt Hinweis")
         await pg.evaluate("S.otaReady = null; document.querySelector('#otabar') && document.querySelector('#otabar').remove()")
 
+        # Garten & Pflanzen
+        await pg.evaluate("openSub('garden')"); await pg.wait_for_timeout(300)
+        await pg.click("#pl-add"); await pg.wait_for_timeout(300)
+        await pg.fill("#pp-q", "Monst"); await pg.wait_for_timeout(100)
+        await pg.click("#pp-list .plchip[data-k=monstera]"); await pg.wait_for_timeout(300)
+        check(await pg.evaluate("document.querySelector('#p-name').value === 'Monstera' && document.querySelector('#p-w').value === '7'"), "Pflanze aus dem Lexikon: Werte voreingestellt")
+        await pg.click("#p-save"); await pg.wait_for_timeout(300)
+        check(await pg.evaluate("S.plants.length === 1 && plDueList().length === 1 && document.querySelectorAll('#sub .care').length === 1"), "Pflanze angelegt und fällig")
+        await pg.click("#sub .care .ok"); await pg.wait_for_timeout(300)
+        check(await pg.evaluate("S.plants[0].lastW === todayStr() && plDueList().length === 0 && plNext(S.plants[0], 'w') > todayStr()"), "„Gegossen“ schiebt den nächsten Termin weiter")
+        check(await pg.evaluate("syncDoc().plants.length === 1 && JSON.parse(backupJSON()).plants.length === 1"), "Pflanzen werden abgeglichen und gesichert")
+        ok = await pg.evaluate("""() => { const p = {id:'x1', name:'Tomate', place:'beet', water:2, feed:14, lastW:'', lastF:''};
+          return plWaterDays(p, '2026-12-11') === 0 && plWaterDays(p, '2026-07-01') === 2 && !plFeedOn(p, '2026-12-11') && plFeedOn(p, '2026-06-01'); }""")
+        check(ok, "Winterpause draußen, Düngen nur März–September")
+        await pg.click("#g-tabs button[data-t=cal]"); await pg.wait_for_timeout(200)
+        check(await pg.locator(".gtodo li").count() >= 3, "Gartenkalender zeigt Aufgaben des Monats")
+        await pg.click("#g-tabs button[data-t=lex]"); await pg.wait_for_timeout(200)
+        await pg.click("#sub .plchip[data-k=tomate]"); await pg.wait_for_timeout(300)
+        check(await pg.locator("#pi-add").count() == 1, "Lexikon: Pflanzeninfo mit „Hinzufügen“")
+        await pg.evaluate("closeSheet(); S.plants = []; S.plantsDel = {}; S.gTab = 'mine'; savePlants(); renderAll()")
+
         # Testliste
         await pg.evaluate("openTestList()"); await pg.wait_for_timeout(300)
         await pg.click("#sheet [data-ok]"); await pg.wait_for_timeout(200)

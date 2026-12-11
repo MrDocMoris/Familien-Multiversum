@@ -1,0 +1,46 @@
+# Vorübergehender Test: klappt das automatische Update ohne APK? (DEV 1.30 installieren -> Update auf 1.31 beobachten)
+name: OTA-Test
+on:
+  push:
+    branches: [ota-test]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: DEV 1.30 laden
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          gh release download dev-1.30 -R ${{ github.repository }} -p '*.apk' -O app.apk
+          cat > test.sh << 'SH'
+          P=de.mrdocmoris.familie.dev
+          F='updater|Capacitor/Console|chromium|AndroidRuntime|okhttp|Download'
+          adb install -r app.apk
+          adb logcat -c
+          adb shell monkey -p $P -c android.intent.category.LAUNCHER 1
+          sleep 75
+          adb logcat -d > log1.txt
+          echo "===== 1. Start (1.30) ====="; grep -iE "$F" log1.txt | tail -120
+          adb exec-out screencap -p > s1.png
+          adb root >/dev/null 2>&1; sleep 3
+          echo "===== Dateien ====="; adb shell "find /data/data/$P/files -maxdepth 3 | head -40" || true
+          adb shell am force-stop $P; sleep 2; adb logcat -c
+          adb shell monkey -p $P -c android.intent.category.LAUNCHER 1
+          sleep 45
+          adb logcat -d > log2.txt
+          echo "===== 2. Start (sollte 1.31 sein) ====="; grep -iE "$F" log2.txt | tail -120
+          adb exec-out screencap -p > s2.png
+          SH
+      - name: KVM freischalten
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash test.sh

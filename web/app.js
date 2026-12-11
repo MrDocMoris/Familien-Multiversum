@@ -564,7 +564,7 @@ function editEvent(id){
   const now = new Date(), h = Math.min(now.getHours() + 1, 22);
   const f = ex ? {type:'event', vis:'both', ...ex} : {type:'event', vis:'both', title:'', date:S.sel, allDay:false, start:`${pad2(h)}:00`, end:`${pad2(h + 1)}:00`, who:'both', repeat:'none', note:''};
   const meKey = S.cfg.me === 'b' ? 'b' : 'a', otherKey = meKey === 'a' ? 'b' : 'a', otherName = otherKey === 'b' ? S.cfg.nameB : S.cfg.nameA;
-  f._hideMe = !!(ex && isShared(ex) && hiddenForMe(ex));
+  f._priv = f.vis !== 'both' || !!(ex && isShared(ex) && hiddenForMe(ex)); f._lockMe = f.vis !== 'both'; // war „nur ich“ → bleibt so, bis „Für wen?“ geändert wird
   openSheet(`
     <h2 id="e-h">${ex ? 'Bearbeiten' : 'Neu'}</h2>
     <div class="seg seg4" id="e-type"><button data-k="event" class="${!YEARLY(f.type) && f.type !== 'vac' ? 'on' : ''}">${ICON.calendar} Termin</button><button data-k="vac" class="${f.type === 'vac' ? 'on' : ''}">${ICON.sun} Urlaub</button><button data-k="bday" class="${f.type === 'bday' ? 'on' : ''}">${ICON.cake} Geburtstag</button><button data-k="anniv" class="${f.type === 'anniv' ? 'on' : ''}">${ICON.heart} Jahrestag</button></div>
@@ -592,14 +592,11 @@ function editEvent(id){
     </div>
     <label class="f">Erinnerung</label>
     <div class="seg" id="e-rem"></div>
-    <div class="nv"><label class="f">Wer sieht das?</label>
-    <div class="seg" id="e-vis"><button data-k="both" class="${f.vis === 'both' && !f._hideMe ? 'on' : ''}">${ICON.users} Wir beide</button><button data-k="${meKey}" class="${f.vis !== 'both' ? 'on' : ''}">${ICON.lock} Nur ich</button><button data-k="other" class="${f.vis === 'both' && f._hideMe ? 'on' : ''}">🙈 Nur ${esc(otherName)}</button></div>
-    <p class="muted" id="e-vishint" style="font-size:12px;margin:6px 2px 0"${f._hideMe ? '' : ' hidden'}>Du siehst den Eintrag danach nicht mehr – ${esc(otherName)} schon. Zurückholen: Einstellungen → Personen.</p></div>
+    <div class="nv"><div class="sw" style="margin-top:12px"><span id="e-privl"></span><button class="tog${f._priv ? ' on' : ''}" id="e-priv" aria-label="Privat"></button></div></div>
     <p class="muted vac-only" style="font-size:12px;margin:10px 0 0">${ICON.users} Urlaub sehen immer alle – im Kalender farbig hinterlegt.</p>
     <div class="sw"><span>⭐ Countdown auf der Startseite<br><small class="muted">„Noch 12 Tage bis …“</small></span><button class="tog${f.star ? ' on' : ''}" id="e-star" aria-label="Countdown"></button></div>
     <label class="f">Notiz</label><textarea id="e-note" maxlength="500" placeholder="optional">${esc(f.note || '')}</textarea>
     <div class="btns"><button class="btn pri" id="e-save">Speichern</button><button class="btn" id="e-cancel">Abbrechen</button></div>
-    ${ex && isShared(ex) ? `<div class="btns" style="margin-top:8px"><button class="btn" id="e-hide">${hiddenForMe(ex) ? '👁 Für mich wieder einblenden' : '🙈 Für mich ausblenden'}</button></div><p class="muted" style="font-size:12px;margin:4px 2px 0">${hiddenForMe(ex) ? 'Du siehst den Eintrag gerade nur, weil „Ausgeblendete anzeigen“ an ist.' : `Nur du siehst ihn dann nicht mehr – ${esc(S.cfg.me === 'b' ? S.cfg.nameA : S.cfg.nameB)} weiterhin. Zurückholen: Einstellungen → Personen.`}</p>` : ''}
     ${ex ? `<div class="btns" style="margin-top:8px"><button class="btn del" id="e-del">Löschen</button></div>` : ''}`);
   let applyType = () => {
     const yr = YEARLY(f.type), an = f.type === 'anniv', bd = f.type === 'bday', vac = f.type === 'vac';
@@ -661,11 +658,12 @@ function editEvent(id){
   };
   drawCats();
   $('#e-star').onclick = () => { f.star = !f.star; $('#e-star').classList.toggle('on', f.star); };
-  $$('#e-vis button').forEach(b => b.onclick = () => {
-    const k = b.dataset.k; f._hideMe = k === 'other'; f.vis = f._hideMe ? 'both' : k;
-    $$('#e-vis button').forEach(x => x.classList.toggle('on', x === b)); $('#e-vishint').hidden = !f._hideMe;
-    if(f._hideMe && f.who !== otherKey && !YEARLY(f.type)){ f.who = otherKey; $$('#e-who button').forEach(x => x.classList.toggle('on', x.dataset.k === otherKey)); }
-  });
+  // Ein Schalter statt doppelter Auswahl: „Für wen?“ bestimmt, wer den privaten Eintrag sieht
+  const privLabel = () => { const other = f.who === otherKey && !f._lockMe;
+    $('#e-privl').innerHTML = other ? `🙈 Nur ${esc(otherName)} sieht das<br><small class="muted">du siehst es nach dem Speichern nicht mehr (zurückholen: Einstellungen → Personen)</small>`
+      : `🔒 Nur ich sehe das<br><small class="muted">${esc(otherName)} sieht den Eintrag nicht</small>`; };
+  privLabel();
+  $('#e-priv').onclick = () => { f._priv = !f._priv; $('#e-priv').classList.toggle('on', f._priv); haptic(); };
   $('#e-year').onclick = () => {
     // Datum zwischen Kalenderfeld und Tag/Monat-Auswahl mitnehmen
     if(!f.noYear){ const v = $('#e-date').value; if(v){ $('#e-dd').value = v.slice(8, 10); $('#e-mm').value = v.slice(5, 7); } }
@@ -674,7 +672,7 @@ function editEvent(id){
   };
   if(!ex) setTimeout(() => $('#e-title').focus(), 260);
   $('#e-all').onclick = () => { f.allDay = !f.allDay; $('#e-all').classList.toggle('on', f.allDay); $('#e-times').style.display = f.allDay ? 'none' : ''; drawRem(); };
-  $$('#e-who button').forEach(b => b.onclick = () => { f.who = b.dataset.k; $$('#e-who button').forEach(x => x.classList.toggle('on', x === b)); });
+  $$('#e-who button').forEach(b => b.onclick = () => { f.who = b.dataset.k; $$('#e-who button').forEach(x => x.classList.toggle('on', x === b)); f._lockMe = false; privLabel(); });
   $$('#e-rep button').forEach(b => b.onclick = () => { f.repeat = b.dataset.k; $$('#e-rep button').forEach(x => x.classList.toggle('on', x === b)); });
   // Beginn verschoben -> Ende mit gleicher Dauer mitverschieben
   let prevStart = f.start;
@@ -710,15 +708,15 @@ function editEvent(id){
     if(!f.allDay && !f.endDate && f.end && f.end < f.start){ toast('Das Ende liegt vor dem Beginn'); return; }
     if(f.allDay){ f.start = ''; f.end = ''; }
     f.remind = normRemind(f);
-    { const hideMe = f.vis === 'both' && f.type !== 'vac' && f._hideMe, h = (Array.isArray(f.hide) ? f.hide : []).filter(x => x !== meKey);
-      if(hideMe) h.push(meKey); if(h.length) f.hide = h; else delete f.hide; delete f._hideMe; }
+    { const priv = f.type !== 'vac' && f._priv, hideMe = priv && f.who === otherKey && !f._lockMe, h = (Array.isArray(f.hide) ? f.hide : []).filter(x => x !== meKey);
+      f.vis = priv && !hideMe ? meKey : 'both';
+      if(hideMe) h.push(meKey); if(h.length) f.hide = h; else delete f.hide; delete f._priv; delete f._lockMe; }
     if(ex){ if(isShared(ex) && !isShared(f)) markDel(S.evDel, ex.id); Object.assign(ex, f, {changed:Date.now() + 1}); if(!f.hide) delete ex.hide; }
     else S.events.push({...f, id:Date.now().toString(36) + Math.random().toString(36).slice(2, 7), created:Date.now()});
     saveEvents(); closeSheet(); if(!YEARLY(f.type)) select(f.date); renderAll();
     const em = f.type === 'bday' ? '🎂 ' : f.type === 'anniv' ? '💍 ' : f.type === 'vac' ? '🌴 ' : '';
     toast(em + (f.vis !== 'both' ? 'Gespeichert – nur für dich sichtbar' : (f.hide || []).includes(meKey) ? `Gespeichert – nur ${otherName} sieht es` : ex ? 'Gespeichert' : f.type === 'event' ? 'Termin angelegt' : f.type === 'vac' ? 'Urlaub eingetragen – sehen alle' : 'Gespeichert'));
   };
-  if($('#e-hide')) $('#e-hide').onclick = () => { const on = !hiddenForMe(ex); setHidden(ex, on); haptic(); closeSheet(); toast(on ? '🙈 Für dich ausgeblendet' : '👁 Wieder eingeblendet'); };
   if(ex) $('#e-del').onclick = () => {
     const b = $('#e-del');
     if(!b.dataset.sure){ b.dataset.sure = '1'; b.textContent = 'Wirklich löschen?'; return; }
@@ -2352,6 +2350,8 @@ async function refreshEverything(){
 /* ===== DEV-Testliste: neue Funktionen abhaken (wie bei TCG Multiversum) ===== */
 // [Schlüssel, Text, Build] – neue Punkte unten anhängen; der Schlüssel enthält die Build-Nummer
 const TESTLISTE = [
+  ['vis:1', '✂️ Termin: nur noch „Für wen?“ + ein Schalter (kein doppeltes „Wer sieht das?“ / „Für mich ausblenden“ mehr)'],
+  ['vis:2', '🔒 Für wen = ich → „Nur ich sehe das“ · Für wen = Frau → „Nur sie sieht das“'],
   ['ota:1', '✨ Dieses Update kam von selbst: unten „Update ist da“ – ohne APK, ohne Installieren'],
   ['ota:2', '🔄 Tippen auf den Hinweis startet neu, alle Daten sind noch da'],
   ['g:add', '🌱 Mehr → Garten & Pflanzen: Pflanze aus der Liste hinzufügen (Gießen/Düngen ist voreingestellt)'],

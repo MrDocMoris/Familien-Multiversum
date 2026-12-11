@@ -178,7 +178,7 @@ async def main():
         # Für mich ausblenden / wieder einblenden
         await pg.evaluate("""() => { S.cfg.me = 'a'; S.events.push({id:'hid1', type:'event', title:'Tattoo', date:todayStr(), allDay:true, who:'b', vis:'both', repeat:'none'}); saveEvents(); renderAll(); }""")
         await pg.evaluate("editEvent('hid1')"); await pg.wait_for_timeout(300)
-        await pg.click("#e-hide"); await pg.wait_for_timeout(300)
+        await pg.click("#e-priv"); await pg.click("#e-save"); await pg.wait_for_timeout(300)
         check(await pg.evaluate("!eventsOn(todayStr()).some(e => e.id === 'hid1')"), "Termin für mich ausgeblendet")
         check(await pg.evaluate("S.cfg.me = 'b'; const r = eventsOn(todayStr()).some(e => e.id === 'hid1'); S.cfg.me = 'a'; r"), "Ausgeblendeter Termin bleibt für den anderen sichtbar")
         await pg.evaluate("openSettings()"); await pg.wait_for_timeout(300)
@@ -192,15 +192,21 @@ async def main():
         # Termin für die Frau: „Nur …“ – ich sehe ihn danach nicht mehr
         await pg.evaluate("S.cfg.showHidden = false; select(todayStr()); editEvent()"); await pg.wait_for_timeout(300)
         check(not await pg.locator("#e-dmrow").is_visible(), "Normaler Termin: keine Tag/Monat-Auswahl")
-        await pg.fill("#e-title", "Tattoo Frau"); await pg.click("#e-vis button[data-k=other]")
-        check(await pg.evaluate("document.querySelector('#e-who button.on').dataset.k === 'b'"), "„Nur Frau“ setzt sie als Person")
+        await pg.fill("#e-title", "Tattoo Frau"); await pg.click("#e-who button[data-k=b]"); await pg.click("#e-priv")
+        check(await pg.evaluate("document.querySelector('#e-privl').textContent.startsWith('🙈 Nur')"), "Ein Schalter: „Für wen?“ = Frau → „Nur sie sieht das“")
         await pg.click("#e-save"); await pg.wait_for_timeout(300)
         check(await pg.evaluate("const e = S.events.find(x => x.title === 'Tattoo Frau'); e && e.vis === 'both' && e.hide.includes('a') && !eventsOn(e.date).includes(e)"), "Termin für die Frau: für mich unsichtbar")
         check(await pg.evaluate("S.cfg.me = 'b'; const r = eventsOn(todayStr()).some(e => e.title === 'Tattoo Frau'); S.cfg.me = 'a'; r"), "… und für die Frau sichtbar")
         await pg.evaluate("S.cfg.showHidden = true; editEvent(S.events.find(x => x.title === 'Tattoo Frau').id)"); await pg.wait_for_timeout(300)
-        await pg.click("#e-vis button[data-k=both]"); await pg.click("#e-save"); await pg.wait_for_timeout(300)
+        await pg.click("#e-priv"); await pg.click("#e-save"); await pg.wait_for_timeout(300)
         check(await pg.evaluate("S.cfg.showHidden = false; const e = S.events.find(x => x.title === 'Tattoo Frau'); !e.hide && eventsOn(e.date).includes(e)"), "Nachträglich zurück auf „Wir beide“")
         await pg.evaluate("S.events = S.events.filter(e => e.title !== 'Tattoo Frau'); saveEvents(); renderAll()")
+
+        # „Nur ich sehe das“ (Für wen = ich)
+        await pg.evaluate("select(todayStr()); editEvent()"); await pg.wait_for_timeout(300)
+        await pg.fill("#e-title", "Kollege"); await pg.click("#e-who button[data-k=a]"); await pg.click("#e-priv"); await pg.click("#e-save"); await pg.wait_for_timeout(300)
+        check(await pg.evaluate("const e = S.events.find(x => x.title === 'Kollege'); e.vis === 'a' && !e.hide"), "„Nur ich sehe das“ macht den Eintrag privat")
+        await pg.evaluate("S.events = S.events.filter(e => e.title !== 'Kollege'); saveEvents(); renderAll()")
 
         # Medikamente
         await pg.evaluate("openSub('meds')"); await pg.wait_for_timeout(300)

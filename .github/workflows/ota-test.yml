@@ -1,4 +1,4 @@
-# Vorübergehender Test: klappt das automatische Update ohne APK? (DEV 1.30 installieren -> Update auf 1.31 beobachten)
+# Vorübergehender Test: klappt das automatische Update ohne APK? (DEV 1.32 installieren -> Update auf 1.33 beobachten)
 name: OTA-Test
 on:
   push:
@@ -10,10 +10,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: DEV 1.30 laden
+      - name: DEV 1.32 laden
         env: {GH_TOKEN: '${{ github.token }}'}
         run: |
-          gh release download dev-1.30 -R ${{ github.repository }} -p '*.apk' -O app.apk
+          gh release download dev-1.32 -R ${{ github.repository }} -p '*.apk' -O app.apk
           cat > test.sh << 'SH'
           P=de.mrdocmoris.familie.dev
           F='CapgoUpdater|Capacitor|AndroidRuntime|FATAL'
@@ -22,7 +22,7 @@ jobs:
           adb shell monkey -p $P -c android.intent.category.LAUNCHER 1
           sleep 90
           adb logcat -d > log1.txt
-          echo "===== 1. Start (1.30) ====="; grep -iE "$F" log1.txt | head -150
+          echo "===== 1. Start (1.32) ====="; grep -iE "$F" log1.txt | head -150
           adb exec-out screencap -p > s1.png
           adb root >/dev/null 2>&1; sleep 3
           echo "===== Dateien ====="; adb shell "find /data/data/$P/files -maxdepth 3 | head -40" || true
@@ -30,7 +30,7 @@ jobs:
           adb shell monkey -p $P -c android.intent.category.LAUNCHER 1
           sleep 45
           adb logcat -d > log2.txt
-          echo "===== 2. Start (sollte 1.31 sein) ====="; grep -iE "$F" log2.txt | head -150
+          echo "===== 2. Start (sollte 1.33 sein) ====="; grep -iE "$F" log2.txt | head -150
           adb exec-out screencap -p > s2.png
           SH
       - name: KVM freischalten

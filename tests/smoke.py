@@ -178,7 +178,7 @@ async def main():
         # Für mich ausblenden / wieder einblenden
         await pg.evaluate("""() => { S.cfg.me = 'a'; S.events.push({id:'hid1', type:'event', title:'Tattoo', date:todayStr(), allDay:true, who:'b', vis:'both', repeat:'none'}); saveEvents(); renderAll(); }""")
         await pg.evaluate("editEvent('hid1')"); await pg.wait_for_timeout(300)
-        await pg.click("#e-hide"); await pg.wait_for_timeout(300)
+        await pg.click("#e-priv"); await pg.click("#e-save"); await pg.wait_for_timeout(300)
         check(await pg.evaluate("!eventsOn(todayStr()).some(e => e.id === 'hid1')"), "Termin für mich ausgeblendet")
         check(await pg.evaluate("S.cfg.me = 'b'; const r = eventsOn(todayStr()).some(e => e.id === 'hid1'); S.cfg.me = 'a'; r"), "Ausgeblendeter Termin bleibt für den anderen sichtbar")
         await pg.evaluate("openSettings()"); await pg.wait_for_timeout(300)
@@ -192,15 +192,21 @@ async def main():
         # Termin für die Frau: „Nur …“ – ich sehe ihn danach nicht mehr
         await pg.evaluate("S.cfg.showHidden = false; select(todayStr()); editEvent()"); await pg.wait_for_timeout(300)
         check(not await pg.locator("#e-dmrow").is_visible(), "Normaler Termin: keine Tag/Monat-Auswahl")
-        await pg.fill("#e-title", "Tattoo Frau"); await pg.click("#e-vis button[data-k=other]")
-        check(await pg.evaluate("document.querySelector('#e-who button.on').dataset.k === 'b'"), "„Nur Frau“ setzt sie als Person")
+        await pg.fill("#e-title", "Tattoo Frau"); await pg.click("#e-who button[data-k=b]"); await pg.click("#e-priv")
+        check(await pg.evaluate("document.querySelector('#e-privl').textContent.startsWith('🙈 Nur')"), "Ein Schalter: „Für wen?“ = Frau → „Nur sie sieht das“")
         await pg.click("#e-save"); await pg.wait_for_timeout(300)
         check(await pg.evaluate("const e = S.events.find(x => x.title === 'Tattoo Frau'); e && e.vis === 'both' && e.hide.includes('a') && !eventsOn(e.date).includes(e)"), "Termin für die Frau: für mich unsichtbar")
         check(await pg.evaluate("S.cfg.me = 'b'; const r = eventsOn(todayStr()).some(e => e.title === 'Tattoo Frau'); S.cfg.me = 'a'; r"), "… und für die Frau sichtbar")
         await pg.evaluate("S.cfg.showHidden = true; editEvent(S.events.find(x => x.title === 'Tattoo Frau').id)"); await pg.wait_for_timeout(300)
-        await pg.click("#e-vis button[data-k=both]"); await pg.click("#e-save"); await pg.wait_for_timeout(300)
+        await pg.click("#e-priv"); await pg.click("#e-save"); await pg.wait_for_timeout(300)
         check(await pg.evaluate("S.cfg.showHidden = false; const e = S.events.find(x => x.title === 'Tattoo Frau'); !e.hide && eventsOn(e.date).includes(e)"), "Nachträglich zurück auf „Wir beide“")
         await pg.evaluate("S.events = S.events.filter(e => e.title !== 'Tattoo Frau'); saveEvents(); renderAll()")
+
+        # „Nur ich sehe das“ (Für wen = ich)
+        await pg.evaluate("select(todayStr()); editEvent()"); await pg.wait_for_timeout(300)
+        await pg.fill("#e-title", "Kollege"); await pg.click("#e-who button[data-k=a]"); await pg.click("#e-priv"); await pg.click("#e-save"); await pg.wait_for_timeout(300)
+        check(await pg.evaluate("const e = S.events.find(x => x.title === 'Kollege'); e.vis === 'a' && !e.hide"), "„Nur ich sehe das“ macht den Eintrag privat")
+        await pg.evaluate("S.events = S.events.filter(e => e.title !== 'Kollege'); saveEvents(); renderAll()")
 
         # Medikamente
         await pg.evaluate("openSub('meds')"); await pg.wait_for_timeout(300)
@@ -232,6 +238,27 @@ async def main():
           await otaLoad(U, 98, 'https://x/web.zip', '', false);
           const r = S.update.ota === false && !!S.otaErr && !S.otaReady; S.update = null; S.otaErr = null; return r; }""")
         check(ok, "Automatisches Update schlägt fehl: wird angezeigt, APK-Weg bleibt offen")
+
+        # Garten & Pflanzen
+        await pg.evaluate("openSub('garden')"); await pg.wait_for_timeout(300)
+        await pg.click("#pl-add"); await pg.wait_for_timeout(300)
+        await pg.fill("#pp-q", "Monst"); await pg.wait_for_timeout(100)
+        await pg.click("#pp-list .plchip[data-k=monstera]"); await pg.wait_for_timeout(300)
+        check(await pg.evaluate("document.querySelector('#p-name').value === 'Monstera' && document.querySelector('#p-w').value === '7'"), "Pflanze aus dem Lexikon: Werte voreingestellt")
+        await pg.click("#p-save"); await pg.wait_for_timeout(300)
+        check(await pg.evaluate("S.plants.length === 1 && plDueList().length === 1 && document.querySelectorAll('#sub .care').length === 1"), "Pflanze angelegt und fällig")
+        await pg.click("#sub .care .ok"); await pg.wait_for_timeout(300)
+        check(await pg.evaluate("S.plants[0].lastW === todayStr() && plDueList().length === 0 && plNext(S.plants[0], 'w') > todayStr()"), "„Gegossen“ schiebt den nächsten Termin weiter")
+        check(await pg.evaluate("syncDoc().plants.length === 1 && JSON.parse(backupJSON()).plants.length === 1"), "Pflanzen werden abgeglichen und gesichert")
+        ok = await pg.evaluate("""() => { const p = {id:'x1', name:'Tomate', place:'beet', water:2, feed:14, lastW:'', lastF:''};
+          return plWaterDays(p, '2026-12-11') === 0 && plWaterDays(p, '2026-07-01') === 2 && !plFeedOn(p, '2026-12-11') && plFeedOn(p, '2026-06-01'); }""")
+        check(ok, "Winterpause draußen, Düngen nur März–September")
+        await pg.click("#g-tabs button[data-t=cal]"); await pg.wait_for_timeout(200)
+        check(await pg.locator(".gtodo li").count() >= 3, "Gartenkalender zeigt Aufgaben des Monats")
+        await pg.click("#g-tabs button[data-t=lex]"); await pg.wait_for_timeout(200)
+        await pg.click("#sub .plchip[data-k=tomate]"); await pg.wait_for_timeout(300)
+        check(await pg.locator("#pi-add").count() == 1, "Lexikon: Pflanzeninfo mit „Hinzufügen“")
+        await pg.evaluate("closeSheet(); S.plants = []; S.plantsDel = {}; S.gTab = 'mine'; savePlants(); renderAll()")
 
         # Testliste
         await pg.evaluate("openTestList()"); await pg.wait_for_timeout(300)

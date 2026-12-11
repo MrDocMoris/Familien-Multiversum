@@ -1,7 +1,10 @@
 {
-  "build": 25,
-  "version": "1.25",
-  "size": 4235553,
-  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/dev-1.25/Familien-Multiversum.apk",
-  "notes": "Wer sieht das? → „Nur <Partnerin>“ (für mich ausgeblendet, nachträglich änderbar); Tag/Monat-Auswahl nicht mehr bei normalen Terminen"
+  "build": 35,
+  "version": "1.35",
+  "size": 5517377,
+  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/dev-1.35/Familien-Multiversum.apk",
+  "web": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/dev-1.35/web.zip",
+  "checksum": "4d7fc4b48069b1b18d19c2213b74a76a601cab9aea5c7e894dc651bda3888271",
+  "minNative": 32,
+  "notes": "Termin-Fenster entschlackt: „Für wen?“ + ein Schalter „Nur … sieht das“ statt doppelter Sichtbarkeits-Auswahl und Ausblenden-Knopf"
 }

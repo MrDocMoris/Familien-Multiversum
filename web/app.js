@@ -61,6 +61,7 @@ const _P = {
   party:'<path d="M4 20l4.5-12 7.5 7.5z"/><path d="M14 4.5c.5 1.2.3 2.3-.6 3.2M18.5 9.5c1.2-.5 2.3-.3 3.2.6M16.5 3.5v.1M20.5 5.5v.1M19 13v.1"/>',
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/>',
   trash:'<path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13"/><path d="M10 11v5.5M14 11v5.5"/>',
+  sprout:'<path d="M12 21v-9"/><path d="M12 12c0-4 2.6-6.5 7-6.5 0 4.2-2.7 6.5-7 6.5z"/><path d="M12 14.5c0-3.3-2.2-5.5-6.5-5.5 0 3.6 2.4 5.5 6.5 5.5z"/>',
   pill:'<g transform="rotate(-45 12 12)"><rect x="2.5" y="8" width="19" height="8" rx="4"/><path d="M12 8v8"/><path d="M12 8H6.5a4 4 0 0 0 0 8H12z" fill="currentColor"/></g>',
   paw:'<ellipse cx="12" cy="16.2" rx="4.2" ry="3.6"/><circle cx="6" cy="10.5" r="1.9"/><circle cx="9.5" cy="6.3" r="1.9"/><circle cx="14.5" cy="6.3" r="1.9"/><circle cx="18" cy="10.5" r="1.9"/>',
   pin:'<path d="M9 3.5h6l-1 5 3.5 3.5h-11L10 8.5z"/><path d="M12 12v8.5"/>',
@@ -73,7 +74,7 @@ const _P = {
   cart:'<path d="M3 4h2.5l2 11h10.5l2-8H6.5"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/>',
 };
 const ICON = new Proxy({}, {get:(_, k) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${_P[k] || _P.info}</svg>`});
-const EMO2ICON = {'💊':'pill', '📌':'pin', '🐶':'paw', '🗑️':'trash', '⚙️':'gear', '🎂':'cake', '💍':'heart', '🎉':'party', '🏖️':'sun', '📅':'calendar', '🔒':'lock', '👥':'users', '⭐':'star'};
+const EMO2ICON = {'🌱':'sprout', '💊':'pill', '📌':'pin', '🐶':'paw', '🗑️':'trash', '⚙️':'gear', '🎂':'cake', '💍':'heart', '🎉':'party', '🏖️':'sun', '📅':'calendar', '🔒':'lock', '👥':'users', '⭐':'star'};
 const deEmoji = h => h.replace(/🔒|⭐/g, m => ICON[EMO2ICON[m]]);
 
 /* ===== Fehler-Melder ===== */
@@ -563,7 +564,7 @@ function editEvent(id){
   const now = new Date(), h = Math.min(now.getHours() + 1, 22);
   const f = ex ? {type:'event', vis:'both', ...ex} : {type:'event', vis:'both', title:'', date:S.sel, allDay:false, start:`${pad2(h)}:00`, end:`${pad2(h + 1)}:00`, who:'both', repeat:'none', note:''};
   const meKey = S.cfg.me === 'b' ? 'b' : 'a', otherKey = meKey === 'a' ? 'b' : 'a', otherName = otherKey === 'b' ? S.cfg.nameB : S.cfg.nameA;
-  f._hideMe = !!(ex && isShared(ex) && hiddenForMe(ex));
+  f._priv = f.vis !== 'both' || !!(ex && isShared(ex) && hiddenForMe(ex)); f._lockMe = f.vis !== 'both'; // war „nur ich“ → bleibt so, bis „Für wen?“ geändert wird
   openSheet(`
     <h2 id="e-h">${ex ? 'Bearbeiten' : 'Neu'}</h2>
     <div class="seg seg4" id="e-type"><button data-k="event" class="${!YEARLY(f.type) && f.type !== 'vac' ? 'on' : ''}">${ICON.calendar} Termin</button><button data-k="vac" class="${f.type === 'vac' ? 'on' : ''}">${ICON.sun} Urlaub</button><button data-k="bday" class="${f.type === 'bday' ? 'on' : ''}">${ICON.cake} Geburtstag</button><button data-k="anniv" class="${f.type === 'anniv' ? 'on' : ''}">${ICON.heart} Jahrestag</button></div>
@@ -591,14 +592,11 @@ function editEvent(id){
     </div>
     <label class="f">Erinnerung</label>
     <div class="seg" id="e-rem"></div>
-    <div class="nv"><label class="f">Wer sieht das?</label>
-    <div class="seg" id="e-vis"><button data-k="both" class="${f.vis === 'both' && !f._hideMe ? 'on' : ''}">${ICON.users} Wir beide</button><button data-k="${meKey}" class="${f.vis !== 'both' ? 'on' : ''}">${ICON.lock} Nur ich</button><button data-k="other" class="${f.vis === 'both' && f._hideMe ? 'on' : ''}">🙈 Nur ${esc(otherName)}</button></div>
-    <p class="muted" id="e-vishint" style="font-size:12px;margin:6px 2px 0"${f._hideMe ? '' : ' hidden'}>Du siehst den Eintrag danach nicht mehr – ${esc(otherName)} schon. Zurückholen: Einstellungen → Personen.</p></div>
+    <div class="nv"><div class="sw" style="margin-top:12px"><span id="e-privl"></span><button class="tog${f._priv ? ' on' : ''}" id="e-priv" aria-label="Privat"></button></div></div>
     <p class="muted vac-only" style="font-size:12px;margin:10px 0 0">${ICON.users} Urlaub sehen immer alle – im Kalender farbig hinterlegt.</p>
     <div class="sw"><span>⭐ Countdown auf der Startseite<br><small class="muted">„Noch 12 Tage bis …“</small></span><button class="tog${f.star ? ' on' : ''}" id="e-star" aria-label="Countdown"></button></div>
     <label class="f">Notiz</label><textarea id="e-note" maxlength="500" placeholder="optional">${esc(f.note || '')}</textarea>
     <div class="btns"><button class="btn pri" id="e-save">Speichern</button><button class="btn" id="e-cancel">Abbrechen</button></div>
-    ${ex && isShared(ex) ? `<div class="btns" style="margin-top:8px"><button class="btn" id="e-hide">${hiddenForMe(ex) ? '👁 Für mich wieder einblenden' : '🙈 Für mich ausblenden'}</button></div><p class="muted" style="font-size:12px;margin:4px 2px 0">${hiddenForMe(ex) ? 'Du siehst den Eintrag gerade nur, weil „Ausgeblendete anzeigen“ an ist.' : `Nur du siehst ihn dann nicht mehr – ${esc(S.cfg.me === 'b' ? S.cfg.nameA : S.cfg.nameB)} weiterhin. Zurückholen: Einstellungen → Personen.`}</p>` : ''}
     ${ex ? `<div class="btns" style="margin-top:8px"><button class="btn del" id="e-del">Löschen</button></div>` : ''}`);
   let applyType = () => {
     const yr = YEARLY(f.type), an = f.type === 'anniv', bd = f.type === 'bday', vac = f.type === 'vac';
@@ -660,11 +658,12 @@ function editEvent(id){
   };
   drawCats();
   $('#e-star').onclick = () => { f.star = !f.star; $('#e-star').classList.toggle('on', f.star); };
-  $$('#e-vis button').forEach(b => b.onclick = () => {
-    const k = b.dataset.k; f._hideMe = k === 'other'; f.vis = f._hideMe ? 'both' : k;
-    $$('#e-vis button').forEach(x => x.classList.toggle('on', x === b)); $('#e-vishint').hidden = !f._hideMe;
-    if(f._hideMe && f.who !== otherKey && !YEARLY(f.type)){ f.who = otherKey; $$('#e-who button').forEach(x => x.classList.toggle('on', x.dataset.k === otherKey)); }
-  });
+  // Ein Schalter statt doppelter Auswahl: „Für wen?“ bestimmt, wer den privaten Eintrag sieht
+  const privLabel = () => { const other = f.who === otherKey && !f._lockMe;
+    $('#e-privl').innerHTML = other ? `🙈 Nur ${esc(otherName)} sieht das<br><small class="muted">du siehst es nach dem Speichern nicht mehr (zurückholen: Einstellungen → Personen)</small>`
+      : `🔒 Nur ich sehe das<br><small class="muted">${esc(otherName)} sieht den Eintrag nicht</small>`; };
+  privLabel();
+  $('#e-priv').onclick = () => { f._priv = !f._priv; $('#e-priv').classList.toggle('on', f._priv); haptic(); };
   $('#e-year').onclick = () => {
     // Datum zwischen Kalenderfeld und Tag/Monat-Auswahl mitnehmen
     if(!f.noYear){ const v = $('#e-date').value; if(v){ $('#e-dd').value = v.slice(8, 10); $('#e-mm').value = v.slice(5, 7); } }
@@ -673,7 +672,7 @@ function editEvent(id){
   };
   if(!ex) setTimeout(() => $('#e-title').focus(), 260);
   $('#e-all').onclick = () => { f.allDay = !f.allDay; $('#e-all').classList.toggle('on', f.allDay); $('#e-times').style.display = f.allDay ? 'none' : ''; drawRem(); };
-  $$('#e-who button').forEach(b => b.onclick = () => { f.who = b.dataset.k; $$('#e-who button').forEach(x => x.classList.toggle('on', x === b)); });
+  $$('#e-who button').forEach(b => b.onclick = () => { f.who = b.dataset.k; $$('#e-who button').forEach(x => x.classList.toggle('on', x === b)); f._lockMe = false; privLabel(); });
   $$('#e-rep button').forEach(b => b.onclick = () => { f.repeat = b.dataset.k; $$('#e-rep button').forEach(x => x.classList.toggle('on', x === b)); });
   // Beginn verschoben -> Ende mit gleicher Dauer mitverschieben
   let prevStart = f.start;
@@ -709,15 +708,15 @@ function editEvent(id){
     if(!f.allDay && !f.endDate && f.end && f.end < f.start){ toast('Das Ende liegt vor dem Beginn'); return; }
     if(f.allDay){ f.start = ''; f.end = ''; }
     f.remind = normRemind(f);
-    { const hideMe = f.vis === 'both' && f.type !== 'vac' && f._hideMe, h = (Array.isArray(f.hide) ? f.hide : []).filter(x => x !== meKey);
-      if(hideMe) h.push(meKey); if(h.length) f.hide = h; else delete f.hide; delete f._hideMe; }
+    { const priv = f.type !== 'vac' && f._priv, hideMe = priv && f.who === otherKey && !f._lockMe, h = (Array.isArray(f.hide) ? f.hide : []).filter(x => x !== meKey);
+      f.vis = priv && !hideMe ? meKey : 'both';
+      if(hideMe) h.push(meKey); if(h.length) f.hide = h; else delete f.hide; delete f._priv; delete f._lockMe; }
     if(ex){ if(isShared(ex) && !isShared(f)) markDel(S.evDel, ex.id); Object.assign(ex, f, {changed:Date.now() + 1}); if(!f.hide) delete ex.hide; }
     else S.events.push({...f, id:Date.now().toString(36) + Math.random().toString(36).slice(2, 7), created:Date.now()});
     saveEvents(); closeSheet(); if(!YEARLY(f.type)) select(f.date); renderAll();
     const em = f.type === 'bday' ? '🎂 ' : f.type === 'anniv' ? '💍 ' : f.type === 'vac' ? '🌴 ' : '';
     toast(em + (f.vis !== 'both' ? 'Gespeichert – nur für dich sichtbar' : (f.hide || []).includes(meKey) ? `Gespeichert – nur ${otherName} sieht es` : ex ? 'Gespeichert' : f.type === 'event' ? 'Termin angelegt' : f.type === 'vac' ? 'Urlaub eingetragen – sehen alle' : 'Gespeichert'));
   };
-  if($('#e-hide')) $('#e-hide').onclick = () => { const on = !hiddenForMe(ex); setHidden(ex, on); haptic(); closeSheet(); toast(on ? '🙈 Für dich ausgeblendet' : '👁 Wieder eingeblendet'); };
   if(ex) $('#e-del').onclick = () => {
     const b = $('#e-del');
     if(!b.dataset.sure){ b.dataset.sure = '1'; b.textContent = 'Wirklich löschen?'; return; }
@@ -845,7 +844,7 @@ function openSettings(){
     const evs = share ? S.events.filter(e => !e.vis || e.vis === 'both') : S.events;
     const cfg = share ? {nameA:S.cfg.nameA, nameB:S.cfg.nameB, colorA:S.cfg.colorA, colorB:S.cfg.colorB, cats:S.cfg.cats, tcol:S.cfg.tcol, changed:S.cfg.changed || 0} : S.cfg;
     const notes = share ? S.notes.filter(n => !n.vis || n.vis === 'both') : S.notes;
-    const data = JSON.stringify({app:'familien-multiversum', v:3, date:new Date().toISOString(), cfg, events:evs, evDel:S.evDel, lists:S.lists, listsDel:S.listsDel, meals:S.meals, favs:S.favs, favsDel:S.favsDel, notes, notesDel:S.notesDel, dog:S.dog, waste:S.waste, ...(share ? {} : {meds:S.meds})});
+    const data = JSON.stringify({app:'familien-multiversum', v:3, date:new Date().toISOString(), cfg, events:evs, evDel:S.evDel, lists:S.lists, listsDel:S.listsDel, meals:S.meals, favs:S.favs, favsDel:S.favsDel, notes, notesDel:S.notesDel, dog:S.dog, waste:S.waste, plants:S.plants, plantsDel:S.plantsDel, ...(share ? {} : {meds:S.meds})});
     try{ await navigator.clipboard.writeText(data); toast(share ? 'Kopiert – jetzt per WhatsApp schicken' : 'Sicherung kopiert'); }
     catch(e){ openSheet(`<h2>Sicherung</h2><p class="muted">Text markieren und kopieren:</p><textarea style="min-height:200px" readonly>${esc(data)}</textarea><div class="btns"><button class="btn" onclick="closeSheet()">Schließen</button></div>`); }
   };
@@ -1151,6 +1150,7 @@ function renderHints(){
     const d = dogDue(it); if(!d) return; const n = Math.round((parse(d) - parse(t)) / 864e5);
     if(n <= 7) out.push(`<button class="hint ${n < 0 ? 'bad' : 'warn'}" data-go="dog">${ICON.paw} <span><b>${esc(it.name)}</b> ${n < 0 ? `ist seit ${-n} Tag${n === -1 ? '' : 'en'} fällig` : n === 0 ? 'ist heute fällig' : `in ${n} Tag${n === 1 ? '' : 'en'} fällig`}</span></button>`);
   });
+  { const pd = plDueList(); if(pd.length) out.unshift(`<button class="hint" data-go="garden">🌱 <span><b>Pflanzen versorgen:</b> ${esc(pd.slice(0, 3).map(p => p.name).join(', '))}${pd.length > 3 ? ' und ' + (pd.length - 3) + ' weitere' : ''}</span></button>`); }
   medDue().forEach(x => out.unshift(`<button class="hint medhint" data-medk="${esc(x.k)}">💊 <span><b>${esc(x.m.name)}</b> · ${esc(x.tm)} Uhr${x.m.dose ? ' · ' + esc(x.m.dose) : ''} – <b>Genommen?</b> Tippen zum Bestätigen</span></button>`));
   if(APP_DEV && TESTLISTE.length){ const d = testDone(); if(d < TESTLISTE.length) out.unshift(`<button class="hint" data-go="testl">🧪 <span><b>Testliste</b> · ${d}/${TESTLISTE.length} neue Funktionen getestet</span></button>`); }
   if(!S.events.length) out.push(`<button class="hint" data-go="import">${ICON.imp} <span><b>Von FamilyWall umsteigen?</b> Termine mit einem Tipp übernehmen</span></button>`);
@@ -1158,7 +1158,7 @@ function renderHints(){
   $('#hints').style.display = out.length ? '' : 'none';
   $$('#hints .hint').forEach(b => b.onclick = () => b.dataset.medk ? takeDose(b.dataset.medk) : b.dataset.vd ? select(b.dataset.vd) : b.dataset.go === 'import' ? openImport() : b.dataset.go === 'testl' ? openTestList() : openSub(b.dataset.go));
   const nm = dogItems().filter(it => { const d = dogDue(it); return d && d <= t; }).length;
-  $('#b-more').textContent = (nm + medDue().length) || '';
+  $('#b-more').textContent = (nm + medDue().length + (plDueList().length ? 1 : 0)) || '';
 }
 
 /* ================= Essensplan ================= */
@@ -1243,6 +1243,7 @@ function renderMore(){
   const tiles = [
     ['notes', ICON.pin, 'Pinnwand', notes ? `${notes} Notiz${notes === 1 ? '' : 'en'}` : 'WLAN, Nummern, Zählerstände …', '#ffd23f,#ff8a3d'],
     ['dog', ICON.paw, S.dog.name || 'Hunde-Ecke', dueTxt, '#ff7a8a,#d6336c'],
+    ['garden', ICON.sprout, 'Garten & Pflanzen', (() => { const d = plDueList(); return d.length ? `💧 Heute: ${d.slice(0, 2).map(p => p.name).join(', ')}${d.length > 2 ? ' +' + (d.length - 2) : ''}` : S.plants.length ? `${S.plants.length} Pflanze${S.plants.length === 1 ? '' : 'n'} · alles versorgt` : 'Gießen, Gartenkalender, Lexikon'; })(), '#b6f36b,#2f9e44'],
     ['meds', ICON.pill, 'Medikamente', (() => { const d = medDue().length, n = medDosesOn(t).filter(x => !x.st && x.tm > nowHM())[0]; return d ? `⚠️ ${d} noch nicht bestätigt` : n ? `Nächste: ${n.tm} ${n.m.name}` : S.meds.length ? 'Heute alles erledigt ✓' : 'Erinnerung zum Einnehmen'; })(), '#7fe3ff,#3d7bff'],
     ['waste', ICON.trash, 'Müllabfuhr', nextW ? `${nextW.i === 0 ? 'Heute' : nextW.i === 1 ? 'Morgen' : fmtShort(addDays(t, nextW.i))}: ${nextW.w.map(x => x.name).join(', ')}` : 'Tonnen einrichten', '#7dffb5,#1fa37a'],
     ['settings', ICON.gear, 'Einstellungen', 'Personen, Sicherung, Updates', '#a78bff,#6b4cff'],
@@ -1252,7 +1253,7 @@ function renderMore(){
 }
 S.sub = null;
 function openSub(k){ S.sub = k; showView('sub'); }
-function renderSub(){ ({notes:renderNotes, dog:renderDog, meds:renderMeds, waste:renderWaste}[S.sub] || (() => showView('more')))(); }
+function renderSub(){ ({notes:renderNotes, dog:renderDog, meds:renderMeds, garden:renderGarden, waste:renderWaste}[S.sub] || (() => showView('more')))(); }
 const subHead = (title, extra = '') => { const m = title.match(/^(\S+)\s+(.*)$/); const em = m && !/[A-Za-zÄÖÜäöü]/.test(m[1]) ? m[1] : ''; const tx = em ? m[2] : title;
   return `<div class="subhead"><button class="iconbtn" id="sub-back" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>${em ? `<span class="subic">${EMO2ICON[em] ? ICON[EMO2ICON[em]] : em}</span>` : ''}<h1>${tx}</h1>${extra}</div>`; };
 const bindBack = () => { $('#sub-back').onclick = () => showView('more'); };
@@ -1368,6 +1369,192 @@ function editCare(it){
   if(it) $('#c-del').onclick = () => { S.dog.items = S.dog.items.filter(x => x.id !== it.id); saveDog(); closeSheet(); renderDog(); };
 }
 
+
+/* ================= Garten & Pflanzen (wie Plantura: eigene Pflanzen, Gieß-/Dünge-Erinnerung, Gartenkalender, Lexikon) ================= */
+// Lexikon: k, Name, Symbol, Gruppe, Licht, gießen alle x Tage (Sommer), düngen alle x Tage (0 = nicht nötig), Aussaat-, Pflanz-, Ernte/Blüte-Monate, Tipp
+const PL_GROUPS = {gemuese:'Gemüse', kraeuter:'Kräuter', obst:'Obst', blumen:'Blumen & Garten', zimmer:'Zimmerpflanzen'};
+const PLANTS = [
+  ['tomate', 'Tomate', '🍅', 'gemuese', 'sonnig, regengeschützt', 2, 14, [2, 3, 4], [5], [7, 8, 9, 10], 'Ab Februar/März drinnen vorziehen, nach den Eisheiligen raus. Nur von unten gießen, Geiztriebe ausbrechen.'],
+  ['gurke', 'Gurke', '🥒', 'gemuese', 'sonnig, warm', 2, 14, [4, 5], [5, 6], [7, 8, 9], 'Braucht viel Wasser – am besten lauwarm. Eine Rankhilfe spart Platz.'],
+  ['zucchini', 'Zucchini', '🥒', 'gemuese', 'sonnig', 2, 14, [4, 5], [5, 6], [6, 7, 8, 9, 10], 'Früchte bei 15–20 cm ernten, dann kommen laufend neue. Viel Platz einplanen.'],
+  ['paprika', 'Paprika & Chili', '🌶️', 'gemuese', 'sonnig, sehr warm', 2, 14, [2, 3], [5, 6], [7, 8, 9, 10], 'Früh vorziehen, braucht viel Wärme – sonnige Südwand oder Gewächshaus.'],
+  ['salat', 'Pflücksalat', '🥬', 'gemuese', 'sonnig bis halbschattig', 2, 0, [3, 4, 5, 6, 7, 8], [4, 5, 6, 7, 8, 9], [5, 6, 7, 8, 9, 10], 'Lichtkeimer: Samen nur andrücken. Alle 2–3 Wochen nachsäen für Nachschub.'],
+  ['radieschen', 'Radieschen', '🌱', 'gemuese', 'sonnig', 2, 0, [3, 4, 5, 6, 7, 8, 9], [], [4, 5, 6, 7, 8, 9, 10], 'Nach 4–6 Wochen erntereif. Gleichmäßig feucht halten, sonst werden sie scharf und holzig.'],
+  ['moehre', 'Möhre', '🥕', 'gemuese', 'sonnig', 3, 0, [3, 4, 5, 6], [], [6, 7, 8, 9, 10], 'Direkt ins Beet säen und später ausdünnen. Zwiebeln daneben halten die Möhrenfliege fern.'],
+  ['kartoffel', 'Kartoffel', '🥔', 'gemuese', 'sonnig', 4, 0, [], [4, 5], [6, 7, 8, 9], 'Anhäufeln, sobald das Kraut etwa 20 cm hoch ist. Ernten, wenn das Kraut welkt.'],
+  ['bohne', 'Bohne', '🫘', 'gemuese', 'sonnig, warm', 3, 0, [5, 6, 7], [], [7, 8, 9], 'Erst nach den Eisheiligen säen. Buschbohnen brauchen keine Stange, Stangenbohnen schon.'],
+  ['erbse', 'Erbse', '🫛', 'gemuese', 'sonnig', 3, 0, [3, 4, 5], [], [6, 7], 'Verträgt eine frühe Aussaat ab März. Rankhilfe geben.'],
+  ['kohlrabi', 'Kohlrabi', '🥬', 'gemuese', 'sonnig bis halbschattig', 2, 21, [2, 3, 4, 5, 6], [4, 5, 6, 7], [5, 6, 7, 8, 9, 10], 'Gleichmäßig gießen, sonst platzen die Knollen. Jung ernten, dann bleibt er zart.'],
+  ['spinat', 'Spinat', '🥬', 'gemuese', 'halbschattig', 3, 0, [3, 4, 8, 9], [], [4, 5, 6, 9, 10, 11], 'Am besten im Frühjahr und Herbst – im Hochsommer schießt er schnell.'],
+  ['kuerbis', 'Kürbis', '🎃', 'gemuese', 'sonnig', 3, 14, [4, 5], [5, 6], [9, 10], 'Braucht viel Platz und Nährstoffe – gern direkt neben dem Kompost.'],
+  ['zwiebel', 'Zwiebel', '🧅', 'gemuese', 'sonnig', 5, 0, [], [3, 4], [7, 8, 9], 'Steckzwiebeln flach setzen, die Spitze schaut heraus. Ernten, wenn das Laub umknickt.'],
+  ['knoblauch', 'Knoblauch', '🧄', 'gemuese', 'sonnig', 7, 0, [], [3, 10, 11], [6, 7, 8], 'Im Herbst gesteckt gibt es im Sommer die dicksten Knollen.'],
+  ['basilikum', 'Basilikum', '🌿', 'kraeuter', 'sonnig, warm', 2, 14, [3, 4, 5], [5, 6], [6, 7, 8, 9], 'Morgens gießen, nicht über die Blätter. Triebspitzen ernten statt einzelner Blätter.'],
+  ['petersilie', 'Petersilie', '🌿', 'kraeuter', 'halbschattig', 3, 28, [3, 4, 5, 6, 7, 8], [], [5, 6, 7, 8, 9, 10], 'Keimt langsam (bis zu 4 Wochen). Nicht jedes Jahr an dieselbe Stelle säen.'],
+  ['schnittlauch', 'Schnittlauch', '🌿', 'kraeuter', 'sonnig bis halbschattig', 3, 28, [3, 4], [4, 5], [3, 4, 5, 6, 7, 8, 9, 10], 'Regelmäßig schneiden, dann treibt er immer neu aus. Die Blüten sind essbar.'],
+  ['minze', 'Minze', '🌿', 'kraeuter', 'halbschattig', 3, 28, [], [4, 5, 9], [5, 6, 7, 8, 9], 'Wuchert stark – am besten im Topf oder mit Wurzelsperre pflanzen.'],
+  ['rosmarin', 'Rosmarin', '🌿', 'kraeuter', 'sonnig, trocken', 7, 42, [], [5], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 'Mag es eher trocken. Im Kübel hell und frostfrei überwintern, im Beet vor Kahlfrost schützen.'],
+  ['thymian', 'Thymian', '🌿', 'kraeuter', 'sonnig, mager', 7, 0, [], [4, 5], [5, 6, 7, 8, 9, 10], 'Sonniger, eher magerer und trockener Standort. Kaum düngen.'],
+  ['lavendel', 'Lavendel', '💜', 'kraeuter', 'sonnig, trocken', 7, 0, [], [4, 5], [6, 7, 8], 'Nach der Blüte um ein Drittel zurückschneiden – nie bis ins alte Holz.'],
+  ['erdbeere', 'Erdbeere', '🍓', 'obst', 'sonnig', 2, 30, [], [3, 4, 7, 8], [5, 6, 7], 'Stroh unter die Früchte gegen Fäulnis. Ableger im Sommer abnehmen und neu pflanzen.'],
+  ['himbeere', 'Himbeere', '🍓', 'obst', 'sonnig bis halbschattig', 4, 0, [], [3, 10, 11], [6, 7, 8, 9], 'Abgetragene Ruten nach der Ernte bodennah abschneiden.'],
+  ['heidelbeere', 'Heidelbeere', '🫐', 'obst', 'sonnig bis halbschattig', 3, 30, [], [3, 4, 10], [7, 8], 'Braucht saure Erde (Moorbeet- oder Rhododendronerde) und am liebsten Regenwasser.'],
+  ['johannisbeere', 'Johannisbeere', '🍇', 'obst', 'sonnig bis halbschattig', 5, 0, [], [3, 10, 11], [6, 7], 'Nach der Ernte alte Triebe auslichten.'],
+  ['apfel', 'Apfelbaum', '🍎', 'obst', 'sonnig', 7, 0, [], [3, 10, 11], [8, 9, 10], 'Schnitt im Spätwinter. Junge Bäume in Trockenphasen kräftig wässern.'],
+  ['rose', 'Rose', '🌹', 'blumen', 'sonnig, luftig', 4, 21, [], [3, 4, 10, 11], [6, 7, 8, 9], 'Rückschnitt, wenn die Forsythien blühen. Ab August nicht mehr düngen.'],
+  ['hortensie', 'Hortensie', '💠', 'blumen', 'halbschattig', 2, 14, [], [3, 4, 9, 10], [6, 7, 8, 9], 'Viel Wasser, am liebsten Regenwasser. Bauernhortensien kaum schneiden – sie blühen am alten Holz.'],
+  ['sonnenblume', 'Sonnenblume', '🌻', 'blumen', 'sonnig', 3, 14, [4, 5], [], [7, 8, 9], 'Direkt ins Beet säen. Große Sorten brauchen einen Stab.'],
+  ['geranie', 'Geranie', '🌺', 'blumen', 'sonnig', 2, 7, [], [5], [5, 6, 7, 8, 9, 10], 'Verblühtes ausbrechen. Vor dem ersten Frost reinholen und hell, kühl überwintern.'],
+  ['petunie', 'Petunie', '🌸', 'blumen', 'sonnig', 1, 7, [], [5], [5, 6, 7, 8, 9, 10], 'An heißen Tagen täglich gießen und wöchentlich düngen.'],
+  ['tulpe', 'Tulpe & Narzisse', '🌷', 'blumen', 'sonnig', 0, 0, [], [9, 10, 11], [3, 4, 5], 'Zwiebeln im Herbst etwa doppelt so tief setzen, wie sie hoch sind. Laub nach der Blüte einziehen lassen.'],
+  ['rasen', 'Rasen', '🟩', 'blumen', 'sonnig', 4, 60, [4, 5, 8, 9], [], [], 'Lieber selten und dafür durchdringend wässern. Im Frühjahr vertikutieren.'],
+  ['buchs', 'Buchsbaum', '🌳', 'blumen', 'sonnig bis schattig', 7, 42, [], [3, 4, 9, 10], [], 'Von Mai bis September auf Buchsbaumzünsler (Raupen, Gespinste) kontrollieren.'],
+  ['monstera', 'Monstera', '🪴', 'zimmer', 'hell, keine pralle Sonne', 7, 14, [], [], [], 'Gießen, wenn die oberen 2–3 cm Erde trocken sind. Blätter ab und zu abwischen.'],
+  ['efeutute', 'Efeutute', '🪴', 'zimmer', 'hell bis halbschattig', 7, 14, [], [], [], 'Sehr pflegeleicht und verzeiht auch mal Trockenheit.'],
+  ['ficus', 'Ficus (Birkenfeige)', '🌳', 'zimmer', 'hell', 7, 14, [], [], [], 'Mag keinen Standortwechsel – sonst wirft er Blätter ab.'],
+  ['orchidee', 'Orchidee', '🌸', 'zimmer', 'hell, keine pralle Sonne', 7, 14, [], [], [], 'Einmal pro Woche etwa 10 Minuten tauchen und gut abtropfen lassen. Keine Staunässe.'],
+  ['aloe', 'Aloe vera', '🌵', 'zimmer', 'sonnig', 14, 30, [], [], [], 'Sukkulente: selten gießen, im Winter fast trocken halten.'],
+  ['kaktus', 'Kaktus', '🌵', 'zimmer', 'sonnig', 14, 30, [], [], [], 'Im Winter kühl und trocken halten – das fördert die Blüte.'],
+  ['bogenhanf', 'Bogenhanf', '🪴', 'zimmer', 'hell bis schattig', 14, 30, [], [], [], 'Kommt mit wenig Licht und wenig Wasser aus.'],
+  ['gruenlilie', 'Grünlilie', '🌱', 'zimmer', 'hell bis halbschattig', 5, 14, [], [], [], 'Ableger einfach in einem Glas Wasser bewurzeln lassen.'],
+  ['zamioculcas', 'Glücksfeder', '🪴', 'zimmer', 'hell bis halbschattig', 14, 30, [], [], [], 'Verzeiht fast alles – nur keine Staunässe.'],
+  ['einblatt', 'Einblatt', '🪴', 'zimmer', 'halbschattig', 5, 14, [], [], [], 'Lässt die Blätter hängen, wenn sie Durst hat, und erholt sich nach dem Gießen schnell.'],
+  ['weihnachtsstern', 'Weihnachtsstern', '🌺', 'zimmer', 'hell, warm', 5, 14, [], [], [11, 12, 1], 'Zugluft und kalte Füße vermeiden, nur mäßig gießen.'],
+].map(([k, n, i, g, l, w, f, s, p, h, tip]) => ({k, n, i, g, l, w, f, s, p, h, tip}));
+const plInfo = k => PLANTS.find(p => p.k === k) || null;
+const GARTEN_MONAT = [
+  ['Vögel füttern', 'Obstbäume auf Schädlinge und Frostschäden prüfen', 'Saatgut fürs Frühjahr planen', 'Zimmerpflanzen sparsam gießen'],
+  ['Paprika und Chili drinnen vorziehen', 'Obstbäume an frostfreien Tagen schneiden', 'Beete vorbereiten, sobald der Boden offen ist'],
+  ['Tomaten vorziehen', 'Rosen schneiden, wenn die Forsythien blühen', 'Kompost auf den Beeten verteilen', 'Rasen ab Ende März vertikutieren'],
+  ['Frühkartoffeln legen', 'Möhren, Radieschen und Salat direkt säen', 'Zimmerpflanzen umtopfen und wieder düngen'],
+  ['Nach den Eisheiligen (Mitte Mai) Tomaten, Gurken und Zucchini auspflanzen', 'Balkonblumen pflanzen', 'Abends nach Schnecken schauen'],
+  ['Morgens gießen statt mittags', 'Tomaten ausgeizen', 'Erdbeeren ernten', 'Rasen regelmäßig mähen'],
+  ['Bewässerung für den Urlaub planen', 'Lavendel nach der Blüte schneiden', 'Wintergemüse säen'],
+  ['Erdbeer-Ableger pflanzen', 'Hecken schneiden', 'Feldsalat und Spinat säen'],
+  ['Blumenzwiebeln kaufen', 'Rasen nachsäen', 'Ernte einlagern'],
+  ['Tulpen und Narzissen setzen', 'Laubhaufen für Igel liegen lassen', 'Kübelpflanzen vor dem Frost reinholen', 'Düngen einstellen'],
+  ['Frostempfindliches schützen', 'Wasserleitungen draußen entleeren', 'Gartengeräte reinigen'],
+  ['Zimmerpflanzen weniger gießen, aber auf trockene Heizungsluft achten', 'Weihnachtsstern zugluftfrei stellen', 'Gartenpläne fürs Frühjahr machen'],
+];
+const MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+const PLACES = {in:'🏠 Drinnen', balkon:'🪟 Balkon/Terrasse', beet:'🌱 Beet', garten:'🌳 Garten'};
+S.plants = store('fm_plants') || [];
+S.plantsDel = store('fm_plantsdel') || {};
+S.gTab = 'mine'; S.gMonth = new Date().getMonth();
+const savePlants = () => { store('fm_plants', S.plants); store('fm_plantsdel', S.plantsDel); scheduleReminders(); autoBackup(); };
+const isOutdoor = p => p.place && p.place !== 'in';
+// Winter: draußen keine Gieß-Erinnerung (Nov–März), drinnen seltener; gedüngt wird nur von März bis September
+function plWaterDays(p, ds){ const m = parse(ds).getMonth(); if(!p.water) return 0; if([10, 11, 0, 1, 2].includes(m)) return isOutdoor(p) ? 0 : Math.round(p.water * 1.5); return p.water; }
+const plFeedOn = (p, ds) => p.feed && parse(ds).getMonth() >= 2 && parse(ds).getMonth() <= 8;
+function plNext(p, kind, ds = todayStr()){
+  const n = kind === 'w' ? plWaterDays(p, ds) : plFeedOn(p, ds) ? p.feed : 0; if(!n) return null;
+  const last = kind === 'w' ? p.lastW : p.lastF; if(!last) return ds; return addDays(last, n);
+}
+const plDue = (p, kind, ds = todayStr()) => { const n = plNext(p, kind, ds); return n && n <= ds; };
+const plDueList = (ds = todayStr()) => S.plants.filter(p => plDue(p, 'w', ds) || plDue(p, 'f', ds));
+function plStatus(p, kind){
+  const t = todayStr(), n = plNext(p, kind), last = kind === 'w' ? p.lastW : p.lastF, verb = kind === 'w' ? 'gießen' : 'düngen';
+  if(!n) return kind === 'w' ? (p.water ? '<span class="st">💧 Winterpause</span>' : '') : '';
+  const d = Math.round((parse(n) - parse(t)) / 864e5);
+  if(!last) return `<span class="st warn">${kind === 'w' ? '💧' : '🧪'} noch nie ${verb}</span>`;
+  if(d < 0) return `<span class="st bad">${kind === 'w' ? '💧' : '🧪'} seit ${-d} Tag${d === -1 ? '' : 'en'} ${verb}</span>`;
+  if(d === 0) return `<span class="st bad">${kind === 'w' ? '💧' : '🧪'} heute ${verb}</span>`;
+  return `<span class="st good">${kind === 'w' ? '💧' : '🧪'} ${d === 1 ? 'morgen' : 'in ' + d + ' Tagen'}</span>`;
+}
+function plDone(p, kind){ if(kind === 'w') p.lastW = todayStr(); else p.lastF = todayStr(); p.changed = Date.now(); }
+function renderGarden(){
+  const t = todayStr(), due = plDueList();
+  const tab = (k, n) => `<button data-t="${k}" class="${S.gTab === k ? 'on' : ''}">${n}</button>`;
+  let body = '';
+  if(S.gTab === 'mine'){
+    body = (due.length ? `<div class="btns" style="margin:0 0 12px"><button class="btn pri" id="pl-all">💧 Alles Fällige erledigt (${due.length})</button></div>` : '') +
+      (S.plants.length ? S.plants.slice().sort((a, b) => (plDue(b, 'w') || plDue(b, 'f')) - (plDue(a, 'w') || plDue(a, 'f')) || a.name.localeCompare(b.name)).map(p => `<div class="care" data-id="${esc(p.id)}"><span class="ic">${esc(p.icon || '🪴')}</span><button class="cm"><b>${esc(p.name)}</b><small>${esc(PLACES[p.place] || '')}${p.water ? ' · gießen alle ' + p.water + ' Tage' : ''}</small>${plStatus(p, 'w')} ${plStatus(p, 'f')}</button>${plDue(p, 'w') ? '<button class="ok" data-k="w">💧 Ge-<br>gossen</button>' : plDue(p, 'f') ? '<button class="ok" data-k="f">🧪 Ge-<br>düngt</button>' : '<button class="ok" data-k="w" style="opacity:.55">💧 Jetzt<br>gegossen</button>'}</div>`).join('')
+        : `<div class="empty" style="padding:16px">Noch keine Pflanzen. Füge eure Pflanzen hinzu – dann erinnert euch die App ans Gießen und Düngen.</div>`) +
+      `<div class="btns" style="margin-top:12px"><button class="btn pri" id="pl-add">+ Pflanze hinzufügen</button></div>
+      <div class="sw" style="margin-top:12px"><span>Gieß-Erinnerung auf diesem Handy<br><small class="muted">jeden Tag um 9 Uhr, wenn etwas fällig ist</small></span><button class="tog${S.cfg.gardenRemind !== false ? ' on' : ''}" id="pl-rem"></button></div>
+      <p class="muted" style="font-size:12px;margin-top:8px">🌱 Eure Pflanzen gelten für euch beide – wer gießt, hakt ab, und beim anderen ist es auch erledigt. Draußen pausiert die Gieß-Erinnerung von November bis März, gedüngt wird nur von März bis September.</p>`;
+  } else if(S.gTab === 'cal'){
+    const m = S.gMonth, mine = new Set(S.plants.map(p => p.kind).filter(Boolean));
+    const sec = (title, key) => { const l = PLANTS.filter(p => p[key].includes(m + 1)).sort((a, b) => mine.has(b.k) - mine.has(a.k) || a.n.localeCompare(b.n));
+      return l.length ? `<h3>${title}</h3><div class="plchips">${l.map(p => `<button class="plchip${mine.has(p.k) ? ' mine' : ''}" data-k="${p.k}">${p.i} ${esc(p.n)}${mine.has(p.k) ? ' ⭐' : ''}</button>`).join('')}</div>` : ''; };
+    body = `<div class="monthnav"><button class="iconbtn" id="gm-prev" aria-label="Vorheriger Monat">‹</button><b>${MON[m]}</b><button class="iconbtn" id="gm-next" aria-label="Nächster Monat">›</button></div>
+      <div class="card" style="padding:12px 14px;margin-bottom:6px"><b>Im Garten zu tun</b><ul class="gtodo">${GARTEN_MONAT[m].map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+      ${sec('🌱 Aussäen / vorziehen', 's')}${sec('🪴 Auspflanzen / setzen', 'p')}${sec('🧺 Ernten / Blüte', 'h')}
+      <p class="muted" style="font-size:12px;margin-top:10px">⭐ = habt ihr schon. Die Monate sind Richtwerte für Deutschland – je nach Wetter ein paar Wochen früher oder später.</p>`;
+  } else {
+    const q = (S.gq || '').toLowerCase();
+    body = `<input type="search" id="gl-q" placeholder="Pflanze suchen …" value="${esc(S.gq || '')}" style="margin-bottom:6px">` +
+      Object.entries(PL_GROUPS).map(([g, gn]) => { const l = PLANTS.filter(p => p.g === g && (!q || p.n.toLowerCase().includes(q))); return l.length ? `<h3>${gn}</h3><div class="plchips">${l.map(p => `<button class="plchip" data-k="${p.k}">${p.i} ${esc(p.n)}</button>`).join('')}</div>` : ''; }).join('');
+  }
+  $('#sub').innerHTML = subHead('🌱 Garten & Pflanzen') + `<div class="seg" id="g-tabs" style="margin-bottom:14px">${tab('mine', 'Pflanzen')}${tab('cal', 'Kalender')}${tab('lex', 'Lexikon')}</div>` + body;
+  bindBack();
+  $$('#g-tabs button').forEach(b => b.onclick = () => { S.gTab = b.dataset.t; haptic(); renderGarden(); });
+  $$('#sub .plchip').forEach(b => b.onclick = () => plantInfo(b.dataset.k));
+  if(S.gTab === 'mine'){
+    $('#pl-add').onclick = pickPlant;
+    $('#pl-rem').onclick = () => { S.cfg.gardenRemind = S.cfg.gardenRemind === false; $('#pl-rem').classList.toggle('on', S.cfg.gardenRemind); saveCfg(); scheduleReminders(); };
+    if($('#pl-all')) $('#pl-all').onclick = () => { plDueList().forEach(p => { if(plDue(p, 'w')) plDone(p, 'w'); if(plDue(p, 'f')) plDone(p, 'f'); }); savePlants(); haptic('medium'); renderGarden(); renderBadges(); toast('🌱 Alles erledigt'); };
+    $$('#sub .care').forEach(r => { const p = S.plants.find(x => x.id === r.dataset.id);
+      r.querySelector('.cm').onclick = () => editPlant(p);
+      r.querySelector('.ok').onclick = () => { const k = r.querySelector('.ok').dataset.k; plDone(p, k); savePlants(); haptic(); renderGarden(); renderBadges(); toast(k === 'w' ? `💧 ${p.name} gegossen` : `🧪 ${p.name} gedüngt`); };
+    });
+  } else if(S.gTab === 'cal'){
+    $('#gm-prev').onclick = () => { S.gMonth = (S.gMonth + 11) % 12; renderGarden(); };
+    $('#gm-next').onclick = () => { S.gMonth = (S.gMonth + 1) % 12; renderGarden(); };
+  } else {
+    $('#gl-q').oninput = e => { S.gq = e.target.value; const pos = e.target.selectionStart; renderGarden(); const i = $('#gl-q'); i.focus(); try{ i.setSelectionRange(pos, pos); }catch(_){} };
+  }
+}
+const monthsTxt = a => !a.length ? '–' : a.map(m => MON[m - 1].slice(0, 3)).join(', ');
+function plantInfo(k){
+  const p = plInfo(k); if(!p) return;
+  const have = S.plants.filter(x => x.kind === k).length;
+  openSheet(`<h2>${p.i} ${esc(p.n)}</h2><p class="muted" style="margin:0 0 10px">${esc(PL_GROUPS[p.g])}</p>
+    <div class="plfacts"><div><small>Licht</small>${esc(p.l)}</div><div><small>Gießen</small>${p.w ? 'etwa alle ' + p.w + ' Tag' + (p.w === 1 ? '' : 'e') : 'kaum nötig'}</div><div><small>Düngen</small>${p.f ? 'etwa alle ' + Math.round(p.f / 7) + ' Woche' + (Math.round(p.f / 7) === 1 ? '' : 'n') : 'kaum nötig'}</div>
+    ${p.g !== 'zimmer' ? `<div><small>Aussaat</small>${monthsTxt(p.s)}</div><div><small>Pflanzen</small>${monthsTxt(p.p)}</div><div><small>${['blumen'].includes(p.g) ? 'Blüte' : 'Ernte'}</small>${monthsTxt(p.h)}</div>` : ''}</div>
+    <p style="margin:12px 0">💡 ${esc(p.tip)}</p>
+    <div class="btns"><button class="btn pri" id="pi-add">+ Zu unseren Pflanzen${have ? ` (${have} da)` : ''}</button><button class="btn" id="pi-x">Schließen</button></div>`);
+  $('#pi-x').onclick = closeSheet;
+  $('#pi-add').onclick = () => editPlant(null, k);
+}
+function pickPlant(){
+  openSheet(`<h2>Pflanze hinzufügen</h2><input type="search" id="pp-q" placeholder="z. B. Tomate, Monstera, Basilikum …">
+    <div id="pp-list" class="plchips" style="margin-top:10px;max-height:46vh;overflow:auto"></div>
+    <div class="btns"><button class="btn" id="pp-own">Eigene Pflanze (nicht in der Liste)</button></div>`);
+  const draw = () => { const q = $('#pp-q').value.trim().toLowerCase();
+    $('#pp-list').innerHTML = PLANTS.filter(p => !q || p.n.toLowerCase().includes(q)).map(p => `<button class="plchip" data-k="${p.k}">${p.i} ${esc(p.n)}</button>`).join('') || '<p class="muted">Nichts gefunden – nimm „Eigene Pflanze“.</p>';
+    $$('#pp-list .plchip').forEach(b => b.onclick = () => editPlant(null, b.dataset.k)); };
+  $('#pp-q').oninput = draw; draw();
+  $('#pp-own').onclick = () => editPlant(null, '', $('#pp-q').value.trim());
+}
+function editPlant(p, kind = '', name = ''){
+  const info = plInfo(p ? p.kind : kind);
+  const f = p ? {...p} : {kind:kind || '', name:info ? info.n : name, icon:info ? info.i : '🪴', place:info ? (info.g === 'zimmer' ? 'in' : info.g === 'gemuese' || info.g === 'kraeuter' ? 'beet' : 'garten') : 'in', water:info ? info.w : 7, feed:info ? info.f : 0, lastW:'', lastF:'', note:''};
+  const ICONS = ['🪴', '🌱', '🌿', '🌵', '🌸', '🌺', '🌻', '🌹', '🌷', '💠', '🍅', '🥒', '🌶️', '🥕', '🥬', '🍓', '🫐', '🍎', '🌳', '💜'];
+  openSheet(`<h2>${p ? 'Pflanze bearbeiten' : 'Neue Pflanze'}</h2>
+    <label class="f">Name</label><input type="text" id="p-name" maxlength="30" value="${esc(f.name)}" placeholder="z. B. Monstera im Wohnzimmer">
+    <label class="f">Symbol</label><div class="icons" id="p-icons">${ICONS.map(i => `<button data-i="${i}" class="${i === f.icon ? 'on' : ''}">${i}</button>`).join('')}</div>
+    <label class="f">Wo steht sie?</label><div class="seg" id="p-place" style="flex-wrap:wrap">${Object.entries(PLACES).map(([k, n]) => `<button data-k="${k}" class="${f.place === k ? 'on' : ''}" style="flex:1 0 45%">${n}</button>`).join('')}</div>
+    <div class="two"><div><label class="f">Gießen alle … Tage</label><input type="number" id="p-w" min="0" max="60" value="${f.water || 0}"></div><div><label class="f">Düngen alle … Wochen</label><input type="number" id="p-f" min="0" max="26" value="${f.feed ? Math.round(f.feed / 7) : 0}"></div></div>
+    <p class="muted" style="font-size:12px;margin:4px 2px 0">0 = keine Erinnerung.${info ? ' Voreingestellt nach dem Lexikon – passt es bei euch anders, einfach ändern.' : ''}</p>
+    <div class="two"><div><label class="f">Zuletzt gegossen</label><input type="date" id="p-lw" value="${esc(f.lastW || '')}"></div><div><label class="f">Zuletzt gedüngt</label><input type="date" id="p-lf" value="${esc(f.lastF || '')}"></div></div>
+    <label class="f">Notiz (optional)</label><input type="text" id="p-note" maxlength="80" value="${esc(f.note || '')}" placeholder="z. B. von Oma, braucht Regenwasser">
+    ${info ? `<p class="muted" style="font-size:13px;margin:10px 2px 0">💡 ${esc(info.tip)}</p>` : ''}
+    <div class="btns"><button class="btn pri" id="p-save">Speichern</button><button class="btn" id="p-x">Abbrechen</button></div>
+    ${p ? '<div class="btns" style="margin-top:8px"><button class="btn del" id="p-del">Pflanze entfernen</button></div>' : ''}`);
+  $$('#p-icons button').forEach(b => b.onclick = () => { f.icon = b.dataset.i; $$('#p-icons button').forEach(x => x.classList.toggle('on', x === b)); });
+  $$('#p-place button').forEach(b => b.onclick = () => { f.place = b.dataset.k; $$('#p-place button').forEach(x => x.classList.toggle('on', x === b)); });
+  $('#p-x').onclick = () => { closeSheet(); };
+  $('#p-save').onclick = () => {
+    f.name = $('#p-name').value.trim(); f.water = Math.max(0, parseInt($('#p-w').value, 10) || 0); f.feed = Math.max(0, parseInt($('#p-f').value, 10) || 0) * 7;
+    f.lastW = $('#p-lw').value; f.lastF = $('#p-lf').value; f.note = $('#p-note').value.trim();
+    if(!f.name){ toast('Bitte einen Namen eingeben'); return; }
+    if(p) Object.assign(p, f, {changed:Date.now()}); else S.plants.push({...f, id:uid(), created:Date.now(), changed:Date.now()});
+    savePlants(); closeSheet(); S.gTab = 'mine'; if(S.view === 'sub' && S.sub === 'garden') renderGarden(); renderBadges(); toast(p ? 'Gespeichert' : `${f.icon} ${f.name} hinzugefügt`);
+  };
+  if(p) $('#p-del').onclick = () => { const b = $('#p-del'); if(!b.dataset.sure){ b.dataset.sure = '1'; b.textContent = 'Wirklich entfernen?'; return; }
+    markDel(S.plantsDel, p.id); S.plants = S.plants.filter(x => x.id !== p.id); savePlants(); closeSheet(); renderGarden(); renderBadges(); };
+}
 
 /* ================= Medikamente (nur auf diesem Handy – nur wer sie anlegt, wird erinnert) ================= */
 S.meds = store('fm_meds') || [];
@@ -1648,6 +1835,9 @@ function mergeData(d, manual){
   // Notizen
   S.notesDel = mergeDel(S.notesDel || {}, d.notesDel);
   if(Array.isArray(d.notes)) [S.notes] = mergeById(S.notes, d.notes, S.notesDel);
+  // Pflanzen
+  S.plantsDel = mergeDel(S.plantsDel || {}, d.plantsDel);
+  if(Array.isArray(d.plants)) [S.plants] = mergeById(S.plants, d.plants, S.plantsDel);
   // Essensplan & Lieblingsgerichte
   if(d.meals) Object.entries(d.meals).forEach(([k, v]) => { if(v && (!S.meals[k] || wins(v, S.meals[k], v.changed || 0, S.meals[k].changed || 0))) S.meals[k] = {...v}; });
   S.favsDel = mergeDel(S.favsDel || {}, d.favsDel);
@@ -1673,7 +1863,7 @@ function mergeData(d, manual){
 function persistAll(){
   store('fm_events', S.events); store('fm_evdel', S.evDel); store('fm_lists', S.lists); store('fm_listsdel', S.listsDel);
   store('fm_notes', S.notes); store('fm_notesdel', S.notesDel); store('fm_meals', S.meals); store('fm_favmeals', S.favs); store('fm_favsdel', S.favsDel);
-  store('fm_dog', S.dog); store('fm_waste', S.waste); store('fm_cfg', S.cfg); store('fm_meds', S.meds);
+  store('fm_dog', S.dog); store('fm_waste', S.waste); store('fm_cfg', S.cfg); store('fm_meds', S.meds); store('fm_plants', S.plants); store('fm_plantsdel', S.plantsDel);
 }
 function refreshAfterMerge(){
   applyColors(); scheduleReminders(); backupSoon(); renderBadges();
@@ -1691,7 +1881,7 @@ function importBackup(text){
 
 /* ================= Automatische Sicherung (Dokumente/Familien-Multiversum) ================= */
 const BK_DIR = 'Familien-Multiversum';
-const backupJSON = () => JSON.stringify({app:'familien-multiversum', v:3, date:new Date().toISOString(), cfg:S.cfg, events:S.events, evDel:S.evDel, lists:S.lists || [], listsDel:S.listsDel || [], meals:S.meals, favs:S.favs, favsDel:S.favsDel, notes:S.notes, notesDel:S.notesDel, dog:S.dog, waste:S.waste, meds:S.meds});
+const backupJSON = () => JSON.stringify({app:'familien-multiversum', v:3, date:new Date().toISOString(), cfg:S.cfg, events:S.events, evDel:S.evDel, lists:S.lists || [], listsDel:S.listsDel || [], meals:S.meals, favs:S.favs, favsDel:S.favsDel, notes:S.notes, notesDel:S.notesDel, dog:S.dog, waste:S.waste, plants:S.plants, plantsDel:S.plantsDel, meds:S.meds});
 let _bkT;
 function backupSoon(){ if(!NATIVE) return; clearTimeout(_bkT); _bkT = setTimeout(() => writeBackup(false), 3000); }
 function autoBackup(){ backupSoon(); syncSoon(); } // nach jeder eigenen Änderung: sichern + mit dem Server abgleichen
@@ -1789,6 +1979,13 @@ async function doSchedule(){
     // Hund: am Fälligkeitstag 9 Uhr
     dogItems().forEach(it => { const d = dogDue(it); if(!d) return; const at = parse(d); at.setHours(9, 0, 0, 0);
       if(at.getTime() > now + 5000 && at.getTime() < now + 60 * 864e5) list.push({id:hashId('dog' + it.id + d), title:`🐶 ${it.name} ist fällig`, body:`${S.dog.name || 'Euer Hund'} · ${everyTxt(it)} · zuletzt am ${fmtDM(it.last)}${it.last.slice(0, 4)}`, schedule:{at, allowWhileIdle:true}, extra:{date:d}}); });
+    // Garten: um 9 Uhr, wenn an dem Tag etwas zu gießen/düngen ist (rechnet so, als ob bis dahin nichts erledigt wird)
+    if(S.cfg.gardenRemind !== false && S.plants.length) for(let i = 0; i <= 14; i++){
+      const ds = addDays(t, i), at = parse(ds); at.setHours(9, 0, 0, 0); if(at.getTime() <= now + 5000) continue;
+      const w = S.plants.filter(p => plDue(p, 'w', ds)), f = S.plants.filter(p => plDue(p, 'f', ds) && !w.includes(p));
+      if(!w.length && !f.length) continue;
+      list.push({id:hashId('garden' + ds), title:'🌱 Pflanzen versorgen', body:[w.length ? '💧 Gießen: ' + w.map(p => p.name).join(', ') : '', f.length ? '🧪 Düngen: ' + f.map(p => p.name).join(', ') : ''].filter(Boolean).join(' · '), schedule:{at, allowWhileIdle:true}, extra:{date:ds}});
+    }
     list.sort((a, b) => a.schedule.at - b.schedule.at);
     if(list.length) await LN.schedule({notifications:list.slice(0, 60)});
   }catch(e){ console.log('Erinnerungen:', e); }
@@ -1847,7 +2044,8 @@ function syncDoc(){
     listsDel:[...new Set(S.listsDel || [])].sort(),
     notes:S.notes.filter(isShared).slice().sort(byIdSort), notesDel:S.notesDel || {},
     meals:S.meals, favs:[...S.favs].sort((a, b) => favKey(a.name).localeCompare(favKey(b.name))), favsDel:S.favsDel || {},
-    dog:S.dog, waste:S.waste};
+    dog:S.dog, waste:S.waste,
+    plants:S.plants.slice().sort(byIdSort), plantsDel:S.plantsDel || {}};
 }
 var _syT = null, _syBusy = false, _syAgain = false; // var: syncSoon darf schon beim Start aufgerufen werden
 function syncSoon(ms = 2500){ if(!SY || !SY.token) return; clearTimeout(_syT); _syT = setTimeout(() => syncNow(false), ms); }
@@ -2152,11 +2350,15 @@ async function refreshEverything(){
 /* ===== DEV-Testliste: neue Funktionen abhaken (wie bei TCG Multiversum) ===== */
 // [Schlüssel, Text, Build] – neue Punkte unten anhängen; der Schlüssel enthält die Build-Nummer
 const TESTLISTE = [
-  ['b27:med', '💊 Mehr → Medikamente: Medikament mit Uhrzeit, Tagen und Wiederholung anlegen'],
-  ['b27:medbest', '🔔 Erinnerung kommt pünktlich, „✅ Genommen“ in der Benachrichtigung stoppt die Wiederholungen'],
-  ['b27:medwdh', '⏰ Ohne Bestätigung kommt sie im gewählten Abstand wieder'],
-  ['b27:medstart', '🏠 Fällige Einnahme steht oben im Kalender – Tippen bestätigt sie'],
-  ['b27:medfrau', '🔒 Deine Frau sieht deine Medikamente nicht und bekommt keine Erinnerung']
+  ['vis:1', '✂️ Termin: nur noch „Für wen?“ + ein Schalter (kein doppeltes „Wer sieht das?“ / „Für mich ausblenden“ mehr)'],
+  ['vis:2', '🔒 Für wen = ich → „Nur ich sehe das“ · Für wen = Frau → „Nur sie sieht das“'],
+  ['ota:1', '✨ Dieses Update kam von selbst: unten „Update ist da“ – ohne APK, ohne Installieren'],
+  ['ota:2', '🔄 Tippen auf den Hinweis startet neu, alle Daten sind noch da'],
+  ['g:add', '🌱 Mehr → Garten & Pflanzen: Pflanze aus der Liste hinzufügen (Gießen/Düngen ist voreingestellt)'],
+  ['g:water', '💧 „Gegossen“ abhaken – nächster Termin rückt weiter, oben im Kalender steht, was fällig ist'],
+  ['g:sync', '👫 Deine Frau sieht dieselben Pflanzen, wer gießt, hakt für beide ab'],
+  ['g:cal', '📅 Kalender: was diesen Monat gesät, gepflanzt und geerntet wird + Gartenaufgaben'],
+  ['g:lex', '📖 Lexikon: Pflanze suchen, Pflegetipps lesen, „Zu unseren Pflanzen“']
 ];
 S.testl = store('fm_testliste') || {};
 const testDone = () => TESTLISTE.filter(([k]) => S.testl[k] && S.testl[k].st).length;

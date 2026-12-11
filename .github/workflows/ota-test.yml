@@ -26,9 +26,12 @@ jobs:
           adb exec-out screencap -p > s1.png
           adb root >/dev/null 2>&1; sleep 3
           echo "===== Dateien ====="; adb shell "find /data/data/$P/files -maxdepth 3 | head -40" || true
-          adb shell am force-stop $P; sleep 2; adb logcat -c
+          adb logcat -c; adb shell input keyevent KEYCODE_HOME; sleep 10
+          echo '===== Home-Taste ====='; adb logcat -d | grep -E 'CapgoUpdater' | grep -iE 'next|install|set|loaded|reload' | head -30
+          adb logcat -c
           adb shell monkey -p $P -c android.intent.category.LAUNCHER 1
           sleep 45
+          echo '===== Version im neuen Start ====='; adb logcat -d | grep -E 'CapgoUpdater' | grep -iE 'loaded|notifyAppReady|rollback|reset|error' | head -20
           adb logcat -d > log2.txt
           echo "===== 2. Start (sollte 1.33 sein) ====="; grep -iE "$F" log2.txt | head -150
           adb exec-out screencap -p > s2.png

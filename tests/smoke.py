@@ -220,11 +220,18 @@ async def main():
 
         # Automatisches Update (Plugin simuliert)
         ok = await pg.evaluate("""async () => { const calls = [];
-          const U = {list: async () => ({bundles: []}), download: async o => { calls.push('dl:' + o.version); return {id: 'b1', version: o.version}; }, next: async o => { calls.push('next:' + o.id); }};
-          await otaLoad(U, 99, 'https://x/web.zip', false);
+          const sum = 'ab'.repeat(32);
+          // wie das echte Modul: ohne Prüfsumme wird nichts geladen
+          const U = {list: async () => ({bundles: []}), download: async o => { if(o.checksum !== sum) throw new Error('Checksum required'); calls.push('dl:' + o.version); return {id: 'b1', version: o.version}; }, next: async o => { calls.push('next:' + o.id); }};
+          await otaLoad(U, 99, 'https://x/web.zip', sum, false);
           return calls.join(',') === 'dl:1.99,next:b1' && S.otaReady && S.otaReady.id === 'b1' && !!document.querySelector('#otabar'); }""")
-        check(ok, "Automatisches Update: lädt im Hintergrund und zeigt Hinweis")
+        check(ok, "Automatisches Update: lädt mit Prüfsumme im Hintergrund und zeigt Hinweis")
         await pg.evaluate("S.otaReady = null; document.querySelector('#otabar') && document.querySelector('#otabar').remove()")
+        ok = await pg.evaluate("""async () => { S.update = {build: 98, url: 'x', notes: '', ota: true};
+          const U = {list: async () => ({bundles: []}), download: async () => { throw new Error('Checksum required'); }, next: async () => {}};
+          await otaLoad(U, 98, 'https://x/web.zip', '', false);
+          const r = S.update.ota === false && !!S.otaErr && !S.otaReady; S.update = null; S.otaErr = null; return r; }""")
+        check(ok, "Automatisches Update schlägt fehl: wird angezeigt, APK-Weg bleibt offen")
 
         # Garten & Pflanzen
         await pg.evaluate("openSub('garden')"); await pg.wait_for_timeout(300)

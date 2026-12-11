@@ -163,14 +163,20 @@ jobs:
           URL="https://github.com/${{ github.repository }}/releases/download/$TAG/Familien-Multiversum.apk"
           FIRST=$(printf '%s' "$NOTES" | head -1)
           WEB="https://github.com/${{ github.repository }}/releases/download/$TAG/web.zip"
-          # minNative: ab dieser APK-Version gehen Updates automatisch (bei neuen Android-Funktionen hochsetzen)
-          MIN=$(cat app/native-min.txt 2>/dev/null || echo "$N")
-          jq -n --argjson b "$N" --arg v "1.$N" --argjson s "$SIZE" --arg a "$URL" --arg n "$FIRST" --arg w "$WEB" --argjson m "$MIN" \
-            '{build:$b, version:$v, size:$s, apk:$a, web:$w, minNative:$m, notes:$n}' > $VF
+          # minNative: ab dieser APK-Version gehen Updates automatisch ohne APK.
+          # Ändert sich etwas an der APK selbst (dieser Workflow, Symbol, native/), wird automatisch hochgesetzt -> dann kommt einmal eine neue APK.
+          D=$(dirname $VF)
+          H=$(cat .github/workflows/build-apk.yml assets/icon.svg $(find native -type f 2>/dev/null | sort) | sha256sum | cut -c1-16)
+          if [ ! -f $D/native-min.txt ] || [ "$H" != "$(cat $D/native-hash.txt 2>/dev/null)" ]; then echo "$N" > $D/native-min.txt; echo "$H" > $D/native-hash.txt; fi
+          MIN=$(cat $D/native-min.txt)
+          # Prüfsumme der App-Dateien (SHA-256) – ohne die lädt das Update-Modul nichts
+          SUM=$(sha256sum web.zip | cut -d' ' -f1)
+          jq -n --argjson b "$N" --arg v "1.$N" --argjson s "$SIZE" --arg a "$URL" --arg n "$FIRST" --arg w "$WEB" --argjson m "$MIN" --arg c "$SUM" \
+            '{build:$b, version:$v, size:$s, apk:$a, web:$w, checksum:$c, minNative:$m, notes:$n}' > $VF
           cat $VF
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add $VF
+          git add $VF $D/native-min.txt $D/native-hash.txt
           git commit -m "$APP_NAME 1.$N veroeffentlicht"
           git pull --rebase origin ${{ github.ref_name }}
           git push origin HEAD:${{ github.ref_name }}

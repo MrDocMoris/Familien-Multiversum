@@ -1,9 +1,10 @@
 {
-  "build": 29,
-  "version": "1.29",
-  "size": 5524205,
-  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.29/Familien-Multiversum.apk",
-  "web": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.29/web.zip",
-  "minNative": 29,
-  "notes": "Automatische Updates ohne APK: App-Dateien werden im Hintergrund geladen und beim nächsten Öffnen aktiv (mit automatischem Zurückspringen bei Fehlern)"
+  "build": 34,
+  "version": "1.34",
+  "size": 5524350,
+  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.34/Familien-Multiversum.apk",
+  "web": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.34/web.zip",
+  "checksum": "9b07d61fd1ed5c9cddb6915553bf6ce2239141f511fe6ad38523976a0a2442db",
+  "minNative": 34,
+  "notes": "Automatisches Update repariert: Prüfsumme mitschicken"
 }

@@ -1,10 +1,10 @@
 {
-  "build": 34,
-  "version": "1.34",
-  "size": 5524350,
-  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.34/Familien-Multiversum.apk",
-  "web": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.34/web.zip",
-  "checksum": "9b07d61fd1ed5c9cddb6915553bf6ce2239141f511fe6ad38523976a0a2442db",
+  "build": 36,
+  "version": "1.36",
+  "size": 5532669,
+  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.36/Familien-Multiversum.apk",
+  "web": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.36/web.zip",
+  "checksum": "d612ef6a2ee3b4c04f10901b58ec0c89cfbc41d0eb080279e73f2cb3b662bd82",
   "minNative": 34,
-  "notes": "Automatisches Update repariert: Prüfsumme mitschicken"
+  "notes": "DEV 1.31–1.35 übernommen: Garten & Pflanzen, vereinfachte Sichtbarkeit im Termin-Fenster"
 }

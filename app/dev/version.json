@@ -1,10 +1,10 @@
 {
-  "build": 33,
-  "version": "1.33",
-  "size": 5517346,
-  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/dev-1.33/Familien-Multiversum.apk",
-  "web": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/dev-1.33/web.zip",
-  "checksum": "8564b7c8679946dc38578376eca96e74e2eef39bebfefaffb43fc83ff7615c81",
+  "build": 35,
+  "version": "1.35",
+  "size": 5517377,
+  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/dev-1.35/Familien-Multiversum.apk",
+  "web": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/dev-1.35/web.zip",
+  "checksum": "4d7fc4b48069b1b18d19c2213b74a76a601cab9aea5c7e894dc651bda3888271",
   "minNative": 32,
-  "notes": ""
+  "notes": "Termin-Fenster entschlackt: „Für wen?“ + ein Schalter „Nur … sieht das“ statt doppelter Sichtbarkeits-Auswahl und Ausblenden-Knopf"
 }

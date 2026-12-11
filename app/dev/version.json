@@ -1,9 +1,9 @@
 {
-  "build": 30,
-  "version": "1.30",
-  "size": 5508934,
-  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/dev-1.30/Familien-Multiversum.apk",
-  "web": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/dev-1.30/web.zip",
+  "build": 31,
+  "version": "1.31",
+  "size": 5517200,
+  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/dev-1.31/Familien-Multiversum.apk",
+  "web": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/dev-1.31/web.zip",
   "minNative": 29,
-  "notes": "Merge branch 'main' into dev"
+  "notes": "Garten & Pflanzen (wie Plantura): eigene Pflanzen mit Gieß-/Dünge-Erinnerung, Gartenkalender, Pflanzen-Lexikon"
 }

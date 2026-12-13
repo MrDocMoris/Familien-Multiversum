@@ -1,10 +1,10 @@
 {
-  "build": 38,
-  "version": "1.38",
-  "size": 5537732,
-  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.38/Familien-Multiversum.apk",
-  "web": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.38/web.zip",
-  "checksum": "226aba7e0d5b8e823cbf912da2fd31877833c067bd571f11aa34d9339025707c",
+  "build": 40,
+  "version": "1.40",
+  "size": 5538158,
+  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.40/Familien-Multiversum.apk",
+  "web": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.40/web.zip",
+  "checksum": "bd4d62e7320aeee1f02b5a370a76bcd3321384267a32f0517c6f7621afcb14bf",
   "minNative": 34,
-  "notes": "DEV 1.37 übernommen: Wetter als fünfter Reiter"
+  "notes": "DEV 1.39 übernommen: Serien-Termine einzeln löschen"
 }

@@ -276,6 +276,16 @@ async def main():
         await pg.evaluate("showView('cal'); select(todayStr())"); await pg.wait_for_timeout(200)
         check(await pg.evaluate("!!document.querySelector('#dtitle .wxtag')"), "Wetter steht beim Tag im Kalender")
 
+        # Serie: einzelnen Termin löschen / ab hier löschen
+        await pg.evaluate("""() => { S.events.push({id:'ser1', type:'event', title:'Turnen', date:todayStr(), allDay:true, who:'both', vis:'both', repeat:'weekly', every:1}); saveEvents(); renderAll(); }""")
+        await pg.evaluate("editEvent('ser1', addDays(todayStr(), 7))"); await pg.wait_for_timeout(300)
+        await pg.click("#e-del1"); await pg.click("#e-del1"); await pg.wait_for_timeout(300)
+        check(await pg.evaluate("!eventsOn(addDays(todayStr(), 7)).some(e => e.id === 'ser1') && eventsOn(addDays(todayStr(), 14)).some(e => e.id === 'ser1') && eventsOn(todayStr()).some(e => e.id === 'ser1')"), "Serie: nur einen Termin gelöscht")
+        await pg.evaluate("editEvent('ser1', addDays(todayStr(), 21))"); await pg.wait_for_timeout(300)
+        await pg.click("#e-delfrom"); await pg.click("#e-delfrom"); await pg.wait_for_timeout(300)
+        check(await pg.evaluate("eventsOn(addDays(todayStr(), 14)).some(e => e.id === 'ser1') && !eventsOn(addDays(todayStr(), 21)).some(e => e.id === 'ser1') && !eventsOn(addDays(todayStr(), 28)).some(e => e.id === 'ser1')"), "Serie: ab einem Termin beendet")
+        await pg.evaluate("S.events = S.events.filter(e => e.id !== 'ser1'); saveEvents(); renderAll()")
+
         # Testliste
         await pg.evaluate("openTestList()"); await pg.wait_for_timeout(300)
         await pg.click("#sheet [data-ok]"); await pg.wait_for_timeout(200)

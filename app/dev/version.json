@@ -1,10 +1,10 @@
 {
-  "build": 37,
-  "version": "1.37",
-  "size": 5522435,
-  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/dev-1.37/Familien-Multiversum.apk",
-  "web": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/dev-1.37/web.zip",
-  "checksum": "d8a305a67185b75bee8b7bb529cc2b66f83a39cda31a39045325483b5c53ca04",
+  "build": 39,
+  "version": "1.39",
+  "size": 5522858,
+  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/dev-1.39/Familien-Multiversum.apk",
+  "web": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/dev-1.39/web.zip",
+  "checksum": "855585ead38c5b8948a7ae204d09ae9dcfd071ce3739f4b813bbd57474cb6e9c",
   "minNative": 32,
-  "notes": "Wetter als fünfter Reiter (Open-Meteo): jetzt, 24 Stunden, 8 Tage, weitere Orte, Hinweise für Garten/Hund, Wetter im Kalender"
+  "notes": "Serien: einzelnen Termin löschen oder ab einem Termin beenden statt nur ganze Serie"
 }

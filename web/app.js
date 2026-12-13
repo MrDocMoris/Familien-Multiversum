@@ -435,7 +435,7 @@ function renderBigMonth(){
   $('#grid').innerHTML = html;
   const jump = ds => { select(ds); setTimeout(() => { const h = $('#dtitle'); if(h) $('#v-cal').scrollTo({top:h.offsetTop - 70, behavior:'smooth'}); }, 50); };
   $$('#grid .bmd').forEach(b => b.onclick = () => jump(b.dataset.d));
-  $$('#grid .bmb').forEach(b => b.onclick = ev => { ev.stopPropagation(); haptic(); if(b.dataset.id) editEvent(b.dataset.id); else jump(b.dataset.d); });
+  $$('#grid .bmb').forEach(b => b.onclick = ev => { ev.stopPropagation(); haptic(); if(b.dataset.id) editEvent(b.dataset.id, b.dataset.d); else jump(b.dataset.d); });
 }
 function renderMonth(){
   const wk = weekMode();
@@ -528,7 +528,7 @@ function renderDay(){
     eventsOn(ds).filter(e => !spanDays(e) || occStart(e, ds) === ds).forEach(e => up.length < 6 && up.push(evRow(e, ds, true)));
   }
   $('#upcoming').innerHTML = up.join('') || '<div class="empty">In den nächsten zwei Wochen steht nichts an.</div>';
-  $$('.ev').forEach(b => b.onclick = () => editEvent(b.dataset.id));
+  $$('.ev').forEach(b => b.onclick = () => editEvent(b.dataset.id, b.dataset.d));
 }
 
 function renderAll(){ renderStats(); renderCountdowns(); renderHints(); renderMonth(); renderDay(); }
@@ -559,8 +559,10 @@ $('#fab').onclick = () => { haptic(); editEvent(null); };
   v.addEventListener('scroll', () => { const y = v.scrollTop; $('#fab').classList.toggle('hide', y > lastY + 4 && y > 80); if(y < lastY - 4 || y < 80) $('#fab').classList.remove('hide'); lastY = y; }, {passive:true});
 })();
 
-function editEvent(id){
+function editEvent(id, day){
   const ex = id ? S.events.find(e => e.id === id) : null;
+  // angetippter Einzeltermin einer Serie (für „Nur diesen Termin löschen“)
+  const occ = ex && day && !YEARLY(ex.type) && ex.repeat && ex.repeat !== 'none' ? occStart(ex, day) : null;
   const now = new Date(), h = Math.min(now.getHours() + 1, 22);
   const f = ex ? {type:'event', vis:'both', ...ex} : {type:'event', vis:'both', title:'', date:S.sel, allDay:false, start:`${pad2(h)}:00`, end:`${pad2(h + 1)}:00`, who:'both', repeat:'none', note:''};
   const meKey = S.cfg.me === 'b' ? 'b' : 'a', otherKey = meKey === 'a' ? 'b' : 'a', otherName = otherKey === 'b' ? S.cfg.nameB : S.cfg.nameA;
@@ -597,6 +599,8 @@ function editEvent(id){
     <div class="sw"><span>⭐ Countdown auf der Startseite<br><small class="muted">„Noch 12 Tage bis …“</small></span><button class="tog${f.star ? ' on' : ''}" id="e-star" aria-label="Countdown"></button></div>
     <label class="f">Notiz</label><textarea id="e-note" maxlength="500" placeholder="optional">${esc(f.note || '')}</textarea>
     <div class="btns"><button class="btn pri" id="e-save">Speichern</button><button class="btn" id="e-cancel">Abbrechen</button></div>
+    ${occ ? `<div class="btns" style="margin-top:8px"><button class="btn del" id="e-del1">Nur diesen Termin löschen<br><small style="font-weight:500">${esc(fmtShort(occ))}</small></button></div>
+      ${occ > ex.date ? `<div class="btns" style="margin-top:8px"><button class="btn del" id="e-delfrom">Ab diesem Termin alle löschen</button></div>` : ''}` : ''}
     ${ex ? `<div class="btns" style="margin-top:8px"><button class="btn del" id="e-del">Löschen</button></div>` : ''}`);
   let applyType = () => {
     const yr = YEARLY(f.type), an = f.type === 'anniv', bd = f.type === 'bday', vac = f.type === 'vac';
@@ -717,6 +721,11 @@ function editEvent(id){
     const em = f.type === 'bday' ? '🎂 ' : f.type === 'anniv' ? '💍 ' : f.type === 'vac' ? '🌴 ' : '';
     toast(em + (f.vis !== 'both' ? 'Gespeichert – nur für dich sichtbar' : (f.hide || []).includes(meKey) ? `Gespeichert – nur ${otherName} sieht es` : ex ? 'Gespeichert' : f.type === 'event' ? 'Termin angelegt' : f.type === 'vac' ? 'Urlaub eingetragen – sehen alle' : 'Gespeichert'));
   };
+  const sure = b => { if(b.dataset.sure) return true; b.dataset.sure = '1'; b.innerHTML = 'Wirklich löschen?'; haptic(); return false; };
+  if($('#e-del1')) $('#e-del1').onclick = () => { if(!sure($('#e-del1'))) return;
+    ex.ex = [...new Set([...(ex.ex || []), occ])].sort(); ex.changed = Date.now() + 1; saveEvents(); closeSheet(); renderAll(); toast(`Termin am ${fmtShort(occ)} gelöscht – die Serie bleibt`); };
+  if($('#e-delfrom')) $('#e-delfrom').onclick = () => { if(!sure($('#e-delfrom'))) return;
+    ex.until = addDays(occ, -1); if(ex.ex) ex.ex = ex.ex.filter(d => d < occ); ex.changed = Date.now() + 1; saveEvents(); closeSheet(); renderAll(); toast(`Serie endet jetzt am ${fmtShort(ex.until)}`); };
   if(ex) $('#e-del').onclick = () => {
     const b = $('#e-del');
     if(!b.dataset.sure){ b.dataset.sure = '1'; b.textContent = 'Wirklich löschen?'; return; }
@@ -2458,6 +2467,8 @@ async function refreshEverything(){
 /* ===== DEV-Testliste: neue Funktionen abhaken (wie bei TCG Multiversum) ===== */
 // [Schlüssel, Text, Build] – neue Punkte unten anhängen; der Schlüssel enthält die Build-Nummer
 const TESTLISTE = [
+  ['ser:1', '🔁 Serien-Termin antippen → „Nur diesen Termin löschen“: nur dieser Tag ist weg, die Serie bleibt'],
+  ['ser:2', '✂️ „Ab diesem Termin alle löschen“ beendet die Serie, „Ganze Serie löschen“ löscht alles'],
   ['wx:1', '🌤️ Neuer Reiter „Wetter“ unten: jetzt, 24 Stunden, 8 Tage für Nörvenich'],
   ['wx:2', '📍 „+ Ort“: weiteren Ort suchen und hinzufügen, lange drücken zum Entfernen'],
   ['wx:3', '📅 Im Kalender steht beim gewählten Tag das Wetter (z. B. ☀️ 8°/2°)'],

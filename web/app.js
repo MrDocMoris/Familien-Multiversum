@@ -515,7 +515,7 @@ function evRow(e, ds, showDate){
 
 function renderDay(){
   const t = todayStr();
-  $('#dtitle').textContent = S.sel === t ? 'Heute · ' + fmtLong(S.sel) : fmtLong(S.sel);
+  { const w = wxDay(S.sel); $('#dtitle').innerHTML = esc(S.sel === t ? 'Heute · ' + fmtLong(S.sel) : fmtLong(S.sel)) + (w ? ` <span class="wxtag" title="Wetter">${wxC(w.code)[0]} ${w.max}°/${w.min}°</span>` : ''); }
   const list = eventsOn(S.sel);
   $('#dlist').innerHTML = specRows(S.sel) + (list.length ? list.map(e => evRow(e, S.sel)).join('') : '<div class="empty">Keine Termine an diesem Tag.<br>Tippe auf <b>+</b>, um einen anzulegen.</div>');
   // Demnächst: die nächsten 14 Tage ab morgen (bzw. ab dem Tag nach der Auswahl, wenn diese heute ist)
@@ -945,6 +945,7 @@ function showView(v){
   if(v === 'cal') renderAll();
   if(v === 'meals') renderMeals();
   if(v === 'more') renderMore();
+  if(v === 'wx') renderWeather();
   if(v === 'sub') renderSub();
   const view = $('#v-' + v); if(view && v !== 'list') view.scrollTop = 0;
 }
@@ -1150,13 +1151,14 @@ function renderHints(){
     const d = dogDue(it); if(!d) return; const n = Math.round((parse(d) - parse(t)) / 864e5);
     if(n <= 7) out.push(`<button class="hint ${n < 0 ? 'bad' : 'warn'}" data-go="dog">${ICON.paw} <span><b>${esc(it.name)}</b> ${n < 0 ? `ist seit ${-n} Tag${n === -1 ? '' : 'en'} fällig` : n === 0 ? 'ist heute fällig' : `in ${n} Tag${n === 1 ? '' : 'en'} fällig`}</span></button>`);
   });
+  { const fr = wxTips().find(x => x[0] === '🥶'); if(fr && S.plants.some(p => p.place && p.place !== 'in')) out.unshift(`<button class="hint" data-go="wx">🥶 <span><b>${esc(fr[1])}</b> · ${esc(fr[2])}</span></button>`); }
   { const pd = plDueList(); if(pd.length) out.unshift(`<button class="hint" data-go="garden">🌱 <span><b>Pflanzen versorgen:</b> ${esc(pd.slice(0, 3).map(p => p.name).join(', '))}${pd.length > 3 ? ' und ' + (pd.length - 3) + ' weitere' : ''}</span></button>`); }
   medDue().forEach(x => out.unshift(`<button class="hint medhint" data-medk="${esc(x.k)}">💊 <span><b>${esc(x.m.name)}</b> · ${esc(x.tm)} Uhr${x.m.dose ? ' · ' + esc(x.m.dose) : ''} – <b>Genommen?</b> Tippen zum Bestätigen</span></button>`));
   if(APP_DEV && TESTLISTE.length){ const d = testDone(); if(d < TESTLISTE.length) out.unshift(`<button class="hint" data-go="testl">🧪 <span><b>Testliste</b> · ${d}/${TESTLISTE.length} neue Funktionen getestet</span></button>`); }
   if(!S.events.length) out.push(`<button class="hint" data-go="import">${ICON.imp} <span><b>Von FamilyWall umsteigen?</b> Termine mit einem Tipp übernehmen</span></button>`);
   $('#hints').innerHTML = out.join('');
   $('#hints').style.display = out.length ? '' : 'none';
-  $$('#hints .hint').forEach(b => b.onclick = () => b.dataset.medk ? takeDose(b.dataset.medk) : b.dataset.vd ? select(b.dataset.vd) : b.dataset.go === 'import' ? openImport() : b.dataset.go === 'testl' ? openTestList() : openSub(b.dataset.go));
+  $$('#hints .hint').forEach(b => b.onclick = () => b.dataset.medk ? takeDose(b.dataset.medk) : b.dataset.vd ? select(b.dataset.vd) : b.dataset.go === 'import' ? openImport() : b.dataset.go === 'wx' ? showView('wx') : b.dataset.go === 'testl' ? openTestList() : openSub(b.dataset.go));
   const nm = dogItems().filter(it => { const d = dogDue(it); return d && d <= t; }).length;
   $('#b-more').textContent = (nm + medDue().length + (plDueList().length ? 1 : 0)) || '';
 }
@@ -1370,6 +1372,110 @@ function editCare(it){
 }
 
 
+/* ================= Wetter (Open-Meteo, frei & ohne Schlüssel; Daten u. a. vom Deutschen Wetterdienst) ================= */
+const WX_HOME = {n:'Nörvenich', lat:50.8086, lon:6.6386};
+const WX_CODES = {0:['☀️', 'Klar'], 1:['🌤️', 'Überwiegend klar'], 2:['⛅', 'Teils bewölkt'], 3:['☁️', 'Bedeckt'], 45:['🌫️', 'Nebel'], 48:['🌫️', 'Reifnebel'],
+  51:['🌦️', 'Leichter Niesel'], 53:['🌦️', 'Niesel'], 55:['🌧️', 'Starker Niesel'], 56:['🌧️', 'Gefrierender Niesel'], 57:['🌧️', 'Gefrierender Niesel'],
+  61:['🌦️', 'Leichter Regen'], 63:['🌧️', 'Regen'], 65:['🌧️', 'Starker Regen'], 66:['🌧️', 'Gefrierender Regen'], 67:['🌧️', 'Gefrierender Regen'],
+  71:['🌨️', 'Leichter Schnee'], 73:['🌨️', 'Schnee'], 75:['❄️', 'Starker Schnee'], 77:['🌨️', 'Schneegriesel'],
+  80:['🌦️', 'Regenschauer'], 81:['🌧️', 'Kräftige Schauer'], 82:['⛈️', 'Heftige Schauer'], 85:['🌨️', 'Schneeschauer'], 86:['❄️', 'Starke Schneeschauer'],
+  95:['⛈️', 'Gewitter'], 96:['⛈️', 'Gewitter mit Hagel'], 99:['⛈️', 'Schweres Gewitter mit Hagel']};
+const wxC = (c, day = 1) => { const w = WX_CODES[c] || ['🌡️', '–']; return !day && c <= 2 ? [c === 0 ? '🌙' : '☁️', w[1]] : w; };
+const wxPlaces = () => [WX_HOME, ...(S.cfg.wxPlaces || [])];
+S.wxIdx = 0; S.wx = {};
+const wxKey = p => 'fm_wx_' + p.lat.toFixed(2) + '_' + p.lon.toFixed(2);
+async function getJSON(url){
+  const H = NATIVE && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
+  if(H){ const r = await H.request({url, method:'GET', responseType:'json'}); if(r.status >= 400) throw new Error('Fehler ' + r.status); return typeof r.data === 'string' ? JSON.parse(r.data) : r.data; }
+  const r = await fetch(url, {cache:'no-store'}); if(!r.ok) throw new Error('Fehler ' + r.status); return await r.json();
+}
+async function loadWx(p, force){
+  const k = wxKey(p), old = S.wx[k] || store(k);
+  if(old) S.wx[k] = old;
+  if(!force && old && Date.now() - old.t < 30 * 60000) return old;
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&timezone=Europe%2FBerlin&forecast_days=8`
+    + '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,relative_humidity_2m,precipitation,is_day'
+    + '&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,is_day'
+    + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunrise,sunset,uv_index_max,wind_gusts_10m_max';
+  const d = await getJSON(url);
+  if(!d || !d.daily || !d.current) throw new Error('Unerwartete Antwort');
+  const v = {t:Date.now(), d}; S.wx[k] = v; store(k, v); return v;
+}
+const wxHome = () => S.wx[wxKey(WX_HOME)] || store(wxKey(WX_HOME));
+function wxDay(ds){ const w = wxHome(); if(!w) return null; const i = w.d.daily.time.indexOf(ds); if(i < 0) return null; const D = w.d.daily;
+  return {code:D.weather_code[i], max:Math.round(D.temperature_2m_max[i]), min:Math.round(D.temperature_2m_min[i]), rain:D.precipitation_sum[i] || 0, pp:D.precipitation_probability_max[i] || 0, uv:D.uv_index_max[i] || 0, gust:D.wind_gusts_10m_max[i] || 0, rise:D.sunrise[i], set:D.sunset[i]}; }
+// Hinweise passend zur App: Pflanzen, Garten, Hund, Kleidung
+function wxTips(){
+  const t = todayStr(), a = wxDay(t), b = wxDay(addDays(t, 1)), out = [];
+  if(!a) return out;
+  const outdoor = S.plants.filter(p => p.place && p.place !== 'in'), dog = (S.dog && S.dog.name) || 'den Hund';
+  const frost = [a, b].filter(Boolean).some(x => x.min <= 0);
+  if(frost) out.push(['🥶', `Frost bis ${Math.min(a.min, b ? b.min : 99)} °C${a.min > 0 ? ' (morgen)' : ''}`, outdoor.length ? `Pflanzen draußen schützen: ${outdoor.slice(0, 3).map(p => p.name).join(', ')}${outdoor.length > 3 ? ' …' : ''}. Autoscheiben freikratzen einplanen.` : 'Autoscheiben freikratzen einplanen, Kübelpflanzen reinholen.']);
+  if(a.rain >= 3) out.push(['🌧️', `Heute ca. ${Math.round(a.rain)} mm Regen`, outdoor.length ? 'Draußen müsst ihr heute nicht gießen.' : 'Regenjacke nicht vergessen.']);
+  else if(a.pp >= 60) out.push(['☂️', `Regen wahrscheinlich (${a.pp} %)`, 'Schirm oder Regenjacke mitnehmen.']);
+  if(a.max >= 28) out.push(['🥵', `Heiß: bis ${a.max} °C`, `Mit ${dog} lieber früh morgens oder abends raus – Asphalt wird heiß. Viel trinken!`]);
+  if(a.uv >= 6) out.push(['🧴', `Hoher UV-Index (${Math.round(a.uv)})`, 'Sonnencreme und Sonnenhut, besonders für die Kinder.']);
+  if(a.gust >= 60) out.push(['💨', `Sturmböen bis ${Math.round(a.gust)} km/h`, 'Gartenmöbel und Trampolin sichern.']);
+  if(a.code >= 71 && a.code <= 77 || a.code === 85 || a.code === 86) out.push(['⛄', 'Schnee', 'Schlitten raus? Gehweg räumen und streuen.']);
+  return out;
+}
+async function renderWeather(force){
+  const places = wxPlaces(); if(S.wxIdx >= places.length) S.wxIdx = 0;
+  const p = places[S.wxIdx], k = wxKey(p);
+  let err = '';
+  if(!S.wx[k]) S.wx[k] = store(k);
+  if(!S.wx[k] || force !== false){ drawWeather(p, S.wx[k], ''); try{ await loadWx(p, force === true); }catch(e){ err = navigator.onLine === false ? 'Kein Internet' : 'Wetter konnte nicht geladen werden'; } }
+  if(S.view === 'wx') drawWeather(p, S.wx[k], err);
+}
+function drawWeather(p, w, err){
+  const places = wxPlaces();
+  const head = `<div class="hero" style="margin-bottom:12px"><div style="flex:1;min-width:0"><h1>Wetter</h1><div class="sub">${esc(p.n)}${w ? ' · Stand ' + new Date(w.t).toTimeString().slice(0, 5) + ' Uhr' : ''}</div></div><button class="iconbtn" id="wx-reload" aria-label="Neu laden">⟳</button></div>
+    <div class="plchips" id="wx-places" style="margin-bottom:12px">${places.map((x, i) => `<button class="plchip${i === S.wxIdx ? ' mine' : ''}" data-i="${i}">${i ? '📍' : '🏠'} ${esc(x.n)}</button>`).join('')}<button class="plchip" id="wx-add">+ Ort</button></div>
+    ${err ? `<div class="hint" style="margin-bottom:12px">⚠️ <span>${esc(err)}${w ? ' – zeige die letzten Daten.' : '.'}</span></div>` : ''}`;
+  if(!w){ $('#wx').innerHTML = head + `<div class="empty" style="padding:20px">${err ? 'Noch keine Wetterdaten.' : 'Wetter wird geladen …'}</div>`; bindWx(); return; }
+  const d = w.d, C = d.current, now = new Date(), H = d.hourly, D = d.daily;
+  const [ic, txt] = wxC(C.weather_code, C.is_day);
+  let start = H.time.findIndex(x => new Date(x) >= new Date(now.getTime() - 3600000)); if(start < 0) start = 0;
+  const hours = H.time.slice(start, start + 24).map((x, j) => { const i = start + j; return `<div class="wxh"><small>${j ? x.slice(11, 13) + ' Uhr' : 'Jetzt'}</small><span>${wxC(H.weather_code[i], H.is_day[i])[0]}</span><b>${Math.round(H.temperature_2m[i])}°</b><small class="wxpp">${H.precipitation_probability[i] >= 10 ? '💧' + H.precipitation_probability[i] + '%' : '&nbsp;'}</small></div>`; }).join('');
+  const lo = Math.min(...D.temperature_2m_min), hi = Math.max(...D.temperature_2m_max), span = Math.max(1, hi - lo);
+  const days = D.time.map((ds, i) => { const mi = D.temperature_2m_min[i], ma = D.temperature_2m_max[i];
+    return `<div class="wxd"><b class="wxdn">${i === 0 ? 'Heute' : i === 1 ? 'Morgen' : WD_SHORT[(parse(ds).getDay() + 6) % 7] + ' ' + ds.slice(8) + '.'}</b><span class="wxdi">${wxC(D.weather_code[i])[0]}</span><small class="wxpp">${D.precipitation_probability_max[i] >= 20 ? '💧' + D.precipitation_probability_max[i] + '%' : ''}</small><span class="wxlo">${Math.round(mi)}°</span><span class="wxbar"><i style="left:${(mi - lo) / span * 100}%;right:${100 - (ma - lo) / span * 100}%"></i></span><span class="wxhi">${Math.round(ma)}°</span></div>`; }).join('');
+  const tips = S.wxIdx === 0 ? wxTips() : [];
+  $('#wx').innerHTML = head + `
+    <div class="card wxnow"><div class="wxbig">${ic}</div><div><div class="wxt">${Math.round(C.temperature_2m)}°</div><div>${esc(txt)}</div><small class="muted">Gefühlt ${Math.round(C.apparent_temperature)}° · ${Math.round(D.temperature_2m_min[0])}° / ${Math.round(D.temperature_2m_max[0])}°</small></div></div>
+    <div class="wxfacts"><div><small>Wind</small>${Math.round(C.wind_speed_10m)} km/h${C.wind_gusts_10m >= 40 ? '<br><small>Böen ' + Math.round(C.wind_gusts_10m) + '</small>' : ''}</div><div><small>Regen heute</small>${(D.precipitation_sum[0] || 0).toFixed(1).replace('.', ',')} mm</div><div><small>Feuchte</small>${Math.round(C.relative_humidity_2m)} %</div><div><small>Sonne</small>${D.sunrise[0].slice(11)} – ${D.sunset[0].slice(11)}</div></div>
+    ${tips.length ? `<h3>Für euch heute</h3>${tips.map(([i, t, s]) => `<div class="wxtip"><span>${i}</span><div><b>${esc(t)}</b><small>${esc(s)}</small></div></div>`).join('')}` : ''}
+    <h3>Nächste 24 Stunden</h3><div class="wxhours">${hours}</div>
+    <h3>8 Tage</h3><div class="card" style="padding:4px 14px">${days}</div>
+    <p class="muted" style="font-size:11px;margin-top:10px">Wetterdaten: Open-Meteo.com (u. a. Deutscher Wetterdienst), CC BY 4.0</p>`;
+  bindWx();
+}
+const WD_SHORT = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+function bindWx(){
+  if($('#wx-reload')) $('#wx-reload').onclick = () => { haptic(); renderWeather(true); };
+  $$('#wx-places [data-i]').forEach(b => { b.onclick = () => { S.wxIdx = +b.dataset.i; haptic(); renderWeather(); };
+    if(+b.dataset.i > 0){ let tm; b.oncontextmenu = e => { e.preventDefault(); delWxPlace(+b.dataset.i); }; b.ontouchstart = () => { tm = setTimeout(() => delWxPlace(+b.dataset.i), 650); }; b.ontouchend = b.ontouchmove = () => clearTimeout(tm); } });
+  if($('#wx-add')) $('#wx-add').onclick = addWxPlace;
+}
+function delWxPlace(i){
+  const p = wxPlaces()[i]; if(!p) return;
+  openSheet(`<h2>📍 ${esc(p.n)}</h2><div class="btns"><button class="btn del" id="wp-del">Ort entfernen</button><button class="btn" id="wp-x">Abbrechen</button></div>`);
+  $('#wp-x').onclick = closeSheet;
+  $('#wp-del').onclick = () => { S.cfg.wxPlaces = (S.cfg.wxPlaces || []).filter((_, j) => j !== i - 1); S.wxIdx = 0; saveCfg(); closeSheet(); renderWeather(false); };
+}
+function addWxPlace(){
+  openSheet(`<h2>Ort hinzufügen</h2><p class="muted" style="font-size:13px;margin:0 0 8px">Zum Beispiel euer Urlaubsort oder die Großeltern. Zum Entfernen den Ort lange drücken.</p>
+    <div class="two"><input type="search" id="wp-q" placeholder="Ort suchen …" style="flex:3"><button class="btn pri" id="wp-go" style="flex:1;min-width:0">Suchen</button></div><div id="wp-res" style="margin-top:10px"></div>`);
+  const go = async () => { const q = $('#wp-q').value.trim(); if(q.length < 2) return; $('#wp-res').innerHTML = '<p class="muted">Suche …</p>';
+    try{ const r = await getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=de&format=json`);
+      const l = (r && r.results) || [];
+      $('#wp-res').innerHTML = l.length ? l.map((x, i) => `<button class="set-row" data-i="${i}" style="width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;padding:10px 0"><span><b>${esc(x.name)}</b><br><small class="muted">${esc([x.admin1, x.country].filter(Boolean).join(', '))}</small></span></button>`).join('') : '<p class="muted">Nichts gefunden.</p>';
+      $$('#wp-res [data-i]').forEach(b => b.onclick = () => { const x = l[+b.dataset.i]; S.cfg.wxPlaces = [...(S.cfg.wxPlaces || []), {n:x.name, lat:+x.latitude.toFixed(4), lon:+x.longitude.toFixed(4)}].slice(-6); saveCfg(); S.wxIdx = S.cfg.wxPlaces.length; closeSheet(); renderWeather(); });
+    }catch(e){ $('#wp-res').innerHTML = '<p class="muted">Suche klappt gerade nicht – Internet?</p>'; } };
+  $('#wp-go').onclick = go; $('#wp-q').onkeydown = e => { if(e.key === 'Enter') go(); };
+  setTimeout(() => $('#wp-q').focus(), 250);
+}
+
 /* ================= Garten & Pflanzen (wie Plantura: eigene Pflanzen, Gieß-/Dünge-Erinnerung, Gartenkalender, Lexikon) ================= */
 // Lexikon: k, Name, Symbol, Gruppe, Licht, gießen alle x Tage (Sommer), düngen alle x Tage (0 = nicht nötig), Aussaat-, Pflanz-, Ernte/Blüte-Monate, Tipp
 const PL_GROUPS = {gemuese:'Gemüse', kraeuter:'Kräuter', obst:'Obst', blumen:'Blumen & Garten', zimmer:'Zimmerpflanzen'};
@@ -1467,7 +1573,8 @@ function renderGarden(){
   const tab = (k, n) => `<button data-t="${k}" class="${S.gTab === k ? 'on' : ''}">${n}</button>`;
   let body = '';
   if(S.gTab === 'mine'){
-    body = (due.length ? `<div class="btns" style="margin:0 0 12px"><button class="btn pri" id="pl-all">💧 Alles Fällige erledigt (${due.length})</button></div>` : '') +
+    const wd = wxDay(t), rainy = wd && wd.rain >= 3 && S.plants.some(p => p.place && p.place !== 'in');
+    body = (rainy ? `<div class="hint" style="margin:0 0 12px">🌧️ <span>Heute ca. ${Math.round(wd.rain)} mm Regen – draußen müsst ihr nicht gießen.</span></div>` : '') + (due.length ? `<div class="btns" style="margin:0 0 12px"><button class="btn pri" id="pl-all">💧 Alles Fällige erledigt (${due.length})</button></div>` : '') +
       (S.plants.length ? S.plants.slice().sort((a, b) => (plDue(b, 'w') || plDue(b, 'f')) - (plDue(a, 'w') || plDue(a, 'f')) || a.name.localeCompare(b.name)).map(p => `<div class="care" data-id="${esc(p.id)}"><span class="ic">${esc(p.icon || '🪴')}</span><button class="cm"><b>${esc(p.name)}</b><small>${esc(PLACES[p.place] || '')}${p.water ? ' · gießen alle ' + p.water + ' Tage' : ''}</small>${plStatus(p, 'w')} ${plStatus(p, 'f')}</button>${plDue(p, 'w') ? '<button class="ok" data-k="w">💧 Ge-<br>gossen</button>' : plDue(p, 'f') ? '<button class="ok" data-k="f">🧪 Ge-<br>düngt</button>' : '<button class="ok" data-k="w" style="opacity:.55">💧 Jetzt<br>gegossen</button>'}</div>`).join('')
         : `<div class="empty" style="padding:16px">Noch keine Pflanzen. Füge eure Pflanzen hinzu – dann erinnert euch die App ans Gießen und Düngen.</div>`) +
       `<div class="btns" style="margin-top:12px"><button class="btn pri" id="pl-add">+ Pflanze hinzufügen</button></div>
@@ -2322,6 +2429,7 @@ async function refreshEverything(){
   if(SY.token) jobs.push(syncNow(true));
   if(S.waste.auto) jobs.push(fetchMuell(false));
   jobs.push(checkUpdate(false));
+  jobs.push(loadWx(S.view === 'wx' ? wxPlaces()[S.wxIdx] || WX_HOME : WX_HOME, true).catch(() => {}));
   await Promise.allSettled(jobs);
   renderAll(); if(S.view !== 'cal') showView(S.view);
   if(!SY.token) toast('Aktualisiert');
@@ -2350,6 +2458,9 @@ async function refreshEverything(){
 /* ===== DEV-Testliste: neue Funktionen abhaken (wie bei TCG Multiversum) ===== */
 // [Schlüssel, Text, Build] – neue Punkte unten anhängen; der Schlüssel enthält die Build-Nummer
 const TESTLISTE = [
+  ['wx:1', '🌤️ Neuer Reiter „Wetter“ unten: jetzt, 24 Stunden, 8 Tage für Nörvenich'],
+  ['wx:2', '📍 „+ Ort“: weiteren Ort suchen und hinzufügen, lange drücken zum Entfernen'],
+  ['wx:3', '📅 Im Kalender steht beim gewählten Tag das Wetter (z. B. ☀️ 8°/2°)'],
   ['vis:1', '✂️ Termin: nur noch „Für wen?“ + ein Schalter (kein doppeltes „Wer sieht das?“ / „Für mich ausblenden“ mehr)'],
   ['vis:2', '🔒 Für wen = ich → „Nur ich sehe das“ · Für wen = Frau → „Nur sie sieht das“'],
   ['ota:1', '✨ Dieses Update kam von selbst: unten „Update ist da“ – ohne APK, ohne Installieren'],
@@ -2405,6 +2516,9 @@ renderAll(); renderBadges(); renderSyncBadge();
 // Um Mitternacht / nach längerer Pause "Heute" aktualisieren
 document.addEventListener('visibilitychange', () => { if(!document.hidden) renderStats(); });
 setTimeout(() => checkUpdate(false), 2500);
+// Wetter für Kalender & Hinweise im Hintergrund laden (höchstens alle 30 Minuten)
+const wxBg = () => loadWx(WX_HOME).then(() => { if(S.view === 'cal') renderAll(); }).catch(() => {});
+setTimeout(wxBg, 1500); document.addEventListener('visibilitychange', () => { if(!document.hidden) wxBg(); });
 // App ist sauber gestartet → automatisches Update behalten (sonst springt die App von selbst auf die vorige Version zurück)
 if(NATIVE && plug('CapacitorUpdater')) plug('CapacitorUpdater').notifyAppReady().catch(() => {});
 // Beim Zurückkehren in die App (höchstens alle 30 Minuten) nach Updates schauen

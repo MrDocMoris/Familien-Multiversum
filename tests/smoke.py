@@ -260,6 +260,22 @@ async def main():
         check(await pg.locator("#pi-add").count() == 1, "Lexikon: Pflanzeninfo mit „Hinzufügen“")
         await pg.evaluate("closeSheet(); S.plants = []; S.plantsDel = {}; S.gTab = 'mine'; savePlants(); renderAll()")
 
+        # Wetter (Daten simuliert – im Test gibt es kein Internet)
+        ok = await pg.evaluate("""async () => {
+          const t = todayStr(), days = [...Array(8)].map((_, i) => addDays(t, i)), hrs = [];
+          for(let i = 0; i < 48; i++){ const d = new Date(); d.setMinutes(0, 0, 0); d.setHours(d.getHours() + i - 2); hrs.push(d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + 'T' + pad2(d.getHours()) + ':00'); }
+          const fake = {current:{temperature_2m:3.4, apparent_temperature:0.2, weather_code:61, wind_speed_10m:12, wind_gusts_10m:30, relative_humidity_2m:88, precipitation:0.4, is_day:1},
+            hourly:{time:hrs, temperature_2m:hrs.map(() => 3), precipitation_probability:hrs.map(() => 40), precipitation:hrs.map(() => 0), weather_code:hrs.map(() => 3), is_day:hrs.map(() => 1)},
+            daily:{time:days, weather_code:days.map(() => 61), temperature_2m_max:days.map(() => 5), temperature_2m_min:days.map((_, i) => i === 1 ? -2 : 1), precipitation_sum:days.map(() => 4.2), precipitation_probability_max:days.map(() => 80), sunrise:days.map(d => d + 'T08:25'), sunset:days.map(d => d + 'T16:28'), uv_index_max:days.map(() => 1), wind_gusts_10m_max:days.map(() => 30)}};
+          window.fetch = async () => ({ok:true, json:async () => fake});
+          localStorage.removeItem('fm_wx_50.81_6.64'); S.wx = {};
+          showView('wx'); await new Promise(r => setTimeout(r, 400));
+          return document.querySelectorAll('.wxd').length === 8 && document.querySelectorAll('.wxh').length === 24 && document.querySelector('.wxt').textContent === '3°'; }""")
+        check(ok, "Wetter-Reiter: jetzt, 24 Stunden, 8 Tage")
+        check(await pg.evaluate("wxTips().some(x => x[0] === '🥶') && wxTips().some(x => x[0] === '🌧️')"), "Wetter-Hinweise: Frost und Regen")
+        await pg.evaluate("showView('cal'); select(todayStr())"); await pg.wait_for_timeout(200)
+        check(await pg.evaluate("!!document.querySelector('#dtitle .wxtag')"), "Wetter steht beim Tag im Kalender")
+
         # Testliste
         await pg.evaluate("openTestList()"); await pg.wait_for_timeout(300)
         await pg.click("#sheet [data-ok]"); await pg.wait_for_timeout(200)

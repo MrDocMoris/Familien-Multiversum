@@ -1,10 +1,10 @@
 {
-  "build": 35,
-  "version": "1.35",
-  "size": 5517377,
-  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/dev-1.35/Familien-Multiversum.apk",
-  "web": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/dev-1.35/web.zip",
-  "checksum": "4d7fc4b48069b1b18d19c2213b74a76a601cab9aea5c7e894dc651bda3888271",
+  "build": 37,
+  "version": "1.37",
+  "size": 5522435,
+  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/dev-1.37/Familien-Multiversum.apk",
+  "web": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/dev-1.37/web.zip",
+  "checksum": "d8a305a67185b75bee8b7bb529cc2b66f83a39cda31a39045325483b5c53ca04",
   "minNative": 32,
-  "notes": "Termin-Fenster entschlackt: „Für wen?“ + ein Schalter „Nur … sieht das“ statt doppelter Sichtbarkeits-Auswahl und Ausblenden-Knopf"
+  "notes": "Wetter als fünfter Reiter (Open-Meteo): jetzt, 24 Stunden, 8 Tage, weitere Orte, Hinweise für Garten/Hund, Wetter im Kalender"
 }

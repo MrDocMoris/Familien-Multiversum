@@ -1,10 +1,10 @@
 {
-  "build": 36,
-  "version": "1.36",
-  "size": 5532669,
-  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.36/Familien-Multiversum.apk",
-  "web": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.36/web.zip",
-  "checksum": "d612ef6a2ee3b4c04f10901b58ec0c89cfbc41d0eb080279e73f2cb3b662bd82",
+  "build": 38,
+  "version": "1.38",
+  "size": 5537732,
+  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.38/Familien-Multiversum.apk",
+  "web": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/v1.38/web.zip",
+  "checksum": "226aba7e0d5b8e823cbf912da2fd31877833c067bd571f11aa34d9339025707c",
   "minNative": 34,
-  "notes": "DEV 1.31–1.35 übernommen: Garten & Pflanzen, vereinfachte Sichtbarkeit im Termin-Fenster"
+  "notes": "DEV 1.37 übernommen: Wetter als fünfter Reiter"
 }

@@ -1,13 +1,9 @@
 {
  "ort": "Nörvenich-Irresheim",
- "stand": "2026-12-07",
+ "stand": "2026-12-14",
  "quelle": "RegioEntsorgung",
  "strassen": {
   "Am Heerweg": [
-   {
-    "date": "2026-12-10",
-    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
-   },
    {
     "date": "2026-12-14",
     "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
@@ -355,10 +351,6 @@
   ],
   "An der Goldkaul": [
    {
-    "date": "2026-12-07",
-    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
-   },
-   {
     "date": "2026-12-14",
     "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
    },
@@ -648,14 +640,6 @@
    }
   ],
   "Annastraße": [
-   {
-    "date": "2026-12-07",
-    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
-   },
-   {
-    "date": "2026-12-12",
-    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
-   },
    {
     "date": "2026-12-14",
     "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
@@ -1055,14 +1039,6 @@
   ],
   "Brunnenplatz": [
    {
-    "date": "2026-12-07",
-    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
-   },
-   {
-    "date": "2026-12-12",
-    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
-   },
-   {
     "date": "2026-12-14",
     "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
    },
@@ -1460,14 +1436,6 @@
    }
   ],
   "Eggersheimer Straße": [
-   {
-    "date": "2026-12-07",
-    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
-   },
-   {
-    "date": "2026-12-12",
-    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
-   },
    {
     "date": "2026-12-14",
     "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
@@ -1867,10 +1835,6 @@
   ],
   "Eifelstraße": [
    {
-    "date": "2026-12-07",
-    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
-   },
-   {
     "date": "2026-12-14",
     "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
    },
@@ -2160,14 +2124,6 @@
    }
   ],
   "Fritz-Rey-Straße": [
-   {
-    "date": "2026-12-07",
-    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
-   },
-   {
-    "date": "2026-12-12",
-    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
-   },
    {
     "date": "2026-12-14",
     "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
@@ -2567,14 +2523,6 @@
   ],
   "Hochkirchener Straße": [
    {
-    "date": "2026-12-07",
-    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
-   },
-   {
-    "date": "2026-12-12",
-    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
-   },
-   {
     "date": "2026-12-14",
     "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
    },
@@ -2973,14 +2921,6 @@
   ],
   "Prisselstraße": [
    {
-    "date": "2026-12-07",
-    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
-   },
-   {
-    "date": "2026-12-12",
-    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
-   },
-   {
     "date": "2026-12-14",
     "name": "Papierabfuhr 4-Rad Container 04-woechentl."
    },
@@ -3378,10 +3318,6 @@
    }
   ],
   "Rosenweg": [
-   {
-    "date": "2026-12-10",
-    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
-   },
    {
     "date": "2026-12-14",
     "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
@@ -3784,10 +3720,6 @@
    }
   ],
   "Weststraße": [
-   {
-    "date": "2026-12-10",
-    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
-   },
    {
     "date": "2026-12-14",
     "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."

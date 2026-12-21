@@ -1,10 +1,10 @@
 {
-  "build": 39,
-  "version": "1.39",
-  "size": 5522858,
-  "apk": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/dev-1.39/Familien-Multiversum.apk",
-  "web": "https://github.com/MrDocMoris/Familien-Multiversum/releases/download/dev-1.39/web.zip",
-  "checksum": "855585ead38c5b8948a7ae204d09ae9dcfd071ce3739f4b813bbd57474cb6e9c",
-  "minNative": 32,
-  "notes": "Serien: einzelnen Termin löschen oder ab einem Termin beenden statt nur ganze Serie"
+  "build": 42,
+  "version": "1.42",
+  "size": 5610750,
+  "apk": "https://git.mrdocmoris-multiversum.de/maurice/Familien-Multiversum/releases/download/dev-1.42/Familien-Multiversum.apk",
+  "web": "https://git.mrdocmoris-multiversum.de/maurice/Familien-Multiversum/releases/download/dev-1.42/web.zip",
+  "checksum": "0b1cb5ec4d687c0337189c75aa9d4583ba66d2a8f682b5bf6d5486d38958c20f",
+  "minNative": 42,
+  "notes": "Familien-Multiversum 1.41 veroeffentlicht"
 }

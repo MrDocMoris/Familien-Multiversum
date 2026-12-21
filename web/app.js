@@ -1,8 +1,8 @@
 // Familien-Multiversum – App-Logik. Abschnitte sind mit "===== Name =====" markiert.
 const APP_BUILD = 0; // wird beim Bauen der APK durch die Build-Nummer ersetzt
 const APP_DEV = 0; // 1 = Test-App „Familien-Multiversum DEV“ (dev-Zweig) – wird beim Bauen gesetzt
-const UPDATE_INFO = APP_DEV ? 'https://raw.githubusercontent.com/MrDocMoris/Familien-Multiversum/dev/app/dev/version.json'
-  : 'https://raw.githubusercontent.com/MrDocMoris/Familien-Multiversum/main/app/version.json';
+const UPDATE_INFO = APP_DEV ? 'https://git.mrdocmoris-multiversum.de/maurice/Familien-Multiversum/raw/branch/dev/app/dev/version.json'
+  : 'https://git.mrdocmoris-multiversum.de/maurice/Familien-Multiversum/raw/branch/main/app/version.json';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1790,7 +1790,7 @@ const WASTE_KINDS = {rest:{n:'Restmüll', c:'#8d93a3', e:'⚫'}, bio:{n:'Biotonn
 S.waste = Object.assign({bins:[], dates:[], remind:true}, store('fm_waste') || {});
 const saveWaste = () => { S.waste.changed = Date.now(); store('fm_waste', S.waste); scheduleReminders(); autoBackup(); };
 /* Automatische Abfuhrtermine (RegioEntsorgung, wöchentlich von GitHub geholt) */
-const MUELL_URL = 'https://raw.githubusercontent.com/MrDocMoris/Familien-Multiversum/main/daten/muell-irresheim.json';
+const MUELL_URL = 'https://git.mrdocmoris-multiversum.de/maurice/Familien-Multiversum/raw/branch/main/daten/muell-irresheim.json';
 S.muellSrc = store('fm_muellsrc');
 WASTE_KINDS.gelb.n = 'Gelber Sack';
 function applyAuto(){

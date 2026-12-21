@@ -12,8 +12,8 @@ jobs:
   muell:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: https://github.com/actions/checkout@v5
+      - uses: https://github.com/actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install requests
@@ -21,8 +21,8 @@ jobs:
         run: python tools/muell.py Irresheim
       - name: Speichern, falls geändert
         run: |
-          git config user.name "github-actions"
-          git config user.email "github-actions@users.noreply.github.com"
+          git config user.name "forgejo-actions"
+          git config user.email "actions@git.mrdocmoris-multiversum.de"
           git add daten/
           if git diff --cached --quiet; then echo "Keine Änderungen"; exit 0; fi
           git commit -m "Müllabfuhr-Termine aktualisiert"

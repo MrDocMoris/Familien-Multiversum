@@ -7,7 +7,7 @@ on:
       - web/**
       - tests/**
       - assets/icon.svg
-      - .github/workflows/build-apk.yml
+      - .forgejo/workflows/build-apk.yml
       - app/native-min.txt
   workflow_dispatch:
 
@@ -26,11 +26,21 @@ jobs:
       APP_DEV: ${{ github.ref_name == 'dev' && '1' || '0' }}
       APP_ID: ${{ github.ref_name == 'dev' && 'de.mrdocmoris.familie.dev' || 'de.mrdocmoris.familie' }}
       APP_NAME: ${{ github.ref_name == 'dev' && 'Familien-Multiversum DEV' || 'Familien-Multiversum' }}
-      TAG: ${{ github.ref_name == 'dev' && 'dev-' || 'v' }}1.${{ github.run_number }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: https://github.com/actions/checkout@v5
 
-      - uses: actions/setup-python@v6
+      - name: Build-Nummer festlegen (laeuft weiter ab der letzten Version, main und dev zusammen)
+        run: |
+          command -v zip >/dev/null && command -v unzip >/dev/null && command -v jq >/dev/null || { apt-get update -qq && apt-get install -y -qq zip unzip jq; }
+          git fetch -q --depth=1 origin main dev || true
+          A=$(git show origin/main:app/version.json 2>/dev/null | jq -r '.build // 0' || echo 0)
+          B=$(git show origin/dev:app/dev/version.json 2>/dev/null | jq -r '.build // 0' || echo 0)
+          N=$(( (A > B ? A : B) + 1 ))
+          [ "$APP_DEV" = "1" ] && T=dev- || T=v
+          echo "BUILD_NR=$N" >> "$GITHUB_ENV"; echo "TAG=${T}1.$N" >> "$GITHUB_ENV"
+          echo "Build $N (main $A, dev $B)"
+
+      - uses: https://github.com/actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -40,16 +50,20 @@ jobs:
           python -m playwright install --with-deps chromium > /dev/null
           python tests/smoke.py
 
-      - uses: actions/setup-node@v5
+      - uses: https://github.com/actions/setup-node@v5
         with:
           node-version: 22
 
-      - uses: actions/setup-java@v5
+      - uses: https://github.com/actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
 
-      - name: Signatur-Schluessel aus GitHub-Secret
+      - uses: https://github.com/android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
+      - name: Signatur-Schluessel aus Forgejo-Secret
         env:
           KS_B64: ${{ secrets.FAMILIE_KEYSTORE_B64 }}
         run: |
@@ -69,8 +83,8 @@ jobs:
           npm i --no-audit --no-fund @capacitor/core@7 @capacitor/android@7 @capacitor/browser@7 @capacitor/app@7 @capacitor/local-notifications@7 @capacitor/filesystem@7 @capacitor/haptics@7 @capgo/capacitor-updater@7
           npm i --no-audit --no-fund -D @capacitor/cli@7
           cp -r ../web/. www/
-          sed -i 's/const APP_BUILD = 0;/const APP_BUILD = ${{ github.run_number }};/' www/app.js
-          grep -q 'const APP_BUILD = ${{ github.run_number }};' www/app.js
+          sed -i "s/const APP_BUILD = 0;/const APP_BUILD = ${BUILD_NR};/" www/app.js
+          grep -q "const APP_BUILD = ${BUILD_NR};" www/app.js
           sed -i "s/const APP_DEV = 0;/const APP_DEV = $APP_DEV;/" www/app.js
           grep -q "const APP_DEV = $APP_DEV;" www/app.js
           cp node_modules/@capacitor/core/dist/capacitor.js www/capacitor.js
@@ -91,7 +105,7 @@ jobs:
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />\n    <application android:requestLegacyExternalStorage="true"#' $M
           grep -q SCHEDULE_EXACT_ALARM $M && grep -q requestLegacyExternalStorage $M
-          sed -i 's/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName "1.0"/versionName "1.${{ github.run_number }}"/' android/app/build.gradle
+          sed -i "s/versionCode 1\$/versionCode ${BUILD_NR}/; s/versionName \"1.0\"/versionName \"1.${BUILD_NR}\"/" android/app/build.gradle
           # Immer mit dem festen Schlüssel aus dem Repo signieren (sonst scheitern Updates)
           cat >> android/app/build.gradle << 'GRADLE'
 
@@ -140,33 +154,35 @@ jobs:
           echo "APK: $A"; echo "Key: $K"
           [ -n "$A" ] && [ "$A" = "$K" ] || { echo "FEHLER: falsche Signatur"; exit 1; }
 
-      - name: APK veroeffentlichen
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ env.TAG }}
-          name: ${{ env.APP_NAME }} 1.${{ github.run_number }}
-          body: ${{ github.event.head_commit.message }}
-          prerelease: ${{ env.APP_DEV == '1' }}
-          make_latest: ${{ env.APP_DEV == '1' && 'false' || 'true' }}
-          files: |
-            Familien-Multiversum.apk
-            web.zip
+      - name: APK veroeffentlichen (Forgejo-Release)
+        env:
+          NOTES: ${{ github.event.head_commit.message }}
+          TOK: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          command -v jq >/dev/null || { apt-get update -qq && apt-get install -y -qq jq; }
+          API="${GITHUB_SERVER_URL}/api/v1/repos/${GITHUB_REPOSITORY}"
+          REL=$(jq -n --arg t "${TAG}" --arg n "${APP_NAME} 1.${BUILD_NR}" --arg b "$NOTES" --arg c "${GITHUB_REF_NAME}" --argjson p $( [ "$APP_DEV" = "1" ] && echo true || echo false ) '{tag_name:$t, name:$n, body:$b, target_commitish:$c, prerelease:$p}' \
+            | curl -fsS -X POST -H "Authorization: token $TOK" -H "Content-Type: application/json" -d @- "$API/releases" | jq -r .id)
+          echo "Release-ID: $REL"
+          for f in Familien-Multiversum.apk web.zip; do
+            curl -fsS -X POST -H "Authorization: token $TOK" -F "attachment=@$f" "$API/releases/$REL/assets?name=$f" > /dev/null
+          done
 
       - name: Update-Info fuer die App (app/version.json)
         env:
           NOTES: ${{ github.event.head_commit.message }}
         run: |
-          N=${{ github.run_number }}
+          N=${BUILD_NR}
           VF=app/version.json; [ "$APP_DEV" = "1" ] && VF=app/dev/version.json
           mkdir -p "$(dirname $VF)"
           SIZE=$(stat -c %s Familien-Multiversum.apk)
-          URL="https://github.com/${{ github.repository }}/releases/download/$TAG/Familien-Multiversum.apk"
+          URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/$TAG/Familien-Multiversum.apk"
           FIRST=$(printf '%s' "$NOTES" | head -1)
-          WEB="https://github.com/${{ github.repository }}/releases/download/$TAG/web.zip"
+          WEB="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/$TAG/web.zip"
           # minNative: ab dieser APK-Version gehen Updates automatisch ohne APK.
           # Ändert sich etwas an der APK selbst (dieser Workflow, Symbol, native/), wird automatisch hochgesetzt -> dann kommt einmal eine neue APK.
           D=$(dirname $VF)
-          H=$(cat .github/workflows/build-apk.yml assets/icon.svg $(find native -type f 2>/dev/null | sort) | sha256sum | cut -c1-16)
+          H=$(cat .forgejo/workflows/build-apk.yml assets/icon.svg $(find native -type f 2>/dev/null | sort) | sha256sum | cut -c1-16)
           if [ ! -f $D/native-min.txt ] || [ "$H" != "$(cat $D/native-hash.txt 2>/dev/null)" ]; then echo "$N" > $D/native-min.txt; echo "$H" > $D/native-hash.txt; fi
           MIN=$(cat $D/native-min.txt)
           # Prüfsumme der App-Dateien (SHA-256) – ohne die lädt das Update-Modul nichts
@@ -174,8 +190,8 @@ jobs:
           jq -n --argjson b "$N" --arg v "1.$N" --argjson s "$SIZE" --arg a "$URL" --arg n "$FIRST" --arg w "$WEB" --argjson m "$MIN" --arg c "$SUM" \
             '{build:$b, version:$v, size:$s, apk:$a, web:$w, checksum:$c, minNative:$m, notes:$n}' > $VF
           cat $VF
-          git config user.name "github-actions"
-          git config user.email "github-actions@users.noreply.github.com"
+          git config user.name "forgejo-actions"
+          git config user.email "actions@git.mrdocmoris-multiversum.de"
           git add $VF $D/native-min.txt $D/native-hash.txt
           git commit -m "$APP_NAME 1.$N veroeffentlicht"
           git pull --rebase origin ${{ github.ref_name }}

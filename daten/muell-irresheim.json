@@ -1,17 +1,9 @@
 {
  "ort": "Nörvenich-Irresheim",
- "stand": "2026-12-14",
+ "stand": "2026-12-21",
  "quelle": "RegioEntsorgung",
  "strassen": {
   "Am Heerweg": [
-   {
-    "date": "2026-12-14",
-    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
-   },
-   {
-    "date": "2026-12-14",
-    "name": "Papierabfuhr 4-Rad Container 04-woechentl."
-   },
    {
     "date": "2026-12-21",
     "name": "Gelbe Saecke"
@@ -351,14 +343,6 @@
   ],
   "An der Goldkaul": [
    {
-    "date": "2026-12-14",
-    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
-   },
-   {
-    "date": "2026-12-18",
-    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
-   },
-   {
     "date": "2026-12-21",
     "name": "Gelbe Saecke"
    },
@@ -640,14 +624,6 @@
    }
   ],
   "Annastraße": [
-   {
-    "date": "2026-12-14",
-    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
-   },
-   {
-    "date": "2026-12-18",
-    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
-   },
    {
     "date": "2026-12-21",
     "name": "Gelbe Saecke"
@@ -1039,14 +1015,6 @@
   ],
   "Brunnenplatz": [
    {
-    "date": "2026-12-14",
-    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
-   },
-   {
-    "date": "2026-12-18",
-    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
-   },
-   {
     "date": "2026-12-21",
     "name": "Gelbe Saecke"
    },
@@ -1436,14 +1404,6 @@
    }
   ],
   "Eggersheimer Straße": [
-   {
-    "date": "2026-12-14",
-    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
-   },
-   {
-    "date": "2026-12-18",
-    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
-   },
    {
     "date": "2026-12-21",
     "name": "Gelbe Saecke"
@@ -1835,14 +1795,6 @@
   ],
   "Eifelstraße": [
    {
-    "date": "2026-12-14",
-    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
-   },
-   {
-    "date": "2026-12-18",
-    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
-   },
-   {
     "date": "2026-12-21",
     "name": "Gelbe Saecke"
    },
@@ -2124,14 +2076,6 @@
    }
   ],
   "Fritz-Rey-Straße": [
-   {
-    "date": "2026-12-14",
-    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
-   },
-   {
-    "date": "2026-12-18",
-    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
-   },
    {
     "date": "2026-12-21",
     "name": "Gelbe Saecke"
@@ -2523,14 +2467,6 @@
   ],
   "Hochkirchener Straße": [
    {
-    "date": "2026-12-14",
-    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
-   },
-   {
-    "date": "2026-12-18",
-    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
-   },
-   {
     "date": "2026-12-21",
     "name": "Gelbe Saecke"
    },
@@ -2921,14 +2857,6 @@
   ],
   "Prisselstraße": [
    {
-    "date": "2026-12-14",
-    "name": "Papierabfuhr 4-Rad Container 04-woechentl."
-   },
-   {
-    "date": "2026-12-18",
-    "name": "Restabfall 2-Rad Behaelter 02-woechentl."
-   },
-   {
     "date": "2026-12-21",
     "name": "Gelbe Saecke"
    },
@@ -3318,14 +3246,6 @@
    }
   ],
   "Rosenweg": [
-   {
-    "date": "2026-12-14",
-    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
-   },
-   {
-    "date": "2026-12-16",
-    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
-   },
    {
     "date": "2026-12-21",
     "name": "Gelbe Saecke"
@@ -3720,14 +3640,6 @@
    }
   ],
   "Weststraße": [
-   {
-    "date": "2026-12-14",
-    "name": "Papierabfuhr 2-Rad Behaelter 04-woechentl."
-   },
-   {
-    "date": "2026-12-16",
-    "name": "Bioabfall 2-Rad Behaelter 02-woechentl."
-   },
    {
     "date": "2026-12-21",
     "name": "Gelbe Saecke"

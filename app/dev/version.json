@@ -1,10 +1,10 @@
 {
-  "build": 42,
-  "version": "1.42",
-  "size": 5610750,
-  "apk": "https://git.mrdocmoris-multiversum.de/maurice/Familien-Multiversum/releases/download/dev-1.42/Familien-Multiversum.apk",
-  "web": "https://git.mrdocmoris-multiversum.de/maurice/Familien-Multiversum/releases/download/dev-1.42/web.zip",
-  "checksum": "0b1cb5ec4d687c0337189c75aa9d4583ba66d2a8f682b5bf6d5486d38958c20f",
+  "build": 43,
+  "version": "1.43",
+  "size": 5617201,
+  "apk": "https://git.mrdocmoris-multiversum.de/maurice/Familien-Multiversum/releases/download/dev-1.43/Familien-Multiversum.apk",
+  "web": "https://git.mrdocmoris-multiversum.de/maurice/Familien-Multiversum/releases/download/dev-1.43/web.zip",
+  "checksum": "168778529441affe53245f358530e16edf90a3b371b620c380584513cdd379af",
   "minNative": 42,
-  "notes": "Familien-Multiversum 1.41 veroeffentlicht"
+  "notes": "Pi-Modus: Familienkalender als Touch-Wanddisplay am Raspberry Pi (auf den Handys ändert sich nichts)"
 }

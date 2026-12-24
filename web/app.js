@@ -4,6 +4,10 @@ const APP_DEV = 0; // 1 = Test-App „Familien-Multiversum DEV“ (dev-Zweig) �
 const UPDATE_INFO = APP_DEV ? 'https://git.mrdocmoris-multiversum.de/maurice/Familien-Multiversum/raw/branch/dev/app/dev/version.json'
   : 'https://git.mrdocmoris-multiversum.de/maurice/Familien-Multiversum/raw/branch/main/app/version.json';
 
+// Pi-Modus: Wanddisplay im Querformat mit Touch, wird mit index.html?kiosk=1 geöffnet (siehe pi/ANLEITUNG.md)
+const KIOSK = /[?&]kiosk\b/.test(location.search);
+if(KIOSK) document.documentElement.classList.add('kiosk');
+
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function store(k, v){ try{ if(v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
@@ -398,7 +402,11 @@ function renderBigMonth(){
   $('.card').classList.add('big'); $('#legend').innerHTML = ''; $('#stats').style.display = 'none';
   const first = new Date(y, m, 1), last = ymd(new Date(y, m + 1, 0));
   let ws = ymd(new Date(y, m, 1 - (first.getDay() + 6) % 7)), html = '';
-  const MAXL = 4;
+  // Pi-Modus: die Wochen füllen die Bildschirmhöhe, je nach Platz mit 2 bis 6 Terminen pro Tag
+  const weeks = Math.round((parse(mondayOf(last)) - parse(ws)) / 6048e5) + 1;
+  const wkH = KIOSK ? Math.max(92, Math.floor((window.innerHeight - 134) / weeks)) : 0;
+  const MAXL = KIOSK ? Math.max(2, Math.min(6, Math.floor((wkH - 52) / 23))) : 4;
+  const rowsCss = KIOSK ? `34px repeat(${MAXL}, 23px) minmax(17px, 1fr);min-height:${wkH}px` : `26px repeat(${MAXL}, 19px) 15px`;
   while(ws <= last){
     const days = [...Array(7)].map((_, i) => addDays(ws, i)), we = days[6], idx = ds => Math.round((parse(ds) - parse(ws)) / 864e5);
     const items = [], seen = new Set();
@@ -420,7 +428,7 @@ function renderBigMonth(){
       if(l >= MAXL) for(let c = it.c0; c <= it.c1; c++) more[c]++;
     });
     const rows = Math.min(MAXL, lanes.length);
-    html += `<div class="bmw" style="grid-template-rows:26px repeat(${MAXL}, 19px) 15px">`;
+    html += `<div class="bmw" style="grid-template-rows:${rowsCss}">`;
     days.forEach((ds, i) => { const d = parse(ds), w = wasteOn(ds);
       const cls = ['bmd', d.getMonth() !== m && 'other', ds === t && 'today', ds === S.sel && 'sel', i >= 5 && 'we'].filter(Boolean).join(' ');
       html += `<button class="${cls}" data-d="${ds}" style="grid-column:${i + 1};grid-row:1 / -1"><span class="bn">${d.getDate()}</span>${w.length ? `<span class="bw">${w.slice(0, 3).map(x => `<i style="background:${x.c}"></i>`).join('')}</span>` : ''}</button>`;
@@ -818,6 +826,7 @@ function openSettings(){
     </div></details>
     <details class="grp" data-g="app"><summary><span class="gi">${ICON.info}</span><span class="gt">App</span><span class="gs" id="gs-app"></span></summary><div class="gb">
     <div class="set-row"><span id="upd-info">Version</span><button class="btn" id="upd-check" style="flex:none;min-width:0;padding:7px 12px">Nach Updates suchen</button></div>
+    ${KIOSK ? '<div class="set-row"><span>Vollbild<br><small class="muted">Zurück zum Pi-Desktop oder Menü</small></span><button class="btn" id="s-quit" style="flex:none;min-width:0;padding:7px 12px">Beenden</button></div>' : ''}
     <div class="set-row"><span>Termine gespeichert</span><b>${S.events.length}</b></div>
     <div class="set-row"><span>Listen / Einträge</span><b>${S.lists.length} / ${S.lists.reduce((n, l) => n + l.items.length, 0)}</b></div>
     ${APP_DEV ? `<div class="set-row"><span>🧪 Testliste (DEV)<br><small class="muted">${testDone()}/${TESTLISTE.length} neue Funktionen abgehakt</small></span><button class="btn pri" id="s-testl" style="flex:none;min-width:0;padding:7px 12px">Öffnen</button></div>` : ''}
@@ -826,6 +835,7 @@ function openSettings(){
     </div></details>
     <div class="btns"><button class="btn pri" id="s-ok">Fertig</button></div>`);
   if($('#s-testl')) $('#s-testl').onclick = openTestList;
+  if($('#s-quit')) $('#s-quit').onclick = () => { window.close(); setTimeout(() => toast('Lässt sich hier nicht schließen'), 600); };
   renderUpdateInfo(); renderBackupInfo(); renderNotifyInfo(); renderSyncInfo(); renderSettingsStatus();
   // Immer nur ein Bereich offen; der zuletzt geöffnete bleibt gemerkt
   const lastG = store('fm_setgrp');
@@ -872,6 +882,7 @@ function openSettings(){
 /* ================= App-Updates (wie bei TCG Multiversum) ================= */
 async function checkUpdate(manual){
   if(!APP_BUILD && !manual) return; // Browser-Fassung ohne Build-Nummer
+  if(KIOSK){ if(manual) toast('Der Pi holt sich Updates jede Nacht selbst'); return; }
   try{
     let r;
     try{ r = await fetch(UPDATE_INFO + '?t=' + Date.now(), {cache:'no-store'}); }

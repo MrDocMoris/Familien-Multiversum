@@ -20,6 +20,72 @@ def check(cond, msg):
     print("  ✔", msg)
 
 
+async def kiosk(browser):
+    """Pi-Modus: Wanddisplay 1440 × 900, Touch kommt einmal echt und einmal als Maus an."""
+    print("Pi-Modus")
+    for touch in (True, False):
+        art = "Touch" if touch else "Touch als Maus"
+        ctx = await browser.new_context(viewport={"width": 1440, "height": 900}, has_touch=touch, locale="de-DE")
+        pg = await ctx.new_page(); errors = []
+        pg.on("pageerror", lambda e: errors.append(str(e)))
+        await pg.route("http*://**", lambda r: r.abort())
+        await pg.goto(URL + "?kiosk=1"); await pg.wait_for_timeout(500)
+        tap = pg.tap if touch else pg.click
+
+        async def drag(x, y, dx, dy):
+            if touch:
+                c = await ctx.new_cdp_session(pg)
+                await c.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
+                for i in range(1, 11):
+                    await c.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x + dx * i / 10, "y": y + dy * i / 10}]}); await pg.wait_for_timeout(16)
+                await c.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+            else:
+                await pg.mouse.move(x, y); await pg.mouse.down(); await pg.mouse.move(x + dx, y + dy, steps=10); await pg.mouse.up()
+            await pg.wait_for_timeout(400)
+
+        box = await pg.evaluate("(() => { const c = document.querySelector('#v-cal .card').getBoundingClientRect(), d = document.querySelector('#dlist').getBoundingClientRect(), n = document.querySelector('nav').getBoundingClientRect(); return [n.right <= c.left, c.right <= d.left, c.bottom <= innerHeight, c.height > 700]; })()")
+        check(all(box), f"{art}: Leiste, Monat und Tag nebeneinander, Monat füllt die Höhe")
+        m0 = await pg.evaluate("S.month.join()")
+        await drag(700, 450, -300, 0)
+        m1 = await pg.evaluate("S.month.join()")
+        check(m0 != m1 and not await pg.evaluate("document.querySelector('#sheet').classList.contains('on')"), f"{art}: Wischen wechselt den Monat, ohne etwas zu öffnen")
+        await tap("#prev"); await pg.wait_for_timeout(200)
+        check(await pg.evaluate("S.month.join()") == m0, f"{art}: Antippen geht nach dem Wischen weiter")
+
+        # Termin nur mit der Bildschirmtastatur anlegen
+        await tap("#fab"); await pg.wait_for_timeout(400); await tap("#e-title"); await pg.wait_for_timeout(200)
+        check(await pg.evaluate("document.documentElement.classList.contains('kb')"), f"{art}: Bildschirmtastatur erscheint")
+        for c in ["Ö", "l", "x"]:
+            await tap(f'#kb button[data-c="{c}"]'); await pg.wait_for_timeout(130)
+        await tap('#kb button[data-k="del"]'); await tap('#kb button[data-c=" "]'); await tap('#kb button[data-k="sym"]'); await tap('#kb button[data-c="&"]')
+        check(await pg.input_value("#e-title") == "Öl &", f"{art}: Tippen, Löschen, Umlaute und Zeichen ({await pg.input_value('#e-title')})")
+        await tap('#kb button[data-k="hide"]'); await pg.wait_for_timeout(200)
+        check(not await pg.evaluate("document.documentElement.classList.contains('kb')"), f"{art}: Tastatur schließen")
+        top = await pg.evaluate("document.querySelector('#sheet').scrollTop")
+        await drag(720, 700, 0, -250)
+        check(await pg.evaluate("document.querySelector('#sheet').scrollTop") > top, f"{art}: Fenster scrollt beim Ziehen")
+        await pg.evaluate("document.querySelector('#e-save').scrollIntoView()"); await tap("#e-save"); await pg.wait_for_timeout(300)
+        check(await pg.evaluate("S.events.some(e => e.title === 'Öl &')"), f"{art}: Termin gespeichert")
+
+        # Felder, die erst bei „change“ speichern
+        await pg.evaluate("openSettings(); document.querySelector('#sheet details[data-g=pers]').open = true"); await pg.wait_for_timeout(400)
+        await tap("#s-na"); await pg.wait_for_timeout(200); await tap('#kb button[data-c="a"]'); await tap('#kb button[data-k="enter"]'); await pg.wait_for_timeout(200)
+        check("a" in await pg.evaluate("S.cfg.nameA"), f"{art}: Name wird mit der Bildschirmtastatur gespeichert")
+        r = await pg.evaluate("(() => { const b = document.querySelector('#sheet').getBoundingClientRect(); return [b.left + b.width / 2, b.top + 12]; })()")
+        await drag(r[0], r[1], 0, 300)
+        check(not await pg.evaluate("document.querySelector('#sheet').classList.contains('on')"), f"{art}: Fenster nach unten wegziehen")
+
+        # Dauerbetrieb: nach 5 Minuten zurück auf heute, um Mitternacht neuer Tag
+        await pg.evaluate("showView('more'); openSettings(); _kiosk.setLastUse(Date.now()); _kiosk.tick(); _kiosk.setLastUse(Date.now() - 6 * 60000); _kiosk.tick()")
+        check(await pg.evaluate("S.view === 'cal' && S.sel === todayStr() && !document.querySelector('#sheet').classList.contains('on')"), f"{art}: Ohne Berührung zurück zu Heute")
+        await pg.evaluate("(() => { const D = Date, ms = 864e5; window.Date = class extends D { constructor(...a){ if(a.length) super(...a); else super(D.now() + ms); } static now(){ return D.now() + ms; } }; _kiosk.tick(); })()")
+        check(await pg.evaluate("S.sel === todayStr() && document.querySelector('#grid .bmd.today').dataset.d === todayStr()"), f"{art}: Um Mitternacht springt der Tag um")
+        check(not errors, f"{art}: keine JavaScript-Fehler" + (f": {errors}" if errors else ""))
+        await pg.evaluate("window.close = () => { window._zu = true; }; openSettings(); document.querySelector('#s-quit').click()")
+        check(await pg.evaluate("window._zu === true"), f"{art}: Vollbild beenden")
+        await ctx.close()
+
+
 async def main():
     async with async_playwright() as p:
         kw = {"args": ["--no-sandbox"]}
@@ -307,12 +373,15 @@ async def main():
         await pg.evaluate("reportError('Testfehler', 'stack')"); await pg.wait_for_timeout(400)
         check(await pg.locator("#errbar.on").count() == 1 and await pg.evaluate("errList().length") == 1, "Fehler-Melder zeigt Hinweis und merkt den Fehler")
         await pg.evaluate("localStorage.removeItem('fm_errors')")
+        check(await pg.evaluate("!KIOSK && !document.querySelector('#kb') && !document.documentElement.classList.contains('kiosk')"), "Handy-App bleibt ohne Pi-Modus")
         check(not errors, "keine JavaScript-Fehler während des Tests" + (f": {errors}" if errors else ""))
+        await kiosk(browser)
         await browser.close()
     print(f"\nAlle {ok_count} Prüfungen bestanden ✅")
 
 
-try:
-    asyncio.run(main())
-except AssertionError as e:
-    print("\n❌ TEST FEHLGESCHLAGEN:", e); sys.exit(1)
+if __name__ == "__main__":
+    try:
+        asyncio.run(main())
+    except AssertionError as e:
+        print("\n❌ TEST FEHLGESCHLAGEN:", e); sys.exit(1)

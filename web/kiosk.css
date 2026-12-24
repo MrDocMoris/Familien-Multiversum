@@ -1,0 +1,84 @@
+/* Pi-Modus (index.html?kiosk=1): Wanddisplay im Querformat, z. B. 1440 × 900 am Raspberry Pi.
+   Alles hängt an html.kiosk – auf den Handys ändert sich dadurch nichts. */
+
+/* Sparsam: keine Unschärfe, kein Sternenhimmel, keine Dauer-Animationen (Pi 3B+ mit 1 GB RAM) */
+html.kiosk body{background:var(--bg);background-attachment:scroll}
+html.kiosk body::before{display:none}
+html.kiosk nav{backdrop-filter:none}
+html.kiosk .hlogo,html.kiosk .view.enter{animation:none}
+html.kiosk nav button.on{text-shadow:none}
+html.kiosk nav button.on svg{filter:none}
+html.kiosk .card::after,html.kiosk .tile::after{display:none}
+
+/* Bedienung mit dem Finger: nichts markieren, größere Ziele */
+html.kiosk body{user-select:none;-webkit-user-select:none;font-size:17px}
+html.kiosk input,html.kiosk textarea{user-select:text;-webkit-user-select:text}
+html.kiosk .iconbtn{width:52px;height:52px}
+html.kiosk .iconbtn svg{width:25px;height:25px}
+html.kiosk .chip,html.kiosk #mmode{padding:12px 18px;font-size:15px}
+html.kiosk .gearbtn{width:52px;height:52px}
+html.kiosk .seg button{padding:13px 8px;font-size:15px}
+html.kiosk input[type=text],html.kiosk input[type=search],html.kiosk input[type=password],html.kiosk input[type=number],html.kiosk input[type=date],html.kiosk input[type=time],html.kiosk select,html.kiosk textarea{padding:13px 12px !important;font-size:17px}
+html.kiosk ::-webkit-scrollbar{width:0;height:0}
+
+/* Navigation links statt unten */
+html.kiosk .app{flex-direction:row-reverse}
+html.kiosk main{min-width:0}
+html.kiosk nav{flex-direction:column;justify-content:center;gap:10px;width:104px;flex:none;padding:0 8px;border-top:0;border-right:1px solid var(--line);border-image:none}
+html.kiosk nav button{flex:none;padding:15px 0 12px;font-size:13px;gap:5px;border-radius:16px}
+html.kiosk nav button.on{background:rgba(var(--accrgb),.12)}
+html.kiosk nav button svg{width:29px;height:29px}
+html.kiosk .pad{padding:16px 20px 24px}
+
+/* Kalender: Monat links über die ganze Höhe, Tag und „Demnächst“ rechts */
+html.kiosk #v-cal .pad{display:grid;grid-template-columns:minmax(0,1fr) 384px;grid-template-rows:repeat(8,auto) 1fr;column-gap:20px;padding:12px 20px 12px 16px;min-height:100%}
+html.kiosk #v-cal .pad>*{grid-column:2;min-width:0}
+html.kiosk #v-cal .card{grid-column:1;grid-row:1 / -1;align-self:start;position:sticky;top:12px;touch-action:pan-y}
+html.kiosk #v-cal #upcoming{padding-bottom:96px}
+html.kiosk #v-cal .hlogo{display:none}
+html.kiosk #v-cal #dlist{margin-top:8px}
+html.kiosk .mhead{margin-bottom:2px}
+html.kiosk .mhead .t{font-size:25px}
+html.kiosk .mhead .t small{font-size:13px}
+html.kiosk .wd span{font-size:14px}
+html.kiosk .card.big{padding:8px 8px 6px}
+html.kiosk .bmd{min-height:0;padding-top:5px}
+html.kiosk .bmd .bn{font-size:18px;width:34px;height:26px;line-height:26px}
+html.kiosk .bmb{height:21px;line-height:21px;font-size:14px;padding:0 6px}
+html.kiosk .bmm{font-size:13px}
+html.kiosk .bw{top:9px;right:7px}
+html.kiosk .bw i{width:8px;height:8px;border-radius:2px}
+html.kiosk .day{aspect-ratio:auto;height:104px;font-size:22px}
+html.kiosk .dots{height:9px}
+html.kiosk .dots i{width:9px;height:9px}
+
+/* Übrige Seiten: Breite nutzen, aber lesbar halten */
+html.kiosk .tiles{grid-template-columns:repeat(4,1fr);gap:14px}
+html.kiosk .tile{padding:20px 18px}
+html.kiosk .tile .tt{font-size:19px}
+html.kiosk .tile .ts{font-size:14px}
+html.kiosk #ldetail,html.kiosk #meals,html.kiosk #wx,html.kiosk #sub{max-width:900px;margin:0 auto}
+html.kiosk .notes{columns:3}
+html.kiosk .li .ck{width:54px;height:54px}
+html.kiosk .li .ck i{width:30px;height:30px}
+
+/* Fenster mittig, Plus-Knopf und Hinweise ohne Platz für die untere Leiste */
+html.kiosk #sheet{max-width:720px;margin:0 auto;border:1px solid var(--line);border-bottom:0;padding:10px 24px 22px}
+html.kiosk .grab{height:7px;width:72px}
+html.kiosk #fab{right:24px;bottom:22px;width:72px;height:72px}
+html.kiosk #errbar,html.kiosk .otabar{left:128px}
+
+html.kiosk #toast{font-size:17px;padding:13px 22px}
+html.kiosk #toast:not(.on){visibility:hidden}
+
+/* Bildschirmtastatur */
+#kb{display:none}
+html.kb #kb{display:flex;flex-direction:column;gap:7px;position:fixed;z-index:40;left:0;right:0;bottom:0;padding:10px max(10px,calc(50% - 590px)) 12px;background:var(--panel2);border-top:1px solid var(--line);touch-action:none}
+#kb div{display:flex;gap:7px}
+#kb button{flex:1 1 0;min-width:0;height:54px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-size:22px;font-weight:500;padding:0}
+#kb button.w{flex-grow:1.6;font-size:17px;color:var(--mute)}
+#kb button.sp{flex-grow:6;font-size:15px;color:var(--mute)}
+#kb button.on,#kb button.dn{background:var(--grad);color:var(--ontext)}
+html.kb #sheet{bottom:var(--kbh,330px);max-height:calc(100% - var(--kbh,330px) - 10px)}
+html.kb .view{bottom:var(--kbh,330px)}
+html.kb #fab{display:none !important}

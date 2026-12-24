@@ -4,6 +4,8 @@ Euer gemeinsamer Familienkalender – im gleichen Stil und mit dem gleichen Upda
 
 ## Aufbau
 - `web/` – die App: `index.html` (Aufbau), `app.css` (Design), `app.js` (Logik). Läuft auch im Browser zum Testen
+- `web/kiosk.js`, `web/kiosk.css` – Pi-Modus fürs Wanddisplay (`index.html?kiosk=1`)
+- `pi/` – Einrichtung auf dem Raspberry Pi mit Touch-Monitor: [`pi/ANLEITUNG.md`](pi/ANLEITUNG.md)
 - `tests/smoke.py` – automatischer Test, läuft vor jedem Update; ohne Erfolg wird nichts veröffentlicht
 - `assets/icon.svg` – App-Icon
 - `.github/workflows/build-apk.yml` – baut bei jeder Änderung die Android-App (Capacitor),
